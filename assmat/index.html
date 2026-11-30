@@ -180,6 +180,19 @@
   .table-box { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 18px; padding: 8px 22px; overflow-x: auto; }
   .table-box table { min-width: 520px; }
 
+  /* ---------- Classeur ---------- */
+  .docs-add { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .docs-add select.fld { width: auto; min-height: 44px; }
+  .doclist { list-style: none; margin: 0; padding: 0; background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 18px; }
+  .doclist li { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid var(--rule); }
+  .doclist li:first-child { border-top: 0; }
+  .doclist .doc-name { font-weight: 500; overflow-wrap: anywhere; }
+  .doclist small { display: block; font-size: 13px; color: var(--soft); }
+  .doclist .empty { color: var(--soft); font-size: 15px; }
+  .doc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .doc-acts .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+  .doc-acts .del { color: var(--rose); }
+
   /* ---------- Pied de page ---------- */
   .notes { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; font-size: 14px; color: var(--soft); }
   .notes p { margin: 6px 0 0; }
@@ -222,7 +235,7 @@
     @page { margin: 12mm; }
     body { background: #fff; }
     .wrap { max-width: none; padding: 0; }
-    .topbar, header, .main, .bar, .detail > .kicker, .detail > h2, .detail > .hint, #bilan, .notes, .mobilebar { display: none !important; }
+    .topbar, header, .main, .bar, .detail > .kicker, .detail > h2, .detail > .hint, #bilan, #docs, .notes, .mobilebar { display: none !important; }
     .detail { margin: 0; }
     .payslip { border: 0; padding: 0; }
     table { min-width: 0; font-size: 11.5px; }
@@ -435,6 +448,7 @@
     <p class="hint">Plus détaillé que celui de Pajemploi : chaque ligne de salaire, chaque cotisation avec son taux, la part employeur et les indemnités. À imprimer ou à enregistrer en PDF pour vous et pour l'assistante maternelle.</p>
     <div class="bar">
       <button type="button" class="btn" id="print">Imprimer ou enregistrer en PDF</button>
+      <button type="button" class="btn ghost" id="archive">Archiver ce bulletin</button>
     </div>
     <div class="payslip" id="payslip"></div>
   </section>
@@ -449,12 +463,32 @@
         <tbody id="bilan-rows"></tbody>
       </table>
     </div>
-    <div class="bar" style="margin-top: 16px">
-      <button type="button" class="btn ghost" id="export">Exporter mes données</button>
-      <label class="btn ghost" style="display: inline-flex; align-items: center; margin: 0; color: var(--ink); font-size: 15px">Importer<input type="file" id="import" accept="application/json" hidden></label>
+  </section>
+
+  <section class="detail" id="docs" aria-labelledby="docs-title">
+    <span class="kicker">// le classeur</span>
+    <h2 id="docs-title">Mes documents</h2>
+    <p class="hint">Les bulletins archivés gardent leurs montants, même quand les barèmes changent. Rangez aussi ici le contrat signé, les avenants, les attestations Pajemploi ou les justificatifs CAF, en PDF ou en photo.</p>
+    <div class="bar docs-add">
+      <select id="doc-cat" class="fld" aria-label="Type de document">
+        <option>Contrat</option>
+        <option>Avenant</option>
+        <option>Attestation Pajemploi</option>
+        <option>Bulletin Pajemploi</option>
+        <option>Justificatif CAF</option>
+        <option selected>Autre document</option>
+      </select>
+      <label class="btn" style="display: inline-flex; align-items: center; margin: 0; font-size: 15px">Ajouter un fichier<input type="file" id="doc-add" accept="application/pdf,image/*" multiple hidden></label>
+    </div>
+    <ul class="doclist" id="doc-list"></ul>
+    <p class="hint" id="doc-hint" role="status"></p>
+    <div class="bar" style="margin-top: 24px">
+      <button type="button" class="btn" id="export">Tout sauvegarder dans un fichier</button>
+      <label class="btn ghost" style="display: inline-flex; align-items: center; margin: 0; color: var(--ink); font-size: 15px">Restaurer une sauvegarde<input type="file" id="import" accept="application/json,.json" hidden></label>
       <button type="button" class="btn ghost" id="wipe">Tout effacer</button>
     </div>
-    <p class="hint" id="save-hint">Vos réglages et vos mois restent sur cet appareil, dans ce navigateur. Rien n'est envoyé.</p>
+    <p class="hint" id="save-hint">Vos réglages, vos mois et vos documents restent sur cet appareil, dans ce navigateur. Rien n'est envoyé.</p>
+    <p class="hint">Pour ne rien perdre, ou pour tout retrouver sur un autre appareil : « Tout sauvegarder » crée un seul fichier, à ranger où vous voulez (Google Drive, iCloud, clé USB), puis « Restaurer une sauvegarde » sur l'autre appareil.</p>
   </section>
 
   <footer class="notes">
@@ -860,8 +894,9 @@
     drawPayslip(r);
     drawBilan();
     $("save-hint").textContent = canSave
-      ? "Vos réglages et vos mois restent sur cet appareil, dans ce navigateur. Rien n'est envoyé."
-      : "Ce navigateur n'enregistre rien (navigation privée ?) : exportez vos données pour les garder.";
+      ? "Vos réglages, vos mois et vos documents restent sur cet appareil, dans ce navigateur. Rien n'est envoyé."
+      : "Ce navigateur n'enregistre rien (navigation privée ?) : faites « Tout sauvegarder » pour garder vos données.";
+    drawArchiveBtn();
   }
 
   function drawPayslip(r) {
@@ -1017,28 +1052,186 @@
   });
   $("print").addEventListener("click", function () { window.print(); });
 
+  // ---------- Classeur : documents gardés dans le navigateur (IndexedDB) ----------
+  var DB_NAME = "assmat-docs";
+  var dbp = null;
+  function db() {
+    if (!dbp) {
+      dbp = new Promise(function (ok, ko) {
+        try {
+          var rq = indexedDB.open(DB_NAME, 1);
+          rq.onupgradeneeded = function () { rq.result.createObjectStore("docs", { keyPath: "id" }); };
+          rq.onsuccess = function () { ok(rq.result); };
+          rq.onerror = function () { ko(rq.error); };
+        } catch (e) { ko(e); }
+      });
+    }
+    return dbp;
+  }
+  function tx(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (ok, ko) {
+        var t = d.transaction("docs", mode), st = t.objectStore("docs"), out;
+        var rq = fn(st);
+        if (rq) rq.onsuccess = function () { out = rq.result; };
+        t.oncomplete = function () { ok(out); };
+        t.onerror = t.onabort = function () { ko(t.error); };
+      });
+    });
+  }
+  var docs = null; // cache de la liste
+  function loadDocs() { return tx("readonly", function (st) { return st.getAll(); }).then(function (l) { docs = l || []; return docs; }); }
+  function putDocs(list) { return tx("readwrite", function (st) { list.forEach(function (d) { st.put(d); }); }); }
+  function askPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* rien */ } }
+  var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
+  var dateFr = function (iso) { return new Date(iso).toLocaleDateString("fr-FR"); };
+  var sizeFr = function (n) { return n > 1048576 ? num2.format(n / 1048576) + " Mo" : Math.max(1, Math.round(n / 1024)) + " ko"; };
+  function docHint(t) { $("doc-hint").textContent = t || ""; }
+
+  function bulletinOf(k) { return (docs || []).filter(function (d) { return d.kind === "bulletin" && d.month === k; })[0]; }
+  function drawArchiveBtn() {
+    var k = key(cur.y, cur.m);
+    $("archive").textContent = bulletinOf(k) ? "Mettre à jour le bulletin archivé" : "Archiver le bulletin de " + MONTHS[cur.m];
+  }
+
+  function drawDocs() {
+    if (!docs) { $("doc-list").innerHTML = '<li class="empty">Ce navigateur ne permet pas de garder des documents (navigation privée ?).</li>'; return; }
+    var list = docs.slice().sort(function (a, b) {
+      var ka = a.kind === "bulletin" ? a.month + "-99" : a.added, kb = b.kind === "bulletin" ? b.month + "-99" : b.added;
+      return ka < kb ? 1 : ka > kb ? -1 : 0;
+    });
+    $("doc-list").innerHTML = list.length ? list.map(function (d) {
+      var sub = d.kind === "bulletin"
+        ? "Bulletin archivé le " + dateFr(d.added) + " · salaire net " + eur.format(d.net || 0)
+        : esc(d.cat) + " · " + sizeFr(d.size || 0) + " · ajouté le " + dateFr(d.added);
+      return '<li><div><span class="doc-name">' + esc(d.title) + "</span><small>" + sub + "</small></div>" +
+        '<div class="doc-acts"><button type="button" class="btn ghost" data-doc-open="' + d.id + '">Ouvrir</button>' +
+        '<button type="button" class="btn ghost" data-doc-dl="' + d.id + '">Télécharger</button>' +
+        '<button type="button" class="btn ghost del" data-doc-del="' + d.id + '" aria-label="Supprimer ' + esc(d.title) + '">Supprimer</button></div></li>';
+    }).join("") : '<li class="empty">Aucun document pour l\'instant. Archivez le bulletin du mois ou ajoutez le contrat.</li>';
+    drawArchiveBtn();
+  }
+
+  function bulletinFile(d) {
+    var css = document.querySelector("style").textContent;
+    var html = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(d.title) + "</title>" +
+      '<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">' +
+      "<style>" + css + " .wrap { padding-top: 24px; } @media print { .wrap { padding-top: 0; } }</style></head>" +
+      '<body><div class="wrap"><div class="payslip">' + d.html + "</div></div></body></html>";
+    return new Blob([html], { type: "text/html" });
+  }
+  function fileName(d) {
+    if (d.kind === "bulletin") return "bulletin-assistante-maternelle-" + d.month + ".html";
+    return d.name || "document";
+  }
+  function blobOf(d) { return d.kind === "bulletin" ? bulletinFile(d) : d.blob; }
+
+  $("archive").addEventListener("click", function () {
+    if (!docs) { docHint("Ce navigateur ne permet pas d'archiver : utilisez « Imprimer ou enregistrer en PDF »."); return; }
+    var k = key(cur.y, cur.m), r = compute(cur.y, cur.m), old = bulletinOf(k);
+    var d = {
+      id: old ? old.id : uid(), kind: "bulletin", month: k, added: new Date().toISOString(),
+      title: "Bulletin de " + MONTHS[cur.m] + " " + cur.y + (state.c.am ? " · " + state.c.am : ""),
+      net: r.net, html: $("payslip").innerHTML
+    };
+    putDocs([d]).then(loadDocs).then(function () {
+      askPersist(); drawDocs();
+      docHint((old ? "Bulletin de " : "Bulletin archivé : ") + MONTHS[cur.m] + " " + cur.y + (old ? " mis à jour." : "."));
+    }, function () { docHint("L'archivage n'a pas marché. Utilisez « Imprimer ou enregistrer en PDF »."); });
+  });
+
+  $("doc-add").addEventListener("change", function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+    if (!files.length) return;
+    if (!docs) { docHint("Ce navigateur ne permet pas de garder des documents."); return; }
+    var cat = $("doc-cat").value;
+    var list = files.map(function (f) {
+      return { id: uid(), kind: "file", cat: cat, title: f.name.replace(/\.[^.]+$/, ""), name: f.name, type: f.type, size: f.size, added: new Date().toISOString(), blob: f };
+    });
+    putDocs(list).then(loadDocs).then(function () {
+      askPersist(); drawDocs();
+      docHint(list.length > 1 ? list.length + " documents ajoutés." : "Document ajouté.");
+    }, function () { docHint("Le document n'a pas pu être gardé (place insuffisante ?)."); });
+  });
+
+  var delArmed = null;
+  $("doc-list").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var id = b.dataset.docOpen || b.dataset.docDl || b.dataset.docDel;
+    var d = (docs || []).filter(function (x) { return x.id === id; })[0]; if (!d) return;
+    if (b.dataset.docDel) {
+      if (delArmed !== id) {
+        delArmed = id; b.textContent = "Confirmer";
+        setTimeout(function () { if (delArmed === id) { delArmed = null; b.textContent = "Supprimer"; } }, 4000);
+        return;
+      }
+      delArmed = null;
+      tx("readwrite", function (st) { st.delete(id); }).then(loadDocs).then(function () { drawDocs(); docHint("Document supprimé."); });
+      return;
+    }
+    var url = URL.createObjectURL(blobOf(d));
+    if (b.dataset.docOpen) {
+      var w = window.open(url, "_blank");
+      if (!w) location.href = url;
+    } else {
+      var a = document.createElement("a"); a.href = url; a.download = fileName(d);
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  });
+
+  // ---------- Sauvegarde complète dans un fichier ----------
+  function toDataURL(blob) {
+    return new Promise(function (ok, ko) { var rd = new FileReader(); rd.onload = function () { ok(rd.result); }; rd.onerror = ko; rd.readAsDataURL(blob); });
+  }
+  function fromDataURL(u) {
+    var parts = u.split(","), bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: (parts[0].match(/data:([^;]*)/) || [])[1] || "" });
+  }
+
   $("export").addEventListener("click", function () {
-    var blob = new Blob([JSON.stringify(state, null, 1)], { type: "application/json" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "assistante-maternelle-" + key(cur.y, cur.m) + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
+    Promise.all((docs || []).map(function (d) {
+      var o = Object.assign({}, d); delete o.blob;
+      return d.blob ? toDataURL(d.blob).then(function (u) { o.data = u; return o; }) : o;
+    })).then(function (list) {
+      var out = { app: "hirundage.fr/assmat", version: 2, saved: new Date().toISOString(), c: state.c, months: state.months, docs: list };
+      var blob = new Blob([JSON.stringify(out)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "assistante-maternelle-sauvegarde-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      $("save-hint").textContent = "Sauvegarde créée" + (list.length ? ", avec " + list.length + " document" + (list.length > 1 ? "s" : "") : "") + ". Rangez le fichier en lieu sûr.";
+    });
   });
   $("import").addEventListener("change", function (e) {
-    var f = e.target.files[0]; if (!f) return;
+    var f = e.target.files[0]; e.target.value = ""; if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
-      try {
-        var data = JSON.parse(rd.result);
-        if (data && data.c) { Object.assign(state.c, data.c); state.months = data.months || {}; save(); fillForm(); drawDays(); render(); }
-      } catch (err) { $("save-hint").textContent = "Ce fichier n'a pas pu être lu."; }
+      var data;
+      try { data = JSON.parse(rd.result); } catch (err) { data = null; }
+      if (!data || !data.c) { $("save-hint").textContent = "Ce fichier n'a pas pu être lu."; return; }
+      Object.assign(state.c, data.c); state.months = data.months || {}; save(); fillForm(); drawDays(); render();
+      var list = (data.docs || []).map(function (o) {
+        var d = Object.assign({}, o);
+        if (d.data) { d.blob = fromDataURL(d.data); delete d.data; }
+        return d;
+      });
+      var n = list.length;
+      if (!n) { $("save-hint").textContent = "Sauvegarde restaurée."; return; }
+      if (!docs) { $("save-hint").textContent = "Réglages restaurés, mais ce navigateur ne peut pas garder les documents."; return; }
+      putDocs(list).then(loadDocs).then(function () {
+        askPersist(); drawDocs();
+        $("save-hint").textContent = "Sauvegarde restaurée, avec " + n + " document" + (n > 1 ? "s" : "") + ".";
+      });
     };
     rd.readAsText(f);
   });
   var wipeArmed = false;
   $("wipe").addEventListener("click", function () {
-    if (!wipeArmed) { wipeArmed = true; $("wipe").textContent = "Confirmer : tout effacer"; setTimeout(function () { wipeArmed = false; $("wipe").textContent = "Tout effacer"; }, 4000); return; }
+    if (!wipeArmed) { wipeArmed = true; $("wipe").textContent = "Confirmer : tout effacer, documents compris"; setTimeout(function () { wipeArmed = false; $("wipe").textContent = "Tout effacer"; }, 4000); return; }
     try { localStorage.removeItem(STORE); } catch (err) { /* rien */ }
-    location.reload();
+    var done = function () { location.reload(); };
+    db().then(function (d) { d.close(); var rq = indexedDB.deleteDatabase(DB_NAME); rq.onsuccess = rq.onerror = rq.onblocked = done; }, done);
   });
 
   // ---------- Démarrage ----------
@@ -1051,6 +1244,7 @@
   fillForm();
   drawDays();
   render();
+  loadDocs().then(drawDocs, function () { docs = null; drawDocs(); });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       $("mobilebar").classList.toggle("off", entries[0].isIntersecting || window.scrollY < 200);
