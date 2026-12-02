@@ -1620,12 +1620,13 @@ $("btn-gift").addEventListener("click", () => {
   state.lastGift = todayKey();
   state.stars += stars;
   state.water += drops;
+  window.Album?.earn(1);
   save();
   SOUND.win();
   confetti();
   flyStars($("btn-gift"), stars);
   renderWorld();
-  toast(`Cadeau du jour !<br>+${stars} ${STAR} et +${drops} ${DROP}`);
+  toast(`Cadeau du jour !<br>+${stars} ${STAR}, +${drops} ${DROP}${window.Album ? " et une pochette d'autocollants" : ""}`);
 });
 
 /* =========================================================
@@ -2606,6 +2607,9 @@ function finishQuiz() {
   st.total += total;
   if (good / total >= st.best / st.bestOf) { st.best = good; st.bestOf = total; }
   state.stats[quiz.mode] = st;
+  // Une pochette d'autocollants à chaque partie finie, deux pour un sans-faute
+  const packs = perfect ? 2 : 1;
+  window.Album?.earn(packs);
   save();
 
   let img, title;
@@ -2625,6 +2629,7 @@ function finishQuiz() {
         <p>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup sur ${total}${perfect ? `<br>Bonus sans-faute : +3 ${STAR} !` : ""}</p>
         <div class="won">+${quiz.earned}<img src="${IMG("star")}" alt="étoiles"></div>
         ${hasCrops ? `<p class="won-water">+${drops} <img src="${IMG("droplet")}" alt="gouttes"> pour arroser tes cultures</p>` : ""}
+        ${window.Album ? Album.wonHtml(packs) + `<button class="btn btn-gold" id="btn-open-pack">Ouvrir mes pochettes</button>` : ""}
         <button class="btn btn-green" id="btn-again">Encore !</button>
         <button class="btn btn-cream" id="btn-build">Construire mon monde</button>
       </div>`;
@@ -2633,6 +2638,7 @@ function finishQuiz() {
   onModalClose = () => endQuiz();
   $("btn-again").addEventListener("click", () => { onModalClose = null; closeModal(); startQuiz(mode); });
   $("btn-build").addEventListener("click", () => closeModal());
+  $("btn-open-pack")?.addEventListener("click", () => { onModalClose = null; closeModal(); endQuiz(); Album.open(); });
 }
 
 // La maison est terminée : elle apparaît dans le village
@@ -2644,6 +2650,7 @@ function finishBuild() {
   const drops = Math.max(1, Math.ceil(good / 2));
   state.water += drops;
   const hasCrops = Object.values(state.plots).some(isCrop);
+  window.Album?.earn(1);
   save();
   SOUND.win();
   confetti();
@@ -2655,6 +2662,7 @@ function finishBuild() {
         <p>Ta maison est terminée !<br>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup</p>
         <div class="won">+${earned}<img src="${IMG("star")}" alt="étoiles"></div>
         ${hasCrops ? `<p class="won-water">+${drops} <img src="${IMG("droplet")}" alt="gouttes"> pour arroser tes cultures</p>` : ""}
+        ${window.Album ? Album.wonHtml(1) : ""}
         <button class="btn btn-green" id="btn-see-house">Voir mon village</button>
       </div>`;
   });
@@ -2737,6 +2745,9 @@ window.Village = { home() { closeModal(); show("title"); renderProfiles(); } };
 window.appBack = () => {
   const vis = id => { const e = $(id); return e && !e.hidden; };
   if (vis("confirm")) { $("confirm").click(); return true; } // = premier bouton (« Non »)
+  if (vis("album-zoom")) { $("album-zoom").click(); return true; }
+  if (vis("pack-open")) return true; // on finit d'ouvrir la pochette
+  if (vis("screen-album")) { $("album-close").click(); return true; }
   if (vis("overlay")) { $("modal-close").click(); return true; }
   if ($("screen-quiz").classList.contains("active")) { $("quiz-quit").click(); return true; }
   if ($("screen-petit-jeu")?.classList.contains("active")) { $("pj-home").click(); return true; }
