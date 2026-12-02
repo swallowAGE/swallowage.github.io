@@ -192,6 +192,11 @@
   .doc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .doc-acts .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .doc-acts .del { color: var(--rose); }
+  .welcome { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .welcome-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+  .welcome-card h2 { margin: 0; font-size: 30px; font-weight: 500; }
+  .welcome-card p { margin: 0; }
+  .welcome-card .btn { width: 100%; }
   .sync { border: 1px dashed var(--gold); border-radius: 14px; padding: 12px 16px 2px; margin-bottom: 18px; }
   .sync .hint { margin: 0 0 10px; font-size: 14px; }
   .sync .bar { margin-bottom: 10px; }
@@ -248,6 +253,18 @@
 </style>
 </head>
 <body>
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-card">
+    <span class="kicker">// outil · assistante maternelle</span>
+    <h2 id="welcome-title">Retrouver mes données</h2>
+    <p>Connectez-vous pour retrouver vos mois, vos bulletins et vos documents sur tous vos appareils.</p>
+    <button type="button" class="btn" id="welcome-in" disabled>Se connecter avec Google</button>
+    <button type="button" class="btn ghost" id="welcome-guest">Continuer en invité</button>
+    <p class="hint">En invité, tout reste sur cet appareil, dans ce navigateur.</p>
+    <p class="hint">Les comptes sont pour l'instant ouverts sur demande. <a href="mailto:contact@hirundage.fr?subject=Compte%20pour%20l%27outil%20assistante%20maternelle&amp;body=Bonjour%2C%0A%0AJe%20souhaiterais%20un%20compte%20pour%20retrouver%20mes%20donn%C3%A9es%20de%20l%27outil%20assistante%20maternelle%20sur%20plusieurs%20appareils.%0A%0AMerci%20!">Demander un compte par e-mail</a></p>
+    <p class="hint" id="welcome-msg" role="status"></p>
+  </div>
+</div>
 <div class="wrap">
   <div class="topbar">
     <a href="../">← hirund·AGE</a>
@@ -489,6 +506,7 @@
         <button type="button" class="btn" id="sync-btn" hidden>Se connecter avec Google</button>
         <button type="button" class="btn ghost" id="sync-out" hidden>Se déconnecter</button>
       </div>
+      <p class="hint" id="sync-ask">Pas encore de compte ? <a href="mailto:contact@hirundage.fr?subject=Compte%20pour%20l%27outil%20assistante%20maternelle&amp;body=Bonjour%2C%0A%0AJe%20souhaiterais%20un%20compte%20pour%20retrouver%20mes%20donn%C3%A9es%20de%20l%27outil%20assistante%20maternelle%20sur%20plusieurs%20appareils.%0A%0AMerci%20!">Demander un compte par e-mail</a></p>
     </div>
     <ul class="doclist" id="doc-list"></ul>
     <p class="hint" id="doc-hint" role="status"></p>
@@ -607,8 +625,16 @@
     var saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && saved.c) { Object.assign(state.c, saved.c); state.months = saved.months || {}; state.updated = saved.updated || 0; }
   } catch (e) { canSave = false; }
-  var syncOn = false;
-  try { syncOn = /[?&]sync=1/.test(location.search) || (localStorage.getItem("assmat-sync") === "1" && !/[?&]sync=0/.test(location.search)); } catch (e) { syncOn = false; }
+  var syncOn = true; // la connexion est proposée à tous, réservée aux comptes ouverts sur demande
+  (function () {
+    var signed = false, guest = false;
+    try { signed = localStorage.getItem("assmat-signed") === "1"; guest = localStorage.getItem("assmat-guest") === "1"; } catch (e) { /* rien */ }
+    if (syncOn && !signed && !guest) $("welcome").hidden = false;
+    $("welcome-guest").addEventListener("click", function () {
+      try { localStorage.setItem("assmat-guest", "1"); } catch (e) { /* rien */ }
+      $("welcome").hidden = true;
+    });
+  })();
   var notify = function (kind) { if (window.assmatSync) window.assmatSync.changed(kind); };
   function store() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); canSave = true; } catch (e) { canSave = false; }
@@ -1272,7 +1298,7 @@
   try {
     if (syncFlag === "1") localStorage.setItem("assmat-sync", "1");
     if (syncFlag === "0") localStorage.removeItem("assmat-sync");
-    if (localStorage.getItem("assmat-sync") === "1") {
+    if (syncOn) {
       import("./sync.js").then(function (m) { return m.start(window.assmatApp); }).catch(function (e) {
         console.error(e); $("sync-box").hidden = false; $("sync-status").textContent = "La synchro n'a pas pu se charger (hors ligne ?).";
       });
