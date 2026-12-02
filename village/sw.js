@@ -5,7 +5,7 @@
    images sont mises en cache dès l'installation. La sauvegarde
    du monde est dans localStorage, elle n'est jamais touchée ici.
    ========================================================= */
-const CACHE = "petit-monde-v24";
+const CACHE = "petit-monde-v25";
 const FILES = [
   "./", "index.html", "style.css", "personnage.js", "app.js", "maternelle.js", "manifest.json", "icons/icon-192.png",
   "img/baby_chick.png", "img/bank.png", "img/bear.png", "img/blossom.png",
@@ -31,7 +31,8 @@ const FILES = [
   "img/sparkles.png", "img/speaker_high_volume.png", "img/stadium.png", "img/star.png",
   "img/strawberry.png", "img/sunflower.png", "img/swan.png", "img/tent.png",
   "img/tractor.png", "img/trophy.png", "img/tulip.png", "img/turtle.png", "img/wheat_ripe.png", "img/wheat_sprout.png", "img/wood.png",
-  "img/wrapped_gift.png"
+  "img/wrapped_gift.png",
+  "img/balloon.png", "img/dolphin.png", "img/birthday_cake.png", "img/igloo.png", "img/daffodil.png", "img/koala.png", "img/nest.png", "img/skittle.png", "img/snake.png", "img/factory.png", "img/wagon.png", "img/xylophone.png", "img/yogurt.png", "img/zebra.png"
 ];
 
 self.addEventListener("install", event => {
