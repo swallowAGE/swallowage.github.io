@@ -153,6 +153,15 @@ const HOUSE = [
   { img: "houses",            name: "Grande maison", cost: 50, pop: 10, scale: 1.35 },
 ];
 
+// Construire une maison : chaque étape se gagne en réussissant des calculs.
+// L'image se « remplit » de bas en haut : fondations, murs, fenêtres, toit, cheminée.
+const HOUSE_STEPS = ["Les fondations", "Les murs", "Les fenêtres", "Le toit", "La cheminée"];
+const ANSWERS_PER_STEP = 2;
+const HOUSE_ANSWERS = HOUSE_STEPS.length * ANSWERS_PER_STEP;
+const underConstruction = p => !!p && p.id === "house" && p.build !== undefined;
+const houseStep = p => Math.min(HOUSE_STEPS.length, Math.floor(p.build / ANSWERS_PER_STEP)); // étapes terminées
+const finishedHouse = p => p.id === "house" && !underConstruction(p);
+
 // Constructions posées sur un emplacement
 const BUILDINGS = {
   house:    { cat: "maisons",    name: "Maison",        img: "house",             cost: 10,  level: 1 },
@@ -505,8 +514,8 @@ function levelInfo() {
   return { level: i + 1, progress: next ? (v - LEVELS[i]) / (next - LEVELS[i]) : 1 };
 }
 const currentLevel = () => levelInfo().level;
-const countBuilt = id => Object.values(state.plots).filter(p => p.id === id).length;
-const maxHouseLevel = () => Math.max(0, ...Object.values(state.plots).filter(p => p.id === "house").map(p => p.lvl));
+const countBuilt = id => Object.values(state.plots).filter(p => p.id === id && !underConstruction(p)).length;
+const maxHouseLevel = () => Math.max(0, ...Object.values(state.plots).filter(finishedHouse).map(p => p.lvl));
 
 function spend(n) {
   if (state.stars < n) return false;
@@ -669,7 +678,32 @@ function renderMap(level) {
   syncVillagers();
 }
 
+// Image d'une maison en construction : un fantôme pâle, et la partie déjà construite en couleur
+function siteHtml(built, name) {
+  const shown = houseStep(built) / HOUSE_STEPS.length;
+  return `<span class="site-house">
+      <img class="ghost" src="${IMG("house")}" alt="">
+      <img class="real" src="${IMG("house")}" alt="${name}" style="clip-path:inset(${Math.round((1 - shown) * 100)}% 0 0 0)">
+      <span class="scaffold" aria-hidden="true"></span>
+    </span>`;
+}
+
 function buildingEl(i, built) {
+  if (underConstruction(built)) {
+    const el = document.createElement("button");
+    el.className = "obj building site" + (moving?.type === "plot" && moving.key === String(i) ? " lifted" : "");
+    el.dataset.plot = i;
+    el.innerHTML = siteHtml(built, "Maison en construction")
+      + `<span class="harvest hammer"><img src="${IMG("hammer")}" alt="Construire"></span>`;
+    place(el, built.x, built.y, SIZE.building);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if (moveMode) return pickUp("plot", i);
+      if (placing) return toast("Touche un endroit libre sur l'herbe 🌱");
+      onSite(i, el);
+    });
+    return el;
+  }
   const isHouse = built.id === "house";
   const def = isHouse ? HOUSE[built.lvl - 1] : BUILDINGS[built.id];
   const production = BUILDINGS[built.id].cat === "production";
@@ -750,7 +784,7 @@ function confirmBuild(id) {
     title: "Construire ici ?",
     img: def.img,
     name: def.name,
-    sub: id === "house" ? "Niveau 1" : (def.harvest ? `Récolte : +${def.harvest} ⭐ · 2 gouttes 💧 pour pousser` : ""),
+    sub: id === "house" ? "Puis réussis des calculs pour la bâtir 🔨" : (def.harvest ? `Récolte : +${def.harvest} ⭐ · 2 gouttes 💧 pour pousser` : ""),
     cost: def.cost,
     buttons: [
       { label: "Annuler", cls: "btn-grey", value: false },
@@ -765,13 +799,39 @@ function buildAt(x, y, id) {
   const before = currentLevel();
   const key = nextKey();
   const pos = { x: Math.round(x), y: Math.round(y) };
-  state.plots[key] = def.harvest ? { id, lvl: 1, stage: EMPTY, ...pos } : { id, lvl: 1, ...pos };
+  state.plots[key] = def.harvest ? { id, lvl: 1, stage: EMPTY, ...pos }
+    : id === "house" ? { id, lvl: 1, build: 0, ...pos }
+    : { id, lvl: 1, ...pos };
   placing = null; // un bâtiment à la fois (les décorations, elles, se posent à la chaîne)
   SOUND.build();
   afterChange(before);
   const el = document.querySelector(`.building[data-plot="${key}"]`);
   if (el) { el.classList.add("new"); puff(el); }
   if (def.harvest) setTimeout(() => toast("Touche la terre pour planter 🌱"), 700);
+  if (id === "house") setTimeout(() => openModes(key), 700);
+}
+
+// Touche un chantier : on continue la construction avec des calculs
+async function onSite(i, el) {
+  const built = state.plots[i];
+  el.classList.remove("tap");
+  void el.offsetWidth;
+  el.classList.add("tap");
+  SOUND.tap();
+  const step = houseStep(built);
+  const choice = await ask({
+    title: "Chantier",
+    img: "house",
+    name: `Étape ${step + 1} sur ${HOUSE_STEPS.length} : ${HOUSE_STEPS[step].toLowerCase()}`,
+    sub: "Réussis des calculs pour construire ta maison !",
+    buttons: [
+      { label: "Fermer", cls: "btn-grey", value: null },
+      { label: "Démolir", cls: "btn-red", value: "remove" },
+      { label: "Construire", cls: "btn-green", value: "build" },
+    ],
+  });
+  if (choice === "build") openModes(i);
+  if (choice === "remove") demolish(i);
 }
 
 // Touche une construction existante
@@ -825,7 +885,7 @@ async function demolish(i) {
   const ok = await ask({
     title: "Démolir ?",
     img: built.id === "house" ? HOUSE[built.lvl - 1].img : BUILDINGS[built.id].img,
-    name: "Tu récupères",
+    name: underConstruction(built) ? "Le chantier sera perdu. Tu récupères" : "Tu récupères",
     cost: refund,
     buttons: [
       { label: "Non", cls: "btn-grey", value: false },
@@ -1200,7 +1260,7 @@ function renderLights() {
   const box = $("nightfx");
   box.innerHTML = "";
   for (const built of Object.values(state.plots)) {
-    if (!LIT.has(built.id)) continue;
+    if (!LIT.has(built.id) || underConstruction(built)) continue;
     const def = built.id === "house" ? HOUSE[built.lvl - 1] : BUILDINGS[built.id];
     const size = SIZE.building * (def.scale || 1);
     const glow = document.createElement("span");
@@ -1273,7 +1333,7 @@ const todayKey = () => new Date().toLocaleDateString("fr-CA"); // AAAA-MM-JJ, he
 
 // Les habitants arrivent avec les maisons : un pour trois places
 function villagerTarget() {
-  const places = Object.values(state.plots).filter(p => p.id === "house").reduce((n, p) => n + HOUSE[p.lvl - 1].pop, 0);
+  const places = Object.values(state.plots).filter(finishedHouse).reduce((n, p) => n + HOUSE[p.lvl - 1].pop, 0);
   return Math.min(8, Math.ceil(places / 3));
 }
 
@@ -1627,7 +1687,7 @@ function openBuild() {
       });
       body.appendChild(chain);
       body.insertAdjacentHTML("beforeend",
-        `<p class="note">Touche une maison de ton monde pour l'améliorer.<br>Plus elle est grande, plus il y a d'habitants !</p>`);
+        `<p class="note">🔨 Pose un chantier, puis réussis des calculs :<br>ta maison se construit étape par étape !<br>Touche une maison finie pour l'améliorer.</p>`);
       return;
     }
 
@@ -1992,16 +2052,23 @@ function openSettings() {
    ========================================================= */
 let modeOp = "add";
 
-function openModes() {
-  openModal("Choisis ton jeu", body => {
+// buildKey : la maison en construction que ces calculs vont construire (sinon partie normale)
+function openModes(buildKey = null) {
+  const site = buildKey !== null && underConstruction(state.plots[buildKey]) ? state.plots[buildKey] : null;
+  if (!site) buildKey = null;
+  openModal(site ? "Choisis tes calculs" : "Choisis ton jeu", body => {
     const op = OPS[modeOp];
     const best = id => {
       const st = state.stats[id];
       return st ? `<span class="best">🏆 ${st.best}/${st.bestOf}</span>` : "";
     };
-    const go = id => () => { SOUND.tap(); closeModal(); startQuiz(id); };
+    const go = id => () => { SOUND.tap(); closeModal(); startQuiz(id, buildKey); };
 
-    body.appendChild(tabsEl(Object.entries(OPS).map(([id, d]) => ({ id, label: d.tab })), modeOp, id => { modeOp = id; openModes(); }));
+    if (site) {
+      body.insertAdjacentHTML("beforeend", `<p class="note build-note">🔨 Chaque bonne réponse fait avancer ta maison :<br>
+        étape ${houseStep(site) + 1} sur ${HOUSE_STEPS.length}, ${HOUSE_STEPS[houseStep(site)].toLowerCase()}.</p>`);
+    }
+    body.appendChild(tabsEl(Object.entries(OPS).map(([id, d]) => ({ id, label: d.tab })), modeOp, id => { modeOp = id; openModes(buildKey); }));
 
     body.insertAdjacentHTML("beforeend", `<h3 class="modes-title">${op.tables}</h3>`);
     const tables = document.createElement("div");
@@ -2046,10 +2113,11 @@ function openModes() {
    ========================================================= */
 let quiz = null;
 
-function startQuiz(mode) {
+function startQuiz(mode, buildKey = null) {
   cancelEditing();
   quiz = {
     mode,
+    build: underConstruction(state.plots[buildKey]) ? buildKey : null,
     index: 0,
     length: state.settings.length,
     results: [],
@@ -2062,7 +2130,9 @@ function startQuiz(mode) {
     busy: false,
   };
   $("mascot").src = IMG(MODES[mode].img);
-  $("quiz-title").textContent = OPS[MODES[mode].op].title;
+  $("quiz-title").textContent = quiz.build !== null ? "Construis ta maison !" : OPS[MODES[mode].op].title;
+  $("build-view").hidden = quiz.build === null;
+  if (quiz.build !== null) renderSite();
   modeOp = MODES[mode].op; // le sélecteur de jeux rouvrira sur la même opération
   const keypad = state.settings.input === "keypad";
   $("keypad").hidden = !keypad;
@@ -2097,7 +2167,9 @@ function nextQuestion() {
   $("bubble").classList.remove("show");
   $("keypad").classList.remove("locked");
   $("quiz-stars").textContent = state.stars;
-  $("quiz-progress").style.width = (quiz.index / quiz.length) * 100 + "%";
+  $("quiz-progress").style.width = (quiz.build !== null
+    ? state.plots[quiz.build].build / HOUSE_ANSWERS
+    : quiz.index / quiz.length) * 100 + "%";
   renderQuestion();
 
   const box = $("answers");
@@ -2110,6 +2182,21 @@ function nextQuestion() {
     b.dataset.v = v;
     b.addEventListener("click", () => answer(v, b));
     box.appendChild(b);
+  }
+}
+
+// La maison en construction, dans la fenêtre de calcul
+function renderSite(stepUp = false) {
+  const site = state.plots[quiz.build];
+  const step = houseStep(site);
+  $("build-house").innerHTML = siteHtml(site, "Ta maison en construction");
+  $("build-steps").innerHTML = HOUSE_STEPS.map((name, i) =>
+    `<li class="${i < step ? "done" : i === step ? "now" : ""}"><span></span>${name}</li>`).join("");
+  if (stepUp) {
+    const v = $("build-view");
+    v.classList.remove("step-up");
+    void v.offsetWidth;
+    v.classList.add("step-up");
   }
 }
 
@@ -2176,6 +2263,18 @@ function answer(value, btn) {
     let msg = quiz.tries === 1 ? pick(["Bravo !", "Super !", "Génial !", "Parfait !", "Trop fort !", "Oui !"]) : "C'est ça ! 👍";
     if (gain) msg += ` <b>+${gain}</b> ⭐`;
     if (quiz.tries === 1 && quiz.streak % 5 === 0) msg += `<br>🔥 ${quiz.streak} d'affilée !`;
+    // Construction : chaque bonne réponse fait avancer la maison
+    const site = quiz.build !== null && state.plots[quiz.build];
+    if (site) {
+      const before = houseStep(site);
+      site.build = Math.min(HOUSE_ANSWERS, site.build + 1);
+      save();
+      if (houseStep(site) > before) {
+        msg = `🔨 ${HOUSE_STEPS[before]} : c'est fait !` + (gain ? ` <b>+${gain}</b> ⭐` : "");
+        renderSite(true);
+        SOUND.build();
+      }
+    }
     say(msg);
     $("quiz-stars").textContent = state.stars;
     if (gain) bump($("quiz-stars").parentElement);
@@ -2221,6 +2320,13 @@ function answer(value, btn) {
 function advance() {
   if (!quiz) return; // partie arrêtée entre-temps
   quiz.index++;
+  if (quiz.build !== null) {
+    // On continue jusqu'à ce que la maison soit finie
+    const site = state.plots[quiz.build];
+    if (!site) return endQuiz();
+    if (site.build >= HOUSE_ANSWERS) return finishBuild();
+    return nextQuestion();
+  }
   if (quiz.index >= quiz.length) finishQuiz();
   else nextQuestion();
 }
@@ -2272,6 +2378,37 @@ function finishQuiz() {
   onModalClose = () => endQuiz();
   $("btn-again").addEventListener("click", () => { onModalClose = null; closeModal(); startQuiz(mode); });
   $("btn-build").addEventListener("click", () => closeModal());
+}
+
+// La maison est terminée : elle apparaît dans le village
+function finishBuild() {
+  const key = quiz.build;
+  const site = state.plots[key];
+  delete site.build;
+  const good = quiz.results.filter(Boolean).length;
+  const drops = Math.max(1, Math.ceil(good / 2));
+  state.water += drops;
+  const hasCrops = Object.values(state.plots).some(isCrop);
+  save();
+  SOUND.win();
+  confetti();
+  const earned = quiz.earned;
+  openModal("Bravo !", body => {
+    body.innerHTML = `
+      <div class="result built">
+        <img src="${IMG(HOUSE[0].img)}" alt="Ta nouvelle maison">
+        <p>Ta maison est terminée !<br>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup</p>
+        <div class="won">+${earned}<img src="${IMG("star")}" alt="étoiles"></div>
+        ${hasCrops ? `<p class="won-water">+${drops} <img src="${IMG("droplet")}" alt="gouttes"> pour arroser tes cultures</p>` : ""}
+        <button class="btn btn-green" id="btn-see-house">Voir mon village</button>
+      </div>`;
+  });
+  onModalClose = () => {
+    endQuiz();
+    const el = document.querySelector(`.building[data-plot="${key}"]`);
+    if (el) { el.classList.add("new"); puff(el); }
+  };
+  $("btn-see-house").addEventListener("click", () => closeModal());
 }
 
 /* ---------- clavier ---------- */

@@ -27,6 +27,10 @@ pour construire, décorer et peupler son village.
 - **Construire où l'on veut** : on choisit un bâtiment puis on touche l'herbe (pas dans l'eau,
   pas sur une autre construction). Le nombre de constructions possibles grandit avec le niveau.
 - **Déplacer** (bouton ✋) : on soulève une construction ou une décoration, puis on la repose ailleurs.
+- **Construire une maison avec des calculs** : on pose un chantier, puis chaque bonne réponse
+  fait avancer la maison, en 5 étapes (fondations, murs, fenêtres, toit, cheminée ; 2 bonnes
+  réponses par étape). La maison se colore de bas en haut, et elle apparaît dans le village une fois finie.
+  On peut arrêter et reprendre : le chantier garde son avancement.
 - **Construire** : maisons améliorables en 3 niveaux, bâtiments (école, poste,
   hôpital, cirque, château…) et cultures.
 - **Cultures** : 🌱 on plante en touchant la terre, 💧 on arrose (chaque arrosage lance une
@@ -49,6 +53,12 @@ pour construire, décorer et peupler son village.
 - **Cadeau du jour** : un cadeau à ouvrir chaque jour (étoiles et gouttes d'eau).
 - **Paramètres (espace parents)** : son, mode de réponse, nombre de questions,
   statistiques par entraînement, remise à zéro.
+
+## Look « jeu de ferme »
+
+Boutons dodus et brillants, panneaux en bois, fenêtres en parchemin, titres et chiffres
+blancs bordés de brun (police Lilita One). Les couleurs sont dans les variables en tête
+de la dernière partie de `style.css` (« LOOK JEU DE FERME »).
 
 ## Installer sur Android
 
