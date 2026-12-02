@@ -1777,7 +1777,7 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
    PETIT VILLAGE (maternelle) — maternelle.js
    Pas de texte à lire : de grosses images, une voix, de grands boutons.
    ========================================================= */
-.screen.petit, .screen.petit-jeu { max-width: none; padding: 0; position: relative; overflow: hidden; }
+.screen.petit, .screen.petit-jeu { max-width: none; padding: 0; position: relative; overflow: hidden; z-index: 1; isolation: isolate; }
 
 /* la ferme */
 .petit-field { position: absolute; inset: 0; overflow: hidden; }
