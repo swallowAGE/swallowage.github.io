@@ -2093,7 +2093,7 @@ function openSettings() {
     wrap.insertAdjacentHTML("beforeend", `<div class="energy-title"><b>Temps de jeu</b> <small>(réglé par les parents)</small></div>`);
     wrap.appendChild(row("Énergie", parentSeg([[true, "Oui"], [false, "Non"]], s.energyOn, v => { s.energyOn = v; })));
     if (s.energyOn) {
-      wrap.appendChild(row("Parties d'affilée", parentSeg([[3, "3"], [5, "5"], [8, "8"]], s.energyMax, v => {
+      wrap.appendChild(row("Parties d'affilée", parentSeg(state.mode === "petit" ? [[5, "5"], [10, "10"], [15, "15"]] : [[3, "3"], [5, "5"], [8, "8"]], s.energyMax, v => {
         s.energyMax = v; state.energy.value = Math.min(state.energy.value, v);
       })));
       wrap.appendChild(row("Un cœur revient", parentSeg([[15, "15 min"], [30, "30 min"], [60, "1 h"]], s.energyRefill, v => { s.energyRefill = v; })));

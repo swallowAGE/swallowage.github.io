@@ -105,6 +105,14 @@ function data() {
   p.played = p.played || 0;
   p.good = p.good || 0;
   p.total = p.total || 0;
+  // Les petits font des parties courtes : 10 cœurs par défaut au lieu de 5 (réglable par les parents)
+  if (!p.energy10) {
+    p.energy10 = true;
+    if (state.settings.energyMax <= 5) {
+      state.energy.value = Math.min(10, state.energy.value + 10 - state.settings.energyMax);
+      state.settings.energyMax = 10;
+    }
+  }
   return p;
 }
 
@@ -136,6 +144,7 @@ function renderHearts() {
   refillEnergy();
   box.hidden = false;
   const max = state.settings.energyMax, v = state.energy.value;
+  box.classList.toggle("many", max > 5); // plus de 5 cœurs : deux rangées
   box.innerHTML = Array.from({ length: max }, (_, i) =>
     `<img src="${IMG("red_heart")}" alt="" class="${i < v ? "" : "empty"}">`).join("");
   box.setAttribute("aria-label", `${v} cœurs sur ${max}`);
