@@ -78,9 +78,9 @@ et la prairie ne tomberaient plus au bon endroit.
 |---|---|---|
 | ✅ `baby_chick.png` | Poussin (et table de 1) | `fluffy yellow baby chick, full body, side view facing left` |
 | ✅ `rabbit.png` | Lapin | `cute grey-white rabbit sitting, full body, side view facing left` |
-| `cat.png` | Chat (et table de 5) | `cute orange tabby cat standing, full body, side view facing left` |
-| `dog.png` | Chien (et table de 6) | `cute light brown puppy standing, full body, side view facing left` |
-| `cow.png` | Vache (et table de 8) | `cute black and white cow standing, full body, side view facing left` |
+| ✅ `cat.png` | Chat (et table de 5) | `cute orange tabby cat standing, full body, side view facing left` |
+| ✅ `dog.png` | Chien (et table de 6) | `cute light brown puppy standing, full body, side view facing left` |
+| ✅ `cow.png` | Vache (et table de 8) | `cute black and white cow standing, full body, side view facing left` |
 | `deciduous_tree.png` | Arbre (décor et forêt) | `round fluffy green tree with brown trunk` |
 | `evergreen_tree.png` | Sapin (décor et forêt) | `cute rounded pine tree` |
 | `star.png` | L'étoile ⭐ (monnaie du jeu, partout) | `shiny golden star, soft glossy, slightly rounded points, no background` |
@@ -153,16 +153,16 @@ et la prairie ne tomberaient plus au bon endroit.
 |---|---|---|
 | ✅ `rooster.png` | Coq | `proud rooster, full body` |
 | `snail.png` | Escargot | `cute snail with a brown shell` |
-| `duck.png` | Canard (et table de 4) | `cute mallard duck, full body` |
-| `hedgehog.png` | Hérisson (et table de 3) | `cute hedgehog, full body` |
-| `turtle.png` | Tortue | `cute green turtle, full body` |
+| ✅ `duck.png` | Canard (et table de 4) | `cute mallard duck, full body` |
+| ✅ `hedgehog.png` | Hérisson (et table de 3) | `cute hedgehog, full body` |
+| ✅ `turtle.png` | Tortue | `cute green turtle, full body` |
 | `chipmunk.png` | Écureuil | `cute red squirrel with fluffy tail, full body` |
-| `ewe.png` | Mouton | `fluffy white sheep, full body` |
-| `pig.png` | Cochon (et table de 7) | `cute pink pig, full body` |
-| `goat.png` | Chèvre | `cute goat, full body` |
-| `swan.png` | Cygne | `elegant white swan, full body` |
-| `horse.png` | Cheval (et table de 9) | `cute brown horse, full body` |
-| `llama.png` | Lama | `cute fluffy llama, full body` |
+| ✅ `ewe.png` | Mouton | `fluffy white sheep, full body` |
+| ✅ `pig.png` | Cochon (et table de 7) | `cute pink pig, full body` |
+| ✅ `goat.png` | Chèvre | `cute goat, full body` |
+| ✅ `swan.png` | Cygne | `elegant white swan, full body` |
+| ✅ `horse.png` | Cheval (et table de 9) | `cute brown horse, full body` |
+| ✅ `llama.png` | Lama | `cute fluffy llama, full body` |
 
 ---
 

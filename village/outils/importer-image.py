@@ -9,10 +9,14 @@
 
 Utilisation :  python3 outils/importer-image.py image-source.png img/cow.png
                (option --gauche pour retourner un animal tourné vers la droite)
+
+Planche de plusieurs dessins (lus de haut en bas, de gauche à droite ;
+« - » pour sauter un dessin) :
+               python3 outils/importer-image.py --planche planche.jpg cat dog - cow
 """
 import sys
 from collections import deque
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageFilter
 
 TAILLE, MARGE = 512, 0.05
 
@@ -38,17 +42,47 @@ def retirer_fond(im, tolerance=38):
     masque = masque.filter(ImageFilter.GaussianBlur(1.2))
     alpha = Image.eval(Image.merge("L", [masque]), lambda v: v)
     r, g, b, a = im.split()
-    a = Image.fromarray(__import__("numpy").minimum(__import__("numpy").array(a), __import__("numpy").array(alpha))) if _numpy() else alpha
-    im.putalpha(a)
+    im.putalpha(ImageChops.darker(a, alpha))
     return im
 
 
-def _numpy():
-    try:
-        import numpy  # noqa: F401
-        return True
-    except ImportError:
-        return False
+def decouper_planche(im, seuil=0.004):
+    """Sépare une planche de plusieurs dessins : renvoie une image par dessin,
+    rangées de haut en bas puis de gauche à droite."""
+    alpha = im.getchannel("A").point(lambda v: 255 if v > 128 else 0)
+    gros = alpha.filter(ImageFilter.MaxFilter(7))  # relie pattes, queue, cornes…
+    w, h = gros.size
+    g = gros.load()
+    vu = set()
+    boites = []
+    for y0 in range(0, h, 3):
+        for x0 in range(0, w, 3):
+            if g[x0, y0] == 0 or (x0, y0) in vu:
+                continue
+            file, bx = deque([(x0, y0)]), [x0, y0, x0, y0]
+            vu.add((x0, y0))
+            n = 0
+            while file:
+                x, y = file.popleft()
+                n += 1
+                bx = [min(bx[0], x), min(bx[1], y), max(bx[2], x), max(bx[3], y)]
+                for v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= v[0] < w and 0 <= v[1] < h and v not in vu and g[v]:
+                        vu.add(v)
+                        file.append(v)
+            if n > seuil * w * h:
+                boites.append((bx[0], bx[1], bx[2] + 1, bx[3] + 1))
+    # regroupe en rangées (centres verticaux proches), puis tri gauche → droite
+    boites.sort(key=lambda b: (b[1] + b[3]) / 2)
+    rangees = []
+    for b in boites:
+        c = (b[1] + b[3]) / 2
+        if rangees and abs(c - rangees[-1][0]) < (b[3] - b[1]) / 2:
+            rangees[-1][1].append(b)
+        else:
+            rangees.append([c, [b]])
+    ordre = [b for _, r in rangees for b in sorted(r)]
+    return [im.crop(b) for b in ordre]
 
 
 def mettre_au_format(im):
@@ -56,7 +90,8 @@ def mettre_au_format(im):
     if boite:
         im = im.crop(boite)
     place = int(TAILLE * (1 - 2 * MARGE))
-    im.thumbnail((place, place), Image.LANCZOS)
+    k = place / max(im.size)  # agrandit aussi les petits dessins d'une planche
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     carre = Image.new("RGBA", (TAILLE, TAILLE), (0, 0, 0, 0))
     x = (TAILLE - im.width) // 2
     y = TAILLE - int(TAILLE * MARGE) - im.height  # posé en bas
@@ -66,6 +101,16 @@ def mettre_au_format(im):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--planche" in sys.argv and len(args) >= 2:
+        dessins = decouper_planche(retirer_fond(Image.open(args[0])))
+        noms = args[1:]
+        if len(dessins) != len(noms):
+            sys.exit(f"{len(dessins)} dessins trouvés, {len(noms)} noms donnés")
+        for nom, d in zip(noms, dessins):
+            if nom != "-":
+                mettre_au_format(d).save(f"img/{nom}.png", optimize=True)
+                print("ok :", f"img/{nom}.png")
+        sys.exit()
     if len(args) != 2:
         sys.exit(__doc__)
     image = Image.open(args[0])
