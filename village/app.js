@@ -2138,6 +2138,9 @@ function openSettings() {
     if (state.mode === "petit" && window.Petit) {
       const cur = Petit.data().section;
       wrap.appendChild(row("Classe", seg([["ps", "Petite"], ["ms", "Moyenne"], ["gs", "Grande"]], cur, v => { if (v !== cur) Petit.setSection(v); })));
+      const sc = Petit.data().script, scripts = [["caps", "Capitales"], ["lower", "Minuscules"]];
+      if (cur === "gs") scripts.push(["cursive", "Cursive"]);
+      wrap.appendChild(row("Lettres", seg(scripts, cur !== "gs" && sc === "cursive" ? "lower" : sc, v => Petit.setScript(v))));
     } else
     wrap.appendChild(row("Questions par partie", seg([[5, "5"], [10, "10"], [15, "15"]], s.length, v => { s.length = v; })));
 

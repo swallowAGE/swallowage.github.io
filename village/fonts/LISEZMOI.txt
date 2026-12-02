@@ -1,0 +1,4 @@
+Polices pour le jeu des lettres du Petit village (licence SIL Open Font License 1.1, libres) :
+- andika-400.woff2, andika-700.woff2 : Andika (SIL International), écriture script pensée pour les enfants qui apprennent à lire.
+- cursive-fr.woff2 : Playwrite FR Moderne (TypeTogether), écriture cursive des écoles françaises.
+Téléchargées depuis Google Fonts (sous-ensemble latin), embarquées pour fonctionner sans connexion.

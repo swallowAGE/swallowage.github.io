@@ -1773,6 +1773,11 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 .obj.held.bad > img { filter: drop-shadow(0 0 6px #E53D25) saturate(.6); opacity: .7; }
 .obj, .obj img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
+/* Écritures d'école pour le jeu des lettres (polices libres, dans fonts/) */
+@font-face { font-family: "Andika Ecole"; src: url(fonts/andika-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Andika Ecole"; src: url(fonts/andika-700.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Cursive Ecole"; src: url(fonts/cursive-fr.woff2) format("woff2"); font-display: block; }
+
 /* =========================================================
    PETIT VILLAGE (maternelle) — maternelle.js
    Pas de texte à lire : de grosses images, une voix, de grands boutons.
@@ -1938,3 +1943,12 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 .profile .profile-save:disabled { filter: grayscale(.6); opacity: .65; }
 .profile .profiles.in-game { flex-wrap: wrap; justify-content: center; }
 .profile .profiles.in-game .profile-chip .pname { color: var(--ink, #5A3210); }
+
+/* les lettres : capitales et minuscules d'imprimerie (script), ou cursive */
+.pj-letter { font-family: "Andika Ecole", "Andika", sans-serif; font-weight: 400; color: var(--ink); text-shadow: none; }
+.pj-num.pj-letter { font-size: 4.6rem; line-height: 1.1; }
+.pj-num.pj-letter.s-cursive { font-family: "Cursive Ecole", cursive; font-size: 4.4rem; line-height: 1.5; }
+.pj-big.pj-letter { font-size: 8rem; color: var(--blue-edge); display: flex; align-items: baseline; gap: 18px; }
+.pj-big.pj-letter.s-cursive { font-family: "Cursive Ecole", cursive; font-size: 6rem; line-height: 1.5; }
+.pj-big .pj-letter.s-caps { font-family: "Andika Ecole", sans-serif; font-size: 3rem; color: var(--ink-soft); }
+.pj-choice.right .pj-letter { color: var(--leaf-edge); }
