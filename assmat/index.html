@@ -139,6 +139,8 @@
   .pj-row small { display: block; font-size: 12px; color: var(--on-dark-soft); }
   .pj-row b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--paper); }
   .pj-row.empty b { color: var(--on-dark-soft); font-weight: 400; }
+  .pj-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; min-height: 44px; padding: 8px 16px; border-radius: 10px; background: var(--gold-hi); color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .pj-go:hover { background: var(--paper); }
   .copy { width: 40px; height: 40px; border: 0; border-radius: 8px; background: rgba(250, 246, 240, 0.08); color: var(--gold-hi); cursor: pointer; display: grid; place-items: center; }
   .copy:hover { background: rgba(250, 246, 240, 0.16); }
   .copy.ok { background: var(--gold-hi); color: var(--ink); }
@@ -448,6 +450,7 @@
       <div>
         <span class="kicker" style="display: block; margin-bottom: 6px">// les cases à remplir sur pajemploi</span>
         <div class="pj" id="pj"></div>
+        <a class="pj-go" href="https://www.pajemploi.urssaf.fr/" target="_blank" rel="noopener">Déclarer sur Pajemploi <span aria-hidden="true">↗</span></a>
       </div>
       <div class="stats">
         <div class="stat"><b id="st-brut">–</b><span>salaire brut</span></div>
