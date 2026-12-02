@@ -94,13 +94,20 @@ const STAGES = 2; // dans chaque section, deux paliers : on passe au 2e après 8
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const SECTIONS = {
   ps: { name: "Petite section",  count: [3, 4], add: [3, 4], digits: [range(1, 3), range(1, 4)], pips: true,
-        letters: [[], [0]], eq: [false, false], lower: [false, false] },
+        letters: [[], [0]], eq: [false, false] },
   ms: { name: "Moyenne section", count: [5, 6], add: [5, 6], digits: [range(1, 5), range(1, 6)], pips: false,
-        letters: [[0, 1], [0, 1, 2]], eq: [false, true], lower: [false, false] },
+        letters: [[0, 1], [0, 1, 2]], eq: [false, true] },
   gs: { name: "Grande section",  count: [8, 10], add: [7, 10], digits: [range(1, 10), range(0, 10)], pips: false,
-        letters: [[0, 1, 2, 3], [0, 1, 2, 3, 4, 5]], eq: [true, true], lower: [false, true] },
+        letters: [[0, 1, 2, 3], [0, 1, 2, 3, 4, 5]], eq: [true, true] },
 };
 const section = () => SECTIONS[data().section] || SECTIONS.ms;
+// Écriture des lettres (choisie dans Paramètres) : capitales d'imprimerie, minuscules script, ou cursive (GS)
+const SCRIPTS = { caps: "Capitales", lower: "Minuscules", cursive: "Cursive" };
+const script = () => {
+  const s = data().script;
+  return s === "cursive" && data().section !== "gs" ? "lower" : (SCRIPTS[s] ? s : "caps");
+};
+const letterForm = (L, s = script()) => s === "caps" ? L : L.toLowerCase();
 // Les lettres du prénom (en capitales, sans accents) : on commence par elles
 const nameLetters = () => [...new Set((state.avatar?.name || "").normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase())];
 
@@ -117,6 +124,7 @@ function data() {
   p.good = p.good || 0;
   p.total = p.total || 0;
   p.section = p.section || "ms";
+  p.script = p.script || "caps";
   // Les petits font des parties courtes : 10 cœurs par défaut au lieu de 5 (réglable par les parents)
   if (!p.energy10) {
     p.energy10 = true;
@@ -385,7 +393,7 @@ function next() {
     do { L = pick(pool); } while (L === game.last);
     game.last = L;
     const name = LETTER_SAY[L] || L;
-    q = { right: L, letter: true, pool, lower: S.lower[lv] && Math.random() < 0.5 };
+    q = { right: L, letter: true, pool, script: script() };
     q.say = [`Montre-moi la lettre ${name}.`];
     q.again = [`Non, ça c'est une autre lettre. Cherche la lettre ${name}.`];
     const w = LETTER_WORD[L];
@@ -405,9 +413,9 @@ function next() {
   for (const v of opts) {
     const b = document.createElement("button");
     b.className = "pj-choice";
-    const shown = q.lower ? String(v).toLowerCase() : v;
+    const shown = q.letter ? letterForm(v, q.script) : v;
     const pips = kind === "compter" || kind === "ajouter" || (kind === "chiffres" && S.pips);
-    b.innerHTML = `<span class="pj-num">${shown}</span>${pips ? dotsHtml(v) : ""}`;
+    b.innerHTML = `<span class="pj-num${q.letter ? " pj-letter s-" + q.script : ""}">${shown}</span>${pips ? dotsHtml(v) : ""}`;
     b.addEventListener("click", () => answer(v, b));
     box.appendChild(b);
   }
@@ -456,7 +464,9 @@ async function answer(v, btn) {
     board.innerHTML = `<div class="pj-big">${q.right}</div><div class="pj-pen small-items">${itemsHtml(q.right, q.t)}</div>`;
   }
   if (kind === "lettres") {
-    board.innerHTML = `<div class="pj-big">${q.right}${q.lower ? " " + q.right.toLowerCase() : ""}</div>${q.word ? `<img class="pj-word" src="${IMG(q.word[0])}" alt="">` : ""}`;
+    // la lettre dans l'écriture choisie, et en petit ses autres formes
+    const other = q.script === "caps" ? "" : `<small class="pj-letter s-caps">${q.right}</small>`;
+    board.innerHTML = `<div class="pj-big pj-letter s-${q.script}">${letterForm(q.right, q.script)}${other}</div>${q.word ? `<img class="pj-word" src="${IMG(q.word[0])}" alt="">` : ""}`;
   }
   const lines = [...q.after];
   if (levelUp) lines.push("Tu as gagné un niveau ! Ça devient un peu plus difficile.");
@@ -523,5 +533,7 @@ function setSection(id) {
   save();
 }
 
-return { open, speak, data, setSection, SECTIONS };
+function setScript(id) { if (SCRIPTS[id]) { data().script = id; save(); } }
+
+return { open, speak, data, setSection, setScript, SECTIONS, SCRIPTS };
 })();
