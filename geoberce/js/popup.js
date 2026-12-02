@@ -2491,21 +2491,27 @@ function construirePopupSante(feature) {
     if (personnes.length > 1) {
         /* Métier en face de chaque nom seulement s'il n'est pas le même pour tous. */
         const metier = x => x.specialite || x.profession;
-        const varie = new Set(personnes.map(metier)).size > 1;
+        /* Métier toujours affiché : « 2 professionnels de rééducation » ne dit pas lequel. */
+        const varie = true;
         corps = `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">${personnes.length} professionnels à cette adresse</div>
-            ${personnes.map(x => `<div class="popup-fiche-jour"><span style="display:inline-flex;align-items:center;gap:6px">${echapperHtml(x.nom)} ${lienDoctolib(x.doctolib)}</span>${varie ? `<strong>${echapperHtml(metier(x))}</strong>` : ""}</div>`).join("")}</div>`;
+            ${personnes.map(x => `<div class="popup-fiche-jour"><span style="display:inline-flex;align-items:center;gap:6px">${echapperHtml(x.nom)} ${lienDoctolib(x.doctolib)}${x.telephone ? ` <a href="tel:${echapperHtml(String(x.telephone).replace(/\s+/g, ""))}" style="white-space:nowrap"><i class="fa-solid fa-phone"></i> ${echapperHtml(x.telephone)}</a>` : ""}</span>${varie ? `<strong>${echapperHtml(metier(x))}</strong>` : ""}</div>`).join("")}</div>`;
     }
     /* Une seule personne, ou un établissement : bouton en entier. */
     const urlSeule = personnes.length === 1 ? personnes[0].doctolib : props.doctolib;
     if (urlSeule) corps += `<div class="popup-fiche-section">${lienDoctolib(urlSeule, "Prendre rendez-vous sur Doctolib")}</div>`;
     const contacts = construireContacts(props, { tel: "telephone" });
     if (contacts.length) corps += `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">Contact</div><div class="popup-fiche-contacts">${contacts.join("")}</div></div>`;
-    const tag = props.source === "finess" ? props.type : personnes.length === 1 ? (personnes[0].specialite || personnes[0].profession) : t.label;
+    /* Étiquette courte (une longue était coupée « ORTHOPHONISTES, PODOLOGUES… ») : le métier
+       commun s'il n'y en a qu'un, sinon « Rééducation » pour cette catégorie. */
+    const metiersCabinet = [...new Set(personnes.map(x => x.specialite || x.profession))];
+    const tag = props.source === "finess" ? props.type
+        : metiersCabinet.length === 1 ? metiersCabinet[0]
+        : t.id === "reeducation" ? "Rééducation" : t.label;
     const precision = [
         props.approximatif ? "Position approximative (centre de la commune) : l'adresse du cabinet n'a pas été trouvée." : "",
         props.source === "finess"
             ? "Source : FINESS (Agence du Numérique en Santé), mise à jour mensuelle."
-            : "Professionnels libéraux, adresse du cabinet. Source : Annuaire Santé (Agence du Numérique en Santé), mise à jour mensuelle. L'icône Doctolib n'apparaît que pour les professionnels dont la page a été vérifiée."
+            : "Professionnels libéraux, adresse et téléphone du cabinet. Source : Annuaire Santé (Agence du Numérique en Santé), mise à jour mensuelle. L'icône Doctolib n'apparaît que pour les professionnels dont la page a été vérifiée."
     ].filter(Boolean).join(" ");
     return `<div class="popup-fiche">
         ${entetePopup(t.color, t.icon, tag || t.label, props.titre || t.label, [props.lieu && !String(props.titre || "").startsWith(props.lieu) ? props.lieu : "", adresse].filter(Boolean).join(" · "))}
