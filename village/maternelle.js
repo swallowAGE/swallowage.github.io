@@ -77,6 +77,10 @@ const LETTER_WORD = {
   A: ["honeybee", "abeille"], C: ["pig", "cochon"], E: ["snail", "escargot"], F: ["strawberry", "fraise"],
   H: ["hedgehog", "hérisson"], L: ["rabbit", "lapin"], M: ["ewe", "mouton"], O: ["bear", "ours"],
   P: ["red_apple", "pomme"], R: ["fox", "renard"], T: ["turtle", "tortue"], V: ["cow", "vache"],
+  B: ["balloon", "ballon"], D: ["dolphin", "dauphin"], G: ["birthday_cake", "gâteau"], I: ["igloo", "igloo"],
+  J: ["daffodil", "jonquille"], K: ["koala", "koala"], N: ["nest", "nid"], Q: ["skittle", "quille"],
+  S: ["snake", "serpent"], U: ["factory", "usine"], W: ["wagon", "wagon"], X: ["xylophone", "xylophone"],
+  Y: ["yogurt", "yaourt"], Z: ["zebra", "zèbre"],
 };
 
 /* ---------- les jeux ---------- */
