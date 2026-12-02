@@ -78,11 +78,11 @@ et la prairie ne tomberaient plus au bon endroit.
 |---|---|---|
 | ✅ `baby_chick.png` | Poussin (et table de 1) | `fluffy yellow baby chick, full body, side view facing left` |
 | ✅ `rabbit.png` | Lapin | `cute grey-white rabbit sitting, full body, side view facing left` |
-| `cat.png` | Chat (et table de 5) | `cute orange tabby cat standing, full body, side view facing left` |
-| `dog.png` | Chien (et table de 6) | `cute light brown puppy standing, full body, side view facing left` |
-| `cow.png` | Vache (et table de 8) | `cute black and white cow standing, full body, side view facing left` |
-| `deciduous_tree.png` | Arbre (décor et forêt) | `round fluffy green tree with brown trunk` |
-| `evergreen_tree.png` | Sapin (décor et forêt) | `cute rounded pine tree` |
+| ✅ `cat.png` | Chat (et table de 5) | `cute orange tabby cat standing, full body, side view facing left` |
+| ✅ `dog.png` | Chien (et table de 6) | `cute light brown puppy standing, full body, side view facing left` |
+| ✅ `cow.png` | Vache (et table de 8) | `cute black and white cow standing, full body, side view facing left` |
+| ✅ `deciduous_tree.png` | Arbre (décor et forêt) | `round fluffy green tree with brown trunk` |
+| ✅ `evergreen_tree.png` | Sapin (décor et forêt) | `cute rounded pine tree` |
 | `star.png` | L'étoile ⭐ (monnaie du jeu, partout) | `shiny golden star, soft glossy, slightly rounded points, no background` |
 
 ---
@@ -93,19 +93,19 @@ et la prairie ne tomberaient plus au bon endroit.
 
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
-| `hut.png` | Cabane | `small wooden hut with thatched roof` |
-| `camping.png` | Camping | `small camping tent with a tiny campfire` |
+| ✅ `hut.png` | Cabane | `small wooden hut with thatched roof` |
+| ✅ `camping.png` | Camping | `small camping tent with a tiny campfire` |
 | ✅ `fountain.png` | Fontaine | `round stone fountain with water` |
 | ✅ `convenience_store.png` | Épicerie | `small village grocery shop with striped awning and fruit crates` |
 | ✅ `school.png` | École | `small village school with a bell tower and clock` |
-| `post_office.png` | La Poste | `small yellow post office with a mailbox in front` |
-| `bank.png` | Banque | `small stone bank building with columns` |
-| `hospital.png` | Hôpital | `small friendly white hospital with a red cross` |
-| `hotel.png` | Hôtel | `cozy three-storey village hotel with balconies and flowers` |
-| `circus_tent.png` | Cirque | `red and white striped circus tent with flags` |
-| `ferris_wheel.png` | Grande roue | `small colorful ferris wheel` |
-| `stadium.png` | Stade | `small round village stadium with flags` |
-| `castle.png` | Château | `fairy-tale castle with towers and pink-blue roofs` |
+| ✅ `post_office.png` | La Poste | `small yellow post office with a mailbox in front` |
+| ✅ `bank.png` | Banque | `small stone bank building with columns` |
+| ✅ `hospital.png` | Hôpital | `small friendly white hospital with a red cross` |
+| ✅ `hotel.png` | Hôtel | `cozy three-storey village hotel with balconies and flowers` |
+| ✅ `circus_tent.png` | Cirque | `red and white striped circus tent with flags` |
+| ✅ `ferris_wheel.png` | Grande roue | `small colorful ferris wheel` |
+| ✅ `stadium.png` | Stade | `small round village stadium with flags` |
+| ✅ `castle.png` | Château | `fairy-tale castle with towers and pink-blue roofs` |
 
 ### Production (les cultures qui donnent une récolte)
 
@@ -117,72 +117,70 @@ et la prairie ne tomberaient plus au bon endroit.
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
 | ✅ `wheat_*.png` (4 étapes, `crop_empty.png` / `crop_seed.png` réutilisables) | Champ de blé | `small square field of golden wheat` |
-| `carrot.png` | Potager | `small vegetable garden patch with carrots growing` |
-| `sunflower.png` | Tournesols | `small patch of sunflowers` |
-| `ear_of_corn.png` | Maïs | `small patch of corn plants` |
-| `strawberry.png` | Fraises | `small strawberry patch with red strawberries` |
-| `red_apple.png` | Verger | `small apple tree with red apples` |
-| `honeybee.png` | Ruche | `wooden beehive box with a few cute bees` |
-| `tractor.png` | Tracteur | `small cute green farm tractor, side view facing left` |
+| ✅ `carrot_sprout.png`, `carrot_ripe.png` | Potager (pousses, mûr) | planche cultures |
+| ✅ `sunflower_sprout.png`, `sunflower_ripe.png` | Tournesols | planche cultures |
+| ✅ `corn_sprout.png`, `corn_ripe.png` | Maïs | planche cultures |
+| ✅ `strawberry_sprout.png`, `strawberry_ripe.png` | Fraises | planche cultures |
+| ✅ `apple_sprout.png`, `apple_ripe.png` | Verger | planche cultures |
+| ✅ `beehive.png` | Ruche | `wooden beehive box with a few cute bees` |
+| ✅ `tractor.png` | Tracteur | `small cute green farm tractor, side view facing left` |
 
 ### Décorations
 
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
-| `tulip.png` | Tulipe | `small clump of pink tulips` |
-| `blossom.png` | Marguerite | `small clump of white daisies` |
-| `rose.png` | Rose | `small red rose bush` |
-| `hibiscus.png` | Hibiscus | `small pink hibiscus flower bush` |
+| ✅ `tulip.png` | Tulipe | `small clump of pink tulips` |
+| ✅ `blossom.png` | Marguerite | `small clump of white daisies` |
+| ✅ `rose.png` | Rose | `small red rose bush` |
+| ✅ `hibiscus.png` | Hibiscus | `small pink hibiscus flower bush` |
 | `cherry_blossom.png` | Fleur rose (aussi l'icône du menu Décors) | `small pink cherry blossom bush` |
-| `four_leaf_clover.png` | Trèfle | `small patch of four-leaf clovers` |
-| `palm_tree.png` | Palmier | `small cute palm tree` |
-| `cactus.png` | Cactus | `cute cactus in the ground` |
-| `rock.png` | Rocher | `small group of rounded grey rocks with moss` |
-| `wood.png` | Bûche | `cut wooden log` |
-| `mushroom.png` | Champignon | `red mushroom with white spots` |
-| `potted_plant.png` | Plante | `green plant in a terracotta pot` |
-| `mailbox.png` | Boîte aux lettres | `cute rustic mailbox on a wooden post` |
-| `tent.png` | Tente | `small green tent` |
-| `carousel_horse.png` | Manège | `small colorful carousel` |
-| `rainbow.png` | Arc-en-ciel | `small rainbow arch with little clouds at both ends` |
-| `moai.png` | Statue | `cute stone statue on a pedestal` |
+| ✅ `four_leaf_clover.png` | Trèfle | `small patch of four-leaf clovers` |
+| ✅ `palm_tree.png` | Palmier | `small cute palm tree` |
+| ✅ `cactus.png` | Cactus | `cute cactus in the ground` |
+| ✅ `rock.png` | Rocher | `small group of rounded grey rocks with moss` |
+| ✅ `wood.png` | Bûche | `cut wooden log` |
+| ✅ `mushroom.png` | Champignon | `red mushroom with white spots` |
+| ✅ `potted_plant.png` | Plante | `green plant in a terracotta pot` |
+| ✅ `mailbox.png` | Boîte aux lettres | `cute rustic mailbox on a wooden post` |
+| ✅ `tent.png` | Tente | `small green tent` |
+| ✅ `carousel_horse.png` | Manège | `small colorful carousel` |
+| ✅ `rainbow.png` | Arc-en-ciel | `small rainbow arch with little clouds at both ends` |
+| ✅ `moai.png` | Statue | `cute stone statue on a pedestal` |
 
 ### Les autres animaux (tous de profil, tournés vers la gauche)
 
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
 | ✅ `rooster.png` | Coq | `proud rooster, full body` |
-| `snail.png` | Escargot | `cute snail with a brown shell` |
-| `duck.png` | Canard (et table de 4) | `cute mallard duck, full body` |
-| `hedgehog.png` | Hérisson (et table de 3) | `cute hedgehog, full body` |
-| `turtle.png` | Tortue | `cute green turtle, full body` |
-| `chipmunk.png` | Écureuil | `cute red squirrel with fluffy tail, full body` |
-| `ewe.png` | Mouton | `fluffy white sheep, full body` |
-| `pig.png` | Cochon (et table de 7) | `cute pink pig, full body` |
-| `goat.png` | Chèvre | `cute goat, full body` |
-| `swan.png` | Cygne | `elegant white swan, full body` |
-| `horse.png` | Cheval (et table de 9) | `cute brown horse, full body` |
-| `llama.png` | Lama | `cute fluffy llama, full body` |
+| ✅ `snail.png` | Escargot | `cute snail with a brown shell` |
+| ✅ `duck.png` | Canard (et table de 4) | `cute mallard duck, full body` |
+| ✅ `hedgehog.png` | Hérisson (et table de 3) | `cute hedgehog, full body` |
+| ✅ `turtle.png` | Tortue | `cute green turtle, full body` |
+| ✅ `chipmunk.png` | Écureuil | `cute red squirrel with fluffy tail, full body` |
+| ✅ `ewe.png` | Mouton | `fluffy white sheep, full body` |
+| ✅ `pig.png` | Cochon (et table de 7) | `cute pink pig, full body` |
+| ✅ `goat.png` | Chèvre | `cute goat, full body` |
+| ✅ `swan.png` | Cygne | `elegant white swan, full body` |
+| ✅ `horse.png` | Cheval (et table de 9) | `cute brown horse, full body` |
+| ✅ `llama.png` | Lama | `cute fluffy llama, full body` |
 
 ---
 
 ## 5. Priorité 3 — personnages, mascottes et icônes
 
-### Le personnage de l'enfant et les habitants — ✅ dessinés en code (plus d'images à faire)
+### Le personnage de l'enfant et les habitants — ✅ 12 enfants peints (Gemini)
 
-Le personnage est maintenant **dessiné par le jeu** (`personnage.js`) : 8 couleurs de peau,
-9 coiffures, 10 couleurs de cheveux, 6 couleurs d'yeux, 6 tenues, 8 accessoires. Les habitants
-du village utilisent le même système. Les images de personnages (`girl_*`, `boy_*`) et
-d'accessoires ne servent plus. Plus tard, si tu veux un personnage peint, il suffira de
-remplacer la fonction `Perso.svg` ; en attendant, rien à générer ici.
+`enfant-01.png` … `enfant-12.png` (en pied) et `enfant-01-tete.png` … (tête, pour le rond du profil).
+L'enfant choisit le sien ; les habitants du village en prennent un au hasard. Pour en ajouter,
+déposer `enfant-13.png` + sa tête et augmenter `COUNT` dans `personnage.js`.
 
 ### Mascottes des jeux (têtes d'animaux, de face)
 
 | Fichier | Jeu | Sujet |
 |---|---|---|
-| `rabbit_face.png` | Table de 2 | `cute rabbit head, facing the viewer` |
-| `fox.png` | Jusqu'à 10 | `cute fox head, facing the viewer` |
-| `bear.png` | Jusqu'à 20 | `cute bear head, facing the viewer` |
+| ✅ `rabbit_face.png` | Table de 2 | `cute rabbit head, facing the viewer` |
+| ✅ `fox.png` | Jusqu'à 10 | `cute fox head, facing the viewer` |
+| ✅ `bear.png` | Jusqu'à 20 | `cute bear head, facing the viewer` |
 
 (Les autres tables utilisent les animaux entiers de la priorité 1 et 2.)
 

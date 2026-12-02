@@ -1,6 +1,6 @@
 /* =========================================================
    MON VILLAGE DES MATHS
-   Réussir des additions rapporte des étoiles ⭐ qui servent à
+   Réussir des additions rapporte des étoiles qui servent à
    construire, décorer et peupler son village.
    Tout est enregistré sur l'appareil (localStorage).
    Images : Fluent Emoji 3D de Microsoft (licence MIT).
@@ -18,6 +18,10 @@ const shuffle = list => {
   }
   return list;
 };
+// Petites icônes dans les textes (à la place des emojis, qui changent d'un téléphone à l'autre)
+const ico = (name, alt = "") => `<img class="ico" src="${IMG(name)}" alt="${alt}">`;
+const STAR = ico("star", "étoiles"), DROP = ico("droplet", "gouttes");
+const HOURGLASS = ico("hourglass", "patience");
 const starCost = n => `<span class="cost">${n}<img src="${IMG("star")}" alt="étoiles"></span>`;
 
 /* =========================================================
@@ -38,12 +42,14 @@ const TABLE_LOOK = [
 ];
 // Les trois opérations : addition, soustraction, multiplication
 const OPS = {
-  add: { sym: "+", plural: "additions",       title: "Résous l'addition !",       tab: "➕ Additions",
+  add: { sym: "+", plural: "additions",       title: "Résous l'addition !",       tab: "+ Additions",
          tables: "Les tables d'addition",       mixed: "Les additions mélangées",      prefix: "t", mix: ["s10", "s20"] },
-  sub: { sym: "−", plural: "soustractions",    title: "Résous la soustraction !",  tab: "➖ Soustractions",
+  sub: { sym: "−", plural: "soustractions",    title: "Résous la soustraction !",  tab: "− Soustractions",
          tables: "Les tables de soustraction",  mixed: "Les soustractions mélangées",  prefix: "m", mix: ["ms10", "ms20"] },
-  mul: { sym: "×", plural: "multiplications",  title: "Résous la multiplication !", tab: "✖️ Multiplications",
+  mul: { sym: "×", plural: "multiplications",  title: "Résous la multiplication !", tab: "× Multiplications",
          tables: "Les tables de multiplication", mixed: "Toutes les tables mélangées", prefix: "x", mix: ["xmix"] },
+  div: { sym: "÷", plural: "divisions",        title: "Résous la division !",      tab: "÷ Divisions",
+         tables: "Les tables de division",      mixed: "Toutes les divisions mélangées", prefix: "d", mix: ["dmix"] },
 };
 
 const MODES = {};
@@ -55,6 +61,8 @@ for (let n = 1; n <= 9; n++) {
   MODES["m" + n] = { op: "sub", table: n, label: `Moins ${n}`, big: `−${n}`, example: `${n + 4} − ${n}`, reward, max: n + 11, ...TABLE_LOOK[n] };
   // Table de multiplication : n × 1 … n × 10
   MODES["x" + n] = { op: "mul", table: n, label: `Table de ${n}`, big: `×${n}`, example: `${n} × 4`, reward, max: n * 10, ...TABLE_LOOK[n] };
+  // Table de division : (n × 1) ÷ n … (n × 10) ÷ n, le résultat va de 1 à 10
+  MODES["d" + n] = { op: "div", table: n, label: `Divisé par ${n}`, big: `÷${n}`, example: `${n * 4} ÷ ${n}`, reward: n <= 4 ? 2 : 3, max: 10, ...TABLE_LOOK[n] };
 }
 Object.assign(MODES, {
   s10:  { op: "add", label: "Jusqu'à 10", big: "≤10", example: "4 + 3",  img: "fox",   reward: 1, max: 10, c: "#F0924A", dark: "#C4651F" },
@@ -62,6 +70,7 @@ Object.assign(MODES, {
   ms10: { op: "sub", label: "Jusqu'à 10", big: "≤10", example: "9 − 4",  img: "llama", reward: 1, max: 10, c: "#3FA9A0", dark: "#2A7F78" },
   ms20: { op: "sub", label: "Jusqu'à 20", big: "≤20", example: "15 − 8", img: "swan",  reward: 2, max: 20, c: "#E0707A", dark: "#B24A55" },
   xmix: { op: "mul", label: "Toutes les tables", big: "×?", example: "7 × 8", img: "goat", reward: 2, max: 81, c: "#9B6BD8", dark: "#6F45A8" },
+  dmix: { op: "div", label: "Toutes les divisions", big: "÷?", example: "56 ÷ 8", img: "turtle", reward: 3, max: 10, c: "#2E9E8F", dark: "#1F7066" },
 });
 
 function makeQuestion(mode, deck) {
@@ -104,6 +113,19 @@ function makeQuestion(mode, deck) {
       b = rand(1, 9);
     }
     return { a, b, op: "sub", result: a - b };
+  }
+  if (m.op === "div") {
+    // Division exacte : on part d'une multiplication (b × résultat = a)
+    let r;
+    if (n) {
+      if (!deck.length) deck.push(...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+      b = n;
+      r = deck.pop();
+    } else {
+      b = rand(2, 9);
+      r = rand(2, 10);
+    }
+    return { a: b * r, b, op: "div", result: r };
   }
   if (n) {
     if (!deck.length) deck.push(...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
@@ -153,6 +175,15 @@ const HOUSE = [
   { img: "houses",            name: "Grande maison", cost: 50, pop: 10, scale: 1.35 },
 ];
 
+// Construire une maison : chaque étape se gagne en réussissant des calculs.
+// L'image se « remplit » de bas en haut : fondations, murs, fenêtres, toit, cheminée.
+const HOUSE_STEPS = ["Les fondations", "Les murs", "Les fenêtres", "Le toit", "La cheminée"];
+const ANSWERS_PER_STEP = 2;
+const HOUSE_ANSWERS = HOUSE_STEPS.length * ANSWERS_PER_STEP;
+const underConstruction = p => !!p && p.id === "house" && p.build !== undefined;
+const houseStep = p => Math.min(HOUSE_STEPS.length, Math.floor(p.build / ANSWERS_PER_STEP)); // étapes terminées
+const finishedHouse = p => p.id === "house" && !underConstruction(p);
+
 // Constructions posées sur un emplacement
 const BUILDINGS = {
   house:    { cat: "maisons",    name: "Maison",        img: "house",             cost: 10,  level: 1 },
@@ -173,12 +204,17 @@ const BUILDINGS = {
   // stages : une image par étape (terre vide, graines, pousses, mûr) ; sinon la même image est simulée
   wheat:    { cat: "production", name: "Champ de blé",  img: "wheat_ripe",    cost: 8,  level: 1, harvest: 2,
               stages: ["crop_empty", "crop_seed", "wheat_sprout", "wheat_ripe"] },
-  carrot:   { cat: "production", name: "Potager",       img: "carrot",        cost: 10, level: 1, harvest: 2 },
-  sunflower:{ cat: "production", name: "Tournesols",    img: "sunflower",     cost: 12, level: 2, harvest: 3 },
-  corn:     { cat: "production", name: "Maïs",          img: "ear_of_corn",   cost: 14, level: 2, harvest: 3 },
-  berry:    { cat: "production", name: "Fraises",       img: "strawberry",    cost: 18, level: 3, harvest: 4 },
-  apple:    { cat: "production", name: "Verger",        img: "red_apple",     cost: 22, level: 3, harvest: 4 },
-  bees:     { cat: "production", name: "Ruche",         img: "honeybee",      cost: 28, level: 4, harvest: 5 },
+  carrot:   { cat: "production", name: "Potager",       img: "carrot_ripe",   cost: 10, level: 1, harvest: 2,
+              stages: ["crop_empty", "crop_seed", "carrot_sprout", "carrot_ripe"] },
+  sunflower:{ cat: "production", name: "Tournesols",    img: "sunflower_ripe", cost: 12, level: 2, harvest: 3,
+              stages: ["crop_empty", "crop_seed", "sunflower_sprout", "sunflower_ripe"] },
+  corn:     { cat: "production", name: "Maïs",          img: "corn_ripe",     cost: 14, level: 2, harvest: 3,
+              stages: ["crop_empty", "crop_seed", "corn_sprout", "corn_ripe"] },
+  berry:    { cat: "production", name: "Fraises",       img: "strawberry_ripe", cost: 18, level: 3, harvest: 4,
+              stages: ["crop_empty", "crop_seed", "strawberry_sprout", "strawberry_ripe"] },
+  apple:    { cat: "production", name: "Verger",        img: "apple_ripe",    cost: 22, level: 3, harvest: 4,
+              stages: ["crop_empty", "crop_seed", "apple_sprout", "apple_ripe"] },
+  bees:     { cat: "production", name: "Ruche",         img: "beehive",       cost: 28, level: 4, harvest: 5 },
   tractor:  { cat: "production", name: "Tracteur",      img: "tractor",       cost: 40, level: 5, harvest: 6 },
 };
 // Étapes des cultures : EMPTY (terre vide) → 0 (graines) → 1 (pousses) → RIPE (mûr)
@@ -230,15 +266,15 @@ const ANIMALS = {
   duck:     { name: "Canard",   img: "duck",       cost: 15, level: 2 },
   hedgehog: { name: "Hérisson", img: "hedgehog",   cost: 18, level: 2 },
   turtle:   { name: "Tortue",   img: "turtle",     cost: 18, level: 2, speed: 0.4 },
-  cat:      { name: "Chat",     img: "cat",        cost: 25, level: 2, right: true },
+  cat:      { name: "Chat",     img: "cat",        cost: 25, level: 2 },
   dog:      { name: "Chien",    img: "dog",        cost: 30, level: 3 },
   squirrel: { name: "Écureuil", img: "chipmunk",   cost: 25, level: 3 },
-  sheep:    { name: "Mouton",   img: "ewe",        cost: 35, level: 3, right: true },
-  pig:      { name: "Cochon",   img: "pig",        cost: 35, level: 4, right: true },
+  sheep:    { name: "Mouton",   img: "ewe",        cost: 35, level: 3 },
+  pig:      { name: "Cochon",   img: "pig",        cost: 35, level: 4 },
   goat:     { name: "Chèvre",   img: "goat",       cost: 40, level: 4 },
   cow:      { name: "Vache",    img: "cow",        cost: 45, level: 5 },
   swan:     { name: "Cygne",    img: "swan",       cost: 45, level: 5 },
-  horse:    { name: "Cheval",   img: "horse",      cost: 60, level: 6, right: true },
+  horse:    { name: "Cheval",   img: "horse",      cost: 60, level: 6 },
   llama:    { name: "Lama",     img: "llama",      cost: 70, level: 7 },
 };
 const MAX_ANIMALS = 14;
@@ -259,7 +295,7 @@ const LEGACY_PLOTS = [
 // Combien de constructions le monde peut accueillir (augmente avec le niveau)
 const buildingCapacity = level => Math.min(12, 3 + level);
 // Tailles des objets sur la carte (même unité)
-const SIZE = { house: 150, building: 150, production: 140, deco: 58, tree: 84, animal: 90, villager: 62 };
+const SIZE = { house: 150, building: 150, production: 140, deco: 58, tree: 84, animal: 90, villager: 100 };
 // La prairie : on y pose les décorations et les animaux s'y promènent
 const MEADOW = [
   [300, 300], [430, 245], [560, 215], [800, 210], [910, 225], [980, 260], [1080, 300],
@@ -333,7 +369,9 @@ function load() {
         if (BUILDINGS[p.id]?.harvest && p.stage === undefined) p.stage = RIPE;
       }
       // Ancien personnage (images) : on le convertit en personnage dessiné
-      if (saved.avatar && saved.avatar.base) saved.avatar = { name: saved.avatar.name || "", ...Perso.migrate(saved.avatar) };
+      // Anciens personnages (à composer pièce par pièce) : on leur attribue un des enfants peints
+      if (saved.avatar && !Number.isInteger(saved.avatar.kid)) saved.avatar = { name: saved.avatar.name || "", ...Perso.migrate(saved.avatar) };
+      for (const v of saved.villagers || []) if (!Number.isInteger(v.look?.kid)) v.look = Perso.migrate(v.look);
       return Object.assign(s, saved, {
         avatar: Object.assign(s.avatar, saved.avatar),
         settings: Object.assign(s.settings, saved.settings),
@@ -505,8 +543,8 @@ function levelInfo() {
   return { level: i + 1, progress: next ? (v - LEVELS[i]) / (next - LEVELS[i]) : 1 };
 }
 const currentLevel = () => levelInfo().level;
-const countBuilt = id => Object.values(state.plots).filter(p => p.id === id).length;
-const maxHouseLevel = () => Math.max(0, ...Object.values(state.plots).filter(p => p.id === "house").map(p => p.lvl));
+const countBuilt = id => Object.values(state.plots).filter(p => p.id === id && !underConstruction(p)).length;
+const maxHouseLevel = () => Math.max(0, ...Object.values(state.plots).filter(finishedHouse).map(p => p.lvl));
 
 function spend(n) {
   if (state.stars < n) return false;
@@ -523,7 +561,7 @@ function afterChange(levelBefore) {
     SOUND.win();
     confetti();
     const more = buildingCapacity(after) - buildingCapacity(levelBefore);
-    toast(`🎉 Niveau ${after} !` + (more ? `<br>Tu peux construire un bâtiment de plus` : `<br>De nouvelles choses à découvrir`));
+    toast(`Niveau ${after} !` + (more ? `<br>Tu peux construire un bâtiment de plus` : `<br>De nouvelles choses à découvrir`));
   }
 }
 
@@ -578,8 +616,6 @@ function setPan(x, y = panY, smooth = false) {
   panY = Math.min(maxY, Math.max(0, y || 0));
   map.classList.toggle("smooth", smooth);
   map.style.transform = `translate(${-panX}px, ${-panY}px)`;
-  $("pan-left").hidden = panX <= 2;
-  $("pan-right").hidden = panX >= maxX - 2;
 }
 
 // Zoome en gardant fixe le point (fx, fy) de l'écran (le doigt, le curseur, le centre)
@@ -669,7 +705,32 @@ function renderMap(level) {
   syncVillagers();
 }
 
+// Image d'une maison en construction : un fantôme pâle, et la partie déjà construite en couleur
+function siteHtml(built, name) {
+  const shown = houseStep(built) / HOUSE_STEPS.length;
+  return `<span class="site-house">
+      <img class="ghost" src="${IMG("house")}" alt="">
+      <img class="real" src="${IMG("house")}" alt="${name}" style="clip-path:inset(${Math.round((1 - shown) * 100)}% 0 0 0)">
+      <span class="scaffold" aria-hidden="true"></span>
+    </span>`;
+}
+
 function buildingEl(i, built) {
+  if (underConstruction(built)) {
+    const el = document.createElement("button");
+    el.className = "obj building site" + (moving?.type === "plot" && moving.key === String(i) ? " lifted" : "");
+    el.dataset.plot = i;
+    el.innerHTML = siteHtml(built, "Maison en construction")
+      + `<span class="harvest hammer"><img src="${IMG("hammer")}" alt="Construire"></span>`;
+    place(el, built.x, built.y, SIZE.building);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if (moveMode) return pickUp("plot", i);
+      if (placing) return toast("Touche un endroit libre sur l'herbe");
+      onSite(i, el);
+    });
+    return el;
+  }
   const isHouse = built.id === "house";
   const def = isHouse ? HOUSE[built.lvl - 1] : BUILDINGS[built.id];
   const production = BUILDINGS[built.id].cat === "production";
@@ -685,7 +746,7 @@ function buildingEl(i, built) {
   if (production) {
     const [icon, label] = cropBubble(built);
     html += icon === "wait"
-      ? `<span class="harvest wait" title="${label}">⏳<small>${waitText(built)}</small></span>`
+      ? `<span class="harvest wait" title="${label}">${HOURGLASS}<small>${waitText(built)}</small></span>`
       : `<span class="harvest ${icon}"><img src="${IMG(icon)}" alt="${label}"></span>`;
   }
   for (const [cx, cy] of SMOKE[def.img] || []) {
@@ -696,7 +757,7 @@ function buildingEl(i, built) {
   el.addEventListener("click", e => {
     e.stopPropagation();
     if (moveMode) return pickUp("plot", i);
-    if (placing) return toast("Touche un endroit libre sur l'herbe 🌱");
+    if (placing) return toast("Touche un endroit libre sur l'herbe");
     production ? onCrop(i, el) : onBuilding(i, el);
   });
   return el;
@@ -731,12 +792,12 @@ function renderPlacing() {
    ========================================================= */
 // Emplacement valide pour une construction ? Renvoie un message d'erreur, ou null si c'est bon
 function checkSpot(x, y, ignoreKey) {
-  if (inWater(x, y)) return "Pas dans l'eau ! 💦";
-  if (!onGrass(x, y)) return "Pose-le sur l'herbe 🌱";
+  if (inWater(x, y)) return "Pas dans l'eau !";
+  if (!onGrass(x, y)) return "Pose-le sur l'herbe";
   for (const [key, b] of Object.entries(state.plots)) {
     if (key === String(ignoreKey)) continue;
     const dx = (x - b.x) / 130, dy = (y - b.y) / 70;
-    if (dx * dx + dy * dy < 1) return "Trop près d'une autre construction 🏠";
+    if (dx * dx + dy * dy < 1) return "Trop près d'une autre construction";
   }
   return null;
 }
@@ -750,7 +811,7 @@ function confirmBuild(id) {
     title: "Construire ici ?",
     img: def.img,
     name: def.name,
-    sub: id === "house" ? "Niveau 1" : (def.harvest ? `Récolte : +${def.harvest} ⭐ · 2 gouttes 💧 pour pousser` : ""),
+    sub: id === "house" ? "Puis réussis des calculs pour la bâtir !" : (def.harvest ? `Récolte : +${def.harvest} étoiles · 2 gouttes d'eau pour pousser` : ""),
     cost: def.cost,
     buttons: [
       { label: "Annuler", cls: "btn-grey", value: false },
@@ -761,17 +822,43 @@ function confirmBuild(id) {
 
 function buildAt(x, y, id) {
   const def = BUILDINGS[id];
-  if (!spend(def.cost)) return toast(`Il te manque ${def.cost - state.stars} ⭐<br>Joue pour en gagner !`);
+  if (!spend(def.cost)) return toast(`Il te manque ${def.cost - state.stars} ${STAR}<br>Joue pour en gagner !`);
   const before = currentLevel();
   const key = nextKey();
   const pos = { x: Math.round(x), y: Math.round(y) };
-  state.plots[key] = def.harvest ? { id, lvl: 1, stage: EMPTY, ...pos } : { id, lvl: 1, ...pos };
+  state.plots[key] = def.harvest ? { id, lvl: 1, stage: EMPTY, ...pos }
+    : id === "house" ? { id, lvl: 1, build: 0, ...pos }
+    : { id, lvl: 1, ...pos };
   placing = null; // un bâtiment à la fois (les décorations, elles, se posent à la chaîne)
   SOUND.build();
   afterChange(before);
   const el = document.querySelector(`.building[data-plot="${key}"]`);
   if (el) { el.classList.add("new"); puff(el); }
-  if (def.harvest) setTimeout(() => toast("Touche la terre pour planter 🌱"), 700);
+  if (def.harvest) setTimeout(() => toast("Touche la terre pour planter"), 700);
+  if (id === "house") setTimeout(() => openModes(key), 700);
+}
+
+// Touche un chantier : on continue la construction avec des calculs
+async function onSite(i, el) {
+  const built = state.plots[i];
+  el.classList.remove("tap");
+  void el.offsetWidth;
+  el.classList.add("tap");
+  SOUND.tap();
+  const step = houseStep(built);
+  const choice = await ask({
+    title: "Chantier",
+    img: "house",
+    name: `Étape ${step + 1} sur ${HOUSE_STEPS.length} : ${HOUSE_STEPS[step].toLowerCase()}`,
+    sub: "Réussis des calculs pour construire ta maison !",
+    buttons: [
+      { label: "Fermer", cls: "btn-grey", value: null },
+      { label: "Démolir", cls: "btn-red", value: "remove" },
+      { label: "Construire", cls: "btn-green", value: "build" },
+    ],
+  });
+  if (choice === "build") openModes(i);
+  if (choice === "remove") demolish(i);
 }
 
 // Touche une construction existante
@@ -816,7 +903,7 @@ function upgrade(i) {
   afterChange(before);
   const el = document.querySelector(`.building[data-plot="${i}"]`);
   if (el) { el.classList.add("new"); puff(el); }
-  toast(`✨ ${next.name} !`);
+  toast(`${next.name} !`);
 }
 
 async function demolish(i) {
@@ -825,7 +912,7 @@ async function demolish(i) {
   const ok = await ask({
     title: "Démolir ?",
     img: built.id === "house" ? HOUSE[built.lvl - 1].img : BUILDINGS[built.id].img,
-    name: "Tu récupères",
+    name: underConstruction(built) ? "Le chantier sera perdu. Tu récupères" : "Tu récupères",
     cost: refund,
     buttons: [
       { label: "Non", cls: "btn-grey", value: false },
@@ -884,7 +971,7 @@ async function onCrop(i, el) {
     SOUND.pop();
     fxAt(el, "seedling", "sprout");
     renderWorld();
-    return toast("🌱 Planté ! Arrose-le avec une goutte 💧");
+    return toast(`Planté ! Arrose-le avec une goutte ${DROP}`);
   }
 
   if (stage === RIPE) {
@@ -895,13 +982,13 @@ async function onCrop(i, el) {
     SOUND.coin();
     flyStars(el, def.harvest);
     renderWorld();
-    return toast(`Récolte : +${def.harvest} ⭐<br>Touche la terre pour replanter`);
+    return toast(`Récolte : +${def.harvest} ${STAR}<br>Touche la terre pour replanter`);
   }
 
   // Ça pousse : on patiente
   if (growing(built)) {
     SOUND.tap();
-    return toast(`🌱 Ça pousse… encore ${waitText(built)}`);
+    return toast(`Ça pousse… encore ${waitText(built)}`);
   }
 
   // Graines ou pousses : il faut de l'eau, puis un peu de patience
@@ -913,7 +1000,7 @@ async function onCrop(i, el) {
     fxAt(el, "droplet", "rain");
     renderWorld();
     bump($("water-pill"));
-    toast(`💧 Arrosé ! Reviens dans ${waitText(built)}`);
+    toast(`${DROP} Arrosé ! Reviens dans ${waitText(built)}`);
     return;
   }
 
@@ -922,7 +1009,7 @@ async function onCrop(i, el) {
     title: "Plus d'eau !",
     img: "droplet",
     name: "Tes cultures ont soif.",
-    sub: "Fais des additions pour gagner des gouttes 💧",
+    sub: "Fais des calculs pour gagner des gouttes d'eau",
     buttons: [
       { label: "Fermer", cls: "btn-grey", value: null },
       { label: "Jouer", cls: "btn-green", value: "play" },
@@ -970,7 +1057,7 @@ async function onDeco(i, el) {
     title: def.name,
     img: def.img,
     name: "Ranger cette décoration ?",
-    sub: refund ? `Tu récupères ${refund} ⭐` : "",
+    sub: refund ? `Tu récupères ${refund} étoiles` : "",
     buttons: [
       { label: "Garder", cls: "btn-grey", value: false },
       { label: "Ranger", cls: "btn-red", value: true },
@@ -990,7 +1077,7 @@ $("map").addEventListener("click", async e => {
   const x = (e.clientX - r.left) / r.width * MAP_W;
   const y = (e.clientY - r.top) / r.height * MAP_H;
 
-  if (moveMode) return moving ? dropMoving(x, y) : toast("Touche d'abord ce que tu veux déplacer 👆");
+  if (moveMode) return moving ? dropMoving(x, y) : toast("Touche d'abord ce que tu veux déplacer");
 
   if (placing?.kind === "building") {
     if (isFull()) {
@@ -1008,13 +1095,13 @@ $("map").addEventListener("click", async e => {
   if (placing?.kind !== "deco") return;
   if (!onGrass(x, y)) {
     SOUND.bad();
-    return toast(inWater(x, y) ? "Pas dans l'eau ! 💦" : "Pose-la sur l'herbe 🌱");
+    return toast(inWater(x, y) ? "Pas dans l'eau !" : "Pose-la sur l'herbe");
   }
   const def = DECOS[placing.id];
   if (!spend(def.cost)) {
     placing = null;
     renderPlacing();
-    return toast(`Il te manque ${def.cost - state.stars} ⭐`);
+    return toast(`Il te manque ${def.cost - state.stars} ${STAR}`);
   }
   const before = currentLevel();
   state.decos.push({ id: placing.id, x: Math.round(x), y: Math.round(y) });
@@ -1038,7 +1125,7 @@ function dropMoving(x, y) {
   if (!item) { moving = null; return renderWorld(); }
   const error = moving.type === "plot"
     ? checkSpot(x, y, moving.key)
-    : (onGrass(x, y) ? null : (inWater(x, y) ? "Pas dans l'eau ! 💦" : "Pose-le sur l'herbe 🌱"));
+    : (onGrass(x, y) ? null : (inWater(x, y) ? "Pas dans l'eau !" : "Pose-le sur l'herbe"));
   if (error) { SOUND.bad(); return toast(error); }
   item.x = Math.round(x);
   item.y = Math.round(y);
@@ -1133,8 +1220,6 @@ $("btn-move").addEventListener("click", () => {
   const centre = () => ({ x: area.clientWidth / 2, y: area.clientHeight / 2 });
   $("zoom-in").addEventListener("click", () => { SOUND.tap(); const c = centre(); animateZoom((zoomTarget ?? zoom) * 1.5, c.x, c.y); });
   $("zoom-out").addEventListener("click", () => { SOUND.tap(); const c = centre(); animateZoom((zoomTarget ?? zoom) / 1.5, c.x, c.y); });
-  $("pan-left").addEventListener("click", () => { SOUND.tap(); setPan(panX - area.clientWidth * 0.6, panY, true); });
-  $("pan-right").addEventListener("click", () => { SOUND.tap(); setPan(panX + area.clientWidth * 0.6, panY, true); });
 }
 
 $("placing-cancel").addEventListener("click", e => {
@@ -1200,7 +1285,7 @@ function renderLights() {
   const box = $("nightfx");
   box.innerHTML = "";
   for (const built of Object.values(state.plots)) {
-    if (!LIT.has(built.id)) continue;
+    if (!LIT.has(built.id) || underConstruction(built)) continue;
     const def = built.id === "house" ? HOUSE[built.lvl - 1] : BUILDINGS[built.id];
     const size = SIZE.building * (def.scale || 1);
     const glow = document.createElement("span");
@@ -1273,7 +1358,7 @@ const todayKey = () => new Date().toLocaleDateString("fr-CA"); // AAAA-MM-JJ, he
 
 // Les habitants arrivent avec les maisons : un pour trois places
 function villagerTarget() {
-  const places = Object.values(state.plots).filter(p => p.id === "house").reduce((n, p) => n + HOUSE[p.lvl - 1].pop, 0);
+  const places = Object.values(state.plots).filter(finishedHouse).reduce((n, p) => n + HOUSE[p.lvl - 1].pop, 0);
   return Math.min(8, Math.ceil(places / 3));
 }
 
@@ -1293,6 +1378,8 @@ function ensureVillagers() {
 function mathsLabel(id) {
   const m = MODES[id];
   if (m.op === "sub" && m.table) return `qui enlèvent ${m.table}`;
+  if (m.op === "div" && m.table) return `divisées par ${m.table}`;
+  if (id === "dmix") return "mélangées";
   if (m.table) return `de la table de ${m.table}`;
   if (id === "xmix") return "avec toutes les tables";
   return m.label.toLowerCase();
@@ -1369,7 +1456,7 @@ function claimOrder(o, el) {
   flyStars(el, o.reward);
   hearts(el);
   renderWorld();
-  toast(`Merci ! +${o.reward} ⭐` + (o.water ? ` +${o.water} 💧` : ""));
+  toast(`Merci ! +${o.reward} ${STAR}` + (o.water ? ` +${o.water} ${DROP}` : ""));
 }
 
 async function onVillager(i, el) {
@@ -1452,7 +1539,7 @@ $("btn-gift").addEventListener("click", () => {
   confetti();
   flyStars($("btn-gift"), stars);
   renderWorld();
-  toast(`🎁 Cadeau du jour !<br>+${stars} ⭐ et +${drops} 💧`);
+  toast(`Cadeau du jour !<br>+${stars} ${STAR} et +${drops} ${DROP}`);
 });
 
 /* =========================================================
@@ -1585,8 +1672,8 @@ function card({ img, name, cost, level, owned }) {
 
 function checkBuyable(el, cost, level) {
   SOUND.tap();
-  if (el._locked) { toast(`🔒 Ton monde doit atteindre le niveau ${level}`); return false; }
-  if (cost > state.stars) { toast(`Il te manque ${cost - state.stars} ⭐<br>Joue pour en gagner !`); return false; }
+  if (el._locked) { toast(`Ton monde doit atteindre le niveau ${level}`); return false; }
+  if (cost > state.stars) { toast(`Il te manque ${cost - state.stars} ${STAR}<br>Joue pour en gagner !`); return false; }
   return true;
 }
 
@@ -1609,7 +1696,7 @@ let buildTab = "maisons";
 function openBuild() {
   openModal("Construire", body => {
     body.insertAdjacentHTML("beforeend",
-      `<p class="note capacity">🏠 Constructions : <b>${Object.keys(state.plots).length}</b> / ${buildingCapacity(currentLevel())}</p>`);
+      `<p class="note capacity">Constructions : <b>${Object.keys(state.plots).length}</b> / ${buildingCapacity(currentLevel())}</p>`);
     body.appendChild(tabsEl(BUILD_TABS, buildTab, id => { buildTab = id; openBuild(); }));
 
     if (buildTab === "maisons") {
@@ -1627,7 +1714,7 @@ function openBuild() {
       });
       body.appendChild(chain);
       body.insertAdjacentHTML("beforeend",
-        `<p class="note">Touche une maison de ton monde pour l'améliorer.<br>Plus elle est grande, plus il y a d'habitants !</p>`);
+        `<p class="note">Pose un chantier, puis réussis des calculs :<br>ta maison se construit étape par étape !<br>Touche une maison finie pour l'améliorer.</p>`);
       return;
     }
 
@@ -1642,7 +1729,7 @@ function openBuild() {
     body.appendChild(grid);
     if (buildTab === "production") {
       body.insertAdjacentHTML("beforeend",
-        `<p class="note">🌱 Plante, 💧 arrose avec les gouttes gagnées en jouant,<br>puis ⭐ récolte ! Chaque partie te donne des gouttes.</p>`);
+        `<p class="note">Plante, ${DROP} arrose avec les gouttes gagnées en jouant,<br>puis ${STAR} récolte ! Chaque partie te donne des gouttes.</p>`);
     }
   });
 }
@@ -1694,7 +1781,7 @@ function openAnimals() {
       const c = card({ ...def, owned });
       c.addEventListener("click", async () => {
         if (!checkBuyable(c, def.cost, def.level)) return;
-        if (state.animals.length >= MAX_ANIMALS) return toast("Ton monde est plein d'animaux ! 🐾");
+        if (state.animals.length >= MAX_ANIMALS) return toast("Ton monde est plein d'animaux !");
         const ok = await ask({
           title: "Adopter ?",
           img: def.img,
@@ -1714,7 +1801,7 @@ function openAnimals() {
         const els = document.querySelectorAll("#layer .animal:not(.villager)");
         const el = els[els.length - 1];
         if (el) setTimeout(() => hearts(el), 200);
-        toast(`${def.name} arrive dans ton monde ! 💕`);
+        toast(`${def.name} arrive dans ton monde !`);
       });
       grid.appendChild(c);
     }
@@ -1738,6 +1825,7 @@ const QUESTS = [
   { id: "tables",   text: "Jouer aux 9 tables d'addition",  goal: 9,  value: () => playedTables("add"), reward: 15, img: "trophy" },
   { id: "tables-s", text: "Jouer aux 9 tables de soustraction", goal: 9, value: () => playedTables("sub"), reward: 15, img: "trophy" },
   { id: "tables-m", text: "Jouer aux 9 tables de multiplication", goal: 9, value: () => playedTables("mul"), reward: 20, img: "trophy" },
+  { id: "tables-d", text: "Jouer aux 9 tables de division", goal: 9, value: () => playedTables("div"), reward: 20, img: "trophy" },
   { id: "ops",      text: "Essayer addition, soustraction et multiplication", goal: 3, value: () => new Set(Object.keys(state.stats).map(id => MODES[id]?.op).filter(Boolean)).size, reward: 10, img: "books" },
   { id: "add50",    text: "Réussir 50 additions",          goal: 50, value: () => state.counters.correct, reward: 10, img: "glowing_star" },
   { id: "animals3", text: "Avoir 3 animaux",               goal: 3,  value: () => state.animals.length,  reward: 8,  img: "cow" },
@@ -1805,7 +1893,6 @@ function openQuests() {
 /* =========================================================
    MON PERSONNAGE
    ========================================================= */
-let profileTab = "face";
 
 function openProfile() {
   const keep = document.querySelector(".profile .options")?.scrollTop || 0;
@@ -1823,68 +1910,25 @@ function openProfile() {
     input.maxLength = 16;
     input.value = av.name;
     input.addEventListener("input", () => { av.name = input.value.trim(); save(); });
-    const dice = document.createElement("button");
-    dice.className = "btn btn-cream btn-sm";
-    dice.textContent = "🎲 Au hasard";
-    dice.addEventListener("click", () => { Object.assign(av, Perso.random()); save(); SOUND.pop(); renderAvatars(); openProfile(); });
-    line.append(input, dice);
+    line.appendChild(input);
     wrap.appendChild(line);
 
-    wrap.appendChild(tabsEl(
-      [{ id: "face", label: "Visage" }, { id: "cheveux", label: "Cheveux" }, { id: "tenue", label: "Tenue" }, { id: "acc", label: "Accessoires" }],
-      profileTab, id => { profileTab = id; openProfile(); }));
-
-    const set = patch => { Object.assign(av, patch); save(); SOUND.pop(); renderAvatars(); openProfile(); };
     const options = document.createElement("div");
     options.className = "options";
-    const section = title => { const h = document.createElement("h3"); h.textContent = title; options.appendChild(h); };
-    const swatches = (colors, current, key) => {
-      const box = document.createElement("div");
-      box.className = "swatches";
-      colors.forEach((c, i) => {
-        const b = document.createElement("button");
-        b.className = "swatch" + (i === current ? " selected" : "");
-        b.style.background = c;
-        b.setAttribute("aria-label", "Couleur " + (i + 1));
-        b.addEventListener("click", () => set({ [key]: i }));
-        box.appendChild(b);
-      });
-      options.appendChild(box);
-    };
-    const looks = (list, current, key, view) => {
-      const grid = document.createElement("div");
-      grid.className = "look-grid";
-      for (const [id, label] of list) {
-        const c = document.createElement("button");
-        c.className = "look-card" + (id === current ? " selected" : "");
-        c.innerHTML = Perso.svg({ ...av, [key]: id }, view) + `<span>${label}</span>`;
-        c.addEventListener("click", () => set({ [key]: id }));
-        grid.appendChild(c);
-      }
-      options.appendChild(grid);
-    };
-
-    if (profileTab === "face") {
-      section("Couleur de peau");
-      swatches(Perso.SKINS, av.skin, "skin");
-      section("Couleur des yeux");
-      swatches(Perso.EYE_COLORS, av.eyes, "eyes");
-    } else if (profileTab === "cheveux") {
-      section("Coiffure");
-      looks(Perso.HAIR_STYLES, av.hair, "hair", "head");
-      section("Couleur des cheveux");
-      swatches(Perso.HAIR_COLORS, av.hairColor, "hairColor");
-    } else if (profileTab === "tenue") {
-      section("Tenue");
-      looks(Perso.OUTFITS, av.outfit, "outfit", "bust");
-      section("Couleur principale");
-      swatches(Perso.OUTFIT_COLORS, av.top, "top");
-      section("Seconde couleur");
-      swatches(Perso.OUTFIT_COLORS, av.bottom, "bottom");
-    } else {
-      section("Accessoire");
-      looks(Perso.ACCESSORIES, av.accessory, "accessory", "bust");
+    const h = document.createElement("h3");
+    h.textContent = "Choisis ton personnage";
+    options.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "look-grid kids";
+    for (let k = 0; k < Perso.COUNT; k++) {
+      const c = document.createElement("button");
+      c.className = "look-card" + (k === av.kid ? " selected" : "");
+      c.setAttribute("aria-label", "Personnage " + (k + 1));
+      c.innerHTML = Perso.svg({ kid: k }, "full");
+      c.addEventListener("click", () => { av.kid = k; save(); SOUND.pop(); renderAvatars(); openProfile(); });
+      grid.appendChild(c);
     }
+    options.appendChild(grid);
     wrap.appendChild(options);
     body.appendChild(wrap);
     renderAvatars();
@@ -1992,16 +2036,23 @@ function openSettings() {
    ========================================================= */
 let modeOp = "add";
 
-function openModes() {
-  openModal("Choisis ton jeu", body => {
+// buildKey : la maison en construction que ces calculs vont construire (sinon partie normale)
+function openModes(buildKey = null) {
+  const site = buildKey !== null && underConstruction(state.plots[buildKey]) ? state.plots[buildKey] : null;
+  if (!site) buildKey = null;
+  openModal(site ? "Choisis tes calculs" : "Choisis ton jeu", body => {
     const op = OPS[modeOp];
     const best = id => {
       const st = state.stats[id];
-      return st ? `<span class="best">🏆 ${st.best}/${st.bestOf}</span>` : "";
+      return st ? `<span class="best">${ico("trophy")} ${st.best}/${st.bestOf}</span>` : "";
     };
-    const go = id => () => { SOUND.tap(); closeModal(); startQuiz(id); };
+    const go = id => () => { SOUND.tap(); closeModal(); startQuiz(id, buildKey); };
 
-    body.appendChild(tabsEl(Object.entries(OPS).map(([id, d]) => ({ id, label: d.tab })), modeOp, id => { modeOp = id; openModes(); }));
+    if (site) {
+      body.insertAdjacentHTML("beforeend", `<p class="note build-note">Chaque bonne réponse fait avancer ta maison :<br>
+        étape ${houseStep(site) + 1} sur ${HOUSE_STEPS.length}, ${HOUSE_STEPS[houseStep(site)].toLowerCase()}.</p>`);
+    }
+    body.appendChild(tabsEl(Object.entries(OPS).map(([id, d]) => ({ id, label: d.tab })), modeOp, id => { modeOp = id; openModes(buildKey); }));
 
     body.insertAdjacentHTML("beforeend", `<h3 class="modes-title">${op.tables}</h3>`);
     const tables = document.createElement("div");
@@ -2013,7 +2064,7 @@ function openModes() {
       el.style.cssText = `--c:${m.c};--c-dark:${m.dark}`;
       el.setAttribute("aria-label", `${op.plural} : ${m.label}`);
       el.innerHTML = `<img src="${IMG(m.img)}" alt=""><span class="big">${m.big}</span>
-        <span class="reward">+${m.reward} ⭐</span>${best(id)}`;
+        <span class="reward">+${m.reward} ${STAR}</span>${best(id)}`;
       el.addEventListener("click", go(id));
       tables.appendChild(el);
     }
@@ -2032,7 +2083,7 @@ function openModes() {
         <span class="big">${m.big}</span>
         <span class="label">${m.label}</span>
         <span class="example">${m.example}</span>
-        <span class="reward">+${m.reward} ⭐</span>
+        <span class="reward">+${m.reward} ${STAR}</span>
         ${best(id)}`;
       el.addEventListener("click", go(id));
       grid.appendChild(el);
@@ -2046,10 +2097,11 @@ function openModes() {
    ========================================================= */
 let quiz = null;
 
-function startQuiz(mode) {
+function startQuiz(mode, buildKey = null) {
   cancelEditing();
   quiz = {
     mode,
+    build: underConstruction(state.plots[buildKey]) ? buildKey : null,
     index: 0,
     length: state.settings.length,
     results: [],
@@ -2062,7 +2114,9 @@ function startQuiz(mode) {
     busy: false,
   };
   $("mascot").src = IMG(MODES[mode].img);
-  $("quiz-title").textContent = OPS[MODES[mode].op].title;
+  $("quiz-title").textContent = quiz.build !== null ? "Construis ta maison !" : OPS[MODES[mode].op].title;
+  $("build-view").hidden = quiz.build === null;
+  if (quiz.build !== null) renderSite();
   modeOp = MODES[mode].op; // le sélecteur de jeux rouvrira sur la même opération
   const keypad = state.settings.input === "keypad";
   $("keypad").hidden = !keypad;
@@ -2097,7 +2151,9 @@ function nextQuestion() {
   $("bubble").classList.remove("show");
   $("keypad").classList.remove("locked");
   $("quiz-stars").textContent = state.stars;
-  $("quiz-progress").style.width = (quiz.index / quiz.length) * 100 + "%";
+  $("quiz-progress").style.width = (quiz.build !== null
+    ? state.plots[quiz.build].build / HOUSE_ANSWERS
+    : quiz.index / quiz.length) * 100 + "%";
   renderQuestion();
 
   const box = $("answers");
@@ -2110,6 +2166,21 @@ function nextQuestion() {
     b.dataset.v = v;
     b.addEventListener("click", () => answer(v, b));
     box.appendChild(b);
+  }
+}
+
+// La maison en construction, dans la fenêtre de calcul
+function renderSite(stepUp = false) {
+  const site = state.plots[quiz.build];
+  const step = houseStep(site);
+  $("build-house").innerHTML = siteHtml(site, "Ta maison en construction");
+  $("build-steps").innerHTML = HOUSE_STEPS.map((name, i) =>
+    `<li class="${i < step ? "done" : i === step ? "now" : ""}"><span></span>${name}</li>`).join("");
+  if (stepUp) {
+    const v = $("build-view");
+    v.classList.remove("step-up");
+    void v.offsetWidth;
+    v.classList.add("step-up");
   }
 }
 
@@ -2137,6 +2208,9 @@ function showHelper() {
   } else if (op === "sub") {
     // a points, dont b en pointillés : ceux qu'on enlève
     h.innerHTML = `<div class="group sub" style="--n:${Math.min(a, 10)}">${"<i></i>".repeat(a - b)}${"<i class='gone'></i>".repeat(b)}</div>`;
+  } else if (op === "div") {
+    // a points rangés par lignes de b : combien de lignes ?
+    h.innerHTML = dots(a, "mul", b);
   } else {
     // a lignes de b points
     h.innerHTML = dots(a * b, "mul", b);
@@ -2173,9 +2247,21 @@ function answer(value, btn) {
     state.counters.byMode[quiz.mode] = (state.counters.byMode[quiz.mode] || 0) + 1;
     save();
 
-    let msg = quiz.tries === 1 ? pick(["Bravo !", "Super !", "Génial !", "Parfait !", "Trop fort !", "Oui !"]) : "C'est ça ! 👍";
-    if (gain) msg += ` <b>+${gain}</b> ⭐`;
-    if (quiz.tries === 1 && quiz.streak % 5 === 0) msg += `<br>🔥 ${quiz.streak} d'affilée !`;
+    let msg = quiz.tries === 1 ? pick(["Bravo !", "Super !", "Génial !", "Parfait !", "Trop fort !", "Oui !"]) : "C'est ça !";
+    if (gain) msg += ` <b>+${gain}</b> ${STAR}`;
+    if (quiz.tries === 1 && quiz.streak % 5 === 0) msg += `<br>${quiz.streak} d'affilée !`;
+    // Construction : chaque bonne réponse fait avancer la maison
+    const site = quiz.build !== null && state.plots[quiz.build];
+    if (site) {
+      const before = houseStep(site);
+      site.build = Math.min(HOUSE_ANSWERS, site.build + 1);
+      save();
+      if (houseStep(site) > before) {
+        msg = `${HOUSE_STEPS[before]} : c'est fait !` + (gain ? ` <b>+${gain}</b> ${STAR}` : "");
+        renderSite(true);
+        SOUND.build();
+      }
+    }
     say(msg);
     $("quiz-stars").textContent = state.stars;
     if (gain) bump($("quiz-stars").parentElement);
@@ -2194,8 +2280,8 @@ function answer(value, btn) {
   if (btn) btn.classList.add("bad");
 
   if (quiz.tries === 1) {
-    $("feedback").textContent = "Presque ! Compte les points 👇";
-    say("Essaie encore ! 💪");
+    $("feedback").textContent = "Presque ! Compte les points.";
+    say("Essaie encore !");
     showHelper();
     quiz.busy = true;
     setTimeout(() => {
@@ -2221,6 +2307,13 @@ function answer(value, btn) {
 function advance() {
   if (!quiz) return; // partie arrêtée entre-temps
   quiz.index++;
+  if (quiz.build !== null) {
+    // On continue jusqu'à ce que la maison soit finie
+    const site = state.plots[quiz.build];
+    if (!site) return endQuiz();
+    if (site.build >= HOUSE_ANSWERS) return finishBuild();
+    return nextQuestion();
+  }
   if (quiz.index >= quiz.length) finishQuiz();
   else nextQuestion();
 }
@@ -2261,17 +2354,48 @@ function finishQuiz() {
     body.innerHTML = `
       <div class="result">
         <img src="${IMG(img)}" alt="">
-        <p>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup sur ${total}${perfect ? "<br>Bonus sans-faute : +3 ⭐ !" : ""}</p>
+        <p>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup sur ${total}${perfect ? `<br>Bonus sans-faute : +3 ${STAR} !` : ""}</p>
         <div class="won">+${quiz.earned}<img src="${IMG("star")}" alt="étoiles"></div>
         ${hasCrops ? `<p class="won-water">+${drops} <img src="${IMG("droplet")}" alt="gouttes"> pour arroser tes cultures</p>` : ""}
-        <button class="btn btn-green" id="btn-again">🔁 Encore !</button>
-        <button class="btn btn-cream" id="btn-build">🏡 Construire mon monde</button>
+        <button class="btn btn-green" id="btn-again">Encore !</button>
+        <button class="btn btn-cream" id="btn-build">Construire mon monde</button>
       </div>`;
   });
   // Fermer la fenêtre de résultat ramène au village, sauf si on rejoue
   onModalClose = () => endQuiz();
   $("btn-again").addEventListener("click", () => { onModalClose = null; closeModal(); startQuiz(mode); });
   $("btn-build").addEventListener("click", () => closeModal());
+}
+
+// La maison est terminée : elle apparaît dans le village
+function finishBuild() {
+  const key = quiz.build;
+  const site = state.plots[key];
+  delete site.build;
+  const good = quiz.results.filter(Boolean).length;
+  const drops = Math.max(1, Math.ceil(good / 2));
+  state.water += drops;
+  const hasCrops = Object.values(state.plots).some(isCrop);
+  save();
+  SOUND.win();
+  confetti();
+  const earned = quiz.earned;
+  openModal("Bravo !", body => {
+    body.innerHTML = `
+      <div class="result built">
+        <img src="${IMG(HOUSE[0].img)}" alt="Ta nouvelle maison">
+        <p>Ta maison est terminée !<br>${good} bonne${good > 1 ? "s" : ""} réponse${good > 1 ? "s" : ""} du premier coup</p>
+        <div class="won">+${earned}<img src="${IMG("star")}" alt="étoiles"></div>
+        ${hasCrops ? `<p class="won-water">+${drops} <img src="${IMG("droplet")}" alt="gouttes"> pour arroser tes cultures</p>` : ""}
+        <button class="btn btn-green" id="btn-see-house">Voir mon village</button>
+      </div>`;
+  });
+  onModalClose = () => {
+    endQuiz();
+    const el = document.querySelector(`.building[data-plot="${key}"]`);
+    if (el) { el.classList.add("new"); puff(el); }
+  };
+  $("btn-see-house").addEventListener("click", () => closeModal());
 }
 
 /* ---------- clavier ---------- */

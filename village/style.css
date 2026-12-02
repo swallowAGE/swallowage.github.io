@@ -1439,3 +1439,325 @@ img { -webkit-user-drag: none; user-select: none; }
   font-size: calc(var(--u) * 13); line-height: 1; white-space: nowrap;
 }
 .obj .harvest.wait small { font: 700 calc(var(--u) * 11) "Fredoka", sans-serif; color: #7A5A2E; }
+
+/* =========================================================
+   LOOK « JEU DE FERME »
+   Volumes dodus, reflets brillants sur les boutons,
+   titres et chiffres blancs bordés de brun, couleurs plus franches.
+   (Cette partie vient en dernier : elle complète les règles plus haut.)
+   ========================================================= */
+:root {
+  --leaf-light: #A6EF5C;
+  --leaf: #4DB51C;
+  --leaf-edge: #2C7410;
+  --sun: #FFC12E;
+  --sun-dark: #D98A00;
+  --wood-light: #EBAE6A;
+  --wood: #C47C3B;
+  --wood-dark: #8E5222;
+  --wood-edge: #5E3413;
+  --blue-light: #9EDCFF;
+  --blue: #45ACF2;
+  --blue-edge: #1E6FB8;
+  --berry: #F0412F;
+  --berry-dark: #A8221A;
+  --parch: radial-gradient(ellipse at 50% 18%, #FFFBEE, #FBE7BC);
+  --parch-edge: #C99550;
+  /* reflet brillant en haut des boutons */
+  --gloss: radial-gradient(140% 75% at 50% -12%, rgba(255,255,255,.72) 0 44%, rgba(255,255,255,0) 45%);
+  --gloss-soft: radial-gradient(140% 75% at 50% -12%, rgba(255,255,255,.32) 0 44%, rgba(255,255,255,0) 45%);
+  --title: "Lilita One", "Fredoka", system-ui, sans-serif;
+}
+
+/* texte blanc bordé (titres, chiffres, boutons) : un contour fait d'ombres,
+   qui marche dans tous les navigateurs (le contour CSS « text-stroke » mange les lettres) */
+.banner, .btn-green, .btn-gold, .btn-red, .play-btn span, .menu-btn span, .choice.good,
+.hud .pill b, #level-name, .result .won, .tab.active {
+  --o: 2px;
+  text-shadow:
+    var(--o) 0 0 var(--edge, var(--wood-edge)), calc(var(--o) * -1) 0 0 var(--edge, var(--wood-edge)),
+    0 var(--o) 0 var(--edge, var(--wood-edge)), 0 calc(var(--o) * -1) 0 var(--edge, var(--wood-edge)),
+    var(--o) var(--o) 0 var(--edge, var(--wood-edge)), calc(var(--o) * -1) var(--o) 0 var(--edge, var(--wood-edge)),
+    var(--o) calc(var(--o) * -1) 0 var(--edge, var(--wood-edge)), calc(var(--o) * -1) calc(var(--o) * -1) 0 var(--edge, var(--wood-edge)),
+    0 calc(var(--o) + 2px) 0 var(--edge, var(--wood-edge));
+}
+
+/* ---------- boutons ---------- */
+.btn { font-family: var(--title); font-weight: 400; letter-spacing: .3px; border-width: 4px; border-radius: 22px; }
+.btn-green {
+  --edge: var(--leaf-edge);
+  background: var(--gloss), linear-gradient(#A6EF5C, #55BE22 60%, #3E9C15);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--leaf-edge), 0 10px 14px rgba(0,0,0,.25), inset 0 -5px 0 rgba(0,0,0,.12);
+}
+.btn-cream {
+  background: var(--gloss), linear-gradient(#FFFFFF, #FFF2D2 60%, #F4D9A0);
+  border-color: #C08A45;
+  color: #6B3D17;
+  box-shadow: 0 6px 0 #9E6A30, 0 9px 12px rgba(0,0,0,.18);
+}
+.btn-gold {
+  --edge: #A85800;
+  background: var(--gloss), linear-gradient(#FFE877, #FFB524 60%, #F29600);
+  border-color: #A85800;
+  color: #fff;
+  box-shadow: 0 6px 0 #A85800, 0 9px 12px rgba(0,0,0,.2);
+}
+.btn-grey { background: var(--gloss), linear-gradient(#FFFFFF, #E4E0D8); border-color: #A9A39A; box-shadow: 0 6px 0 #8C867D; color: #5A4E40; }
+.btn-red {
+  background: var(--gloss), linear-gradient(#FFB7A8, #F0705C);
+  border-color: var(--berry-dark);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--berry-dark);
+}
+.btn-xl { font-size: 2.4rem; padding: 10px 74px 14px; border-radius: 30px; }
+
+.icon-btn, .avatar-btn, .close-x, .keypad button {
+  background: var(--gloss), linear-gradient(#FFFFFF, #FFF2D2 60%, #F4D9A0);
+  border: 4px solid #C08A45;
+  box-shadow: 0 5px 0 #8E5A24;
+}
+.close-x {
+  background: var(--gloss), linear-gradient(#FF9C86, #E53D25);
+  border-color: var(--berry-dark);
+  box-shadow: 0 4px 0 var(--berry-dark);
+  color: #fff;
+  font-size: 1.2rem;
+}
+.keypad button { font-family: var(--title); font-weight: 400; color: #6B3D17; }
+.help-btn { background: var(--gloss), linear-gradient(#FFF6C7, #FFD54A); border: 3px solid var(--sun-dark); box-shadow: 0 3px 0 var(--sun-dark); }
+
+/* ---------- haut de l'écran (étoiles, niveau) ---------- */
+.hud .pill {
+  background: rgba(58, 33, 10, .62);
+  border: 3px solid rgba(255,255,255,.9);
+  box-shadow: 0 4px 0 rgba(58, 33, 10, .45);
+  color: #fff;
+}
+.hud .pill b, #level-name {
+  --edge: #3A210A;
+  font-family: var(--title);
+  font-weight: 400;
+  letter-spacing: .4px;
+}
+.hud .pill > img { filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+#level-name { font-size: 1.05rem; }
+.hud .progress { background: rgba(0,0,0,.4); border: 2px solid rgba(255,255,255,.6); }
+.hud .progress > div { background: linear-gradient(#C3F88A, #4DB51C); }
+
+/* ---------- menu du bas : boutons en bois ---------- */
+.menu-btn {
+  --edge: var(--wood-edge);
+  background: var(--gloss-soft), var(--wood-grain), linear-gradient(#EBAE6A, #C47C3B);
+  border: 3px solid var(--wood-edge);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--wood-edge), 0 8px 12px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.35);
+  color: #fff;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: .8rem;
+  letter-spacing: .2px;
+}
+.menu-btn span { --o: 1.5px; overflow: visible; text-overflow: clip; padding: 0 2px; }
+.menu-btn img { filter: drop-shadow(0 2px 0 rgba(60,30,10,.4)); }
+.menu-btn.active { --edge: var(--leaf-edge); background: var(--gloss), linear-gradient(#A6EF5C, #4DB51C); border-color: var(--leaf-edge); box-shadow: 0 5px 0 var(--leaf-edge); }
+.play-btn {
+  --edge: var(--leaf-edge);
+  background: var(--gloss), linear-gradient(#A6EF5C, #55BE22 60%, #3E9C15);
+  border: 4px solid var(--leaf-edge);
+  border-radius: 28px;
+  box-shadow: 0 7px 0 var(--leaf-edge), 0 12px 16px rgba(0,0,0,.3), inset 0 -5px 0 rgba(0,0,0,.12);
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+.play-btn span { --o: 2.5px; }
+.badge { background: var(--gloss), var(--berry); border-width: 3px; font-family: var(--title); font-weight: 400; }
+
+/* ---------- bandeaux de titre ---------- */
+.banner {
+  font-family: var(--title);
+  font-weight: 400;
+  letter-spacing: .4px;
+  color: #fff;
+  background: var(--gloss-soft), var(--wood-grain), linear-gradient(#EBAE6A, #C47C3B);
+  border: 4px solid var(--wood-edge);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--wood-edge), 0 9px 14px rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.4);
+}
+
+/* ---------- fenêtres : parchemin dans un cadre en bois ---------- */
+.modal, .quiz-card {
+  background: var(--parch);
+  border: 6px solid var(--wood);
+  border-radius: 30px;
+  box-shadow: 0 7px 0 var(--wood-edge), 0 16px 30px rgba(0,0,0,.35), inset 0 0 0 4px #FFF5DA;
+}
+.overlay, .quiz-overlay { background: rgba(30, 40, 12, .55); }
+.toast { background: var(--parch); border: 4px solid var(--wood); box-shadow: 0 5px 0 var(--wood-edge), 0 10px 18px rgba(0,0,0,.25); font-weight: 700; }
+
+.tab {
+  font-family: var(--title);
+  font-weight: 400;
+  background: var(--gloss), linear-gradient(#FFFFFF, #FFF1D0);
+  border: 3px solid #D3A25E;
+  box-shadow: 0 3px 0 #B3813F;
+  color: #6B3D17;
+  padding: 4px 12px;
+}
+.tab.active { --edge: var(--blue-edge); background: var(--gloss), linear-gradient(#9EDCFF, #3AA2EC); border-color: var(--blue-edge); box-shadow: 0 3px 0 var(--blue-edge); --o: 1.5px; }
+
+.card, .table-btn, .mode {
+  background: var(--gloss-soft), radial-gradient(ellipse at 50% 15%, #FFFFFF, #FFF1D0);
+  border-width: 4px;
+  border-radius: 20px;
+}
+.card { border-color: #D3A25E; box-shadow: 0 5px 0 #B3813F; }
+.card .name { font-family: var(--title); font-weight: 400; color: #6B3D17; letter-spacing: .2px; }
+.cost { font-family: var(--title); font-weight: 400; }
+.table-btn .big, .mode .big { font-family: var(--title); font-weight: 400; }
+.modes-title { font-family: var(--title); font-weight: 400; color: #6B3D17; letter-spacing: .3px; }
+
+.result .won {
+  --edge: #A85800;
+  font-family: var(--title);
+  font-weight: 400;
+  color: #fff;
+  background: var(--gloss), linear-gradient(#FFE877, #FFB524 60%, #F29600);
+  border: 4px solid #A85800;
+  box-shadow: 0 5px 0 #A85800;
+}
+
+/* ---------- calculs ---------- */
+.board, .quiz-card .board {
+  background: var(--parch);
+  border-color: var(--wood);
+}
+.question {
+  font-family: var(--title);
+  font-weight: 400;
+  color: #fff;
+  --e: #5A3210;
+  text-shadow:
+    3px 0 0 var(--e), -3px 0 0 var(--e), 0 3px 0 var(--e), 0 -3px 0 var(--e),
+    3px 3px 0 var(--e), -3px 3px 0 var(--e), 3px -3px 0 var(--e), -3px -3px 0 var(--e),
+    2px -3px 0 var(--e), -2px 3px 0 var(--e), 3px 2px 0 var(--e), -3px -2px 0 var(--e),
+    0 7px 0 var(--e);
+  letter-spacing: 2px;
+}
+.question .answer { color: #FFC12E; }
+.board.right .question .answer { color: #A6EF5C; }
+.choice {
+  font-family: var(--title);
+  font-weight: 400;
+  color: #6B3D17;
+  background: var(--gloss), linear-gradient(#FFFFFF, #FFF2D2 60%, #F4D9A0);
+  border: 4px solid #C08A45;
+  box-shadow: 0 6px 0 #9E6A30, 0 9px 12px rgba(0,0,0,.15);
+}
+.choice:active { box-shadow: 0 2px 0 #9E6A30; }
+.choice.good {
+  --edge: var(--leaf-edge);
+  background: var(--gloss), linear-gradient(#A6EF5C, #55BE22 60%, #3E9C15);
+  border-color: var(--leaf-edge);
+  box-shadow: 0 6px 0 var(--leaf-edge);
+}
+.choice.bad { background: linear-gradient(#FFD6D0, #F5A399); color: var(--berry-dark); }
+.progress > div { background: linear-gradient(#C3F88A, #4DB51C); }
+.bubble { font-weight: 700; border-width: 3px; border-color: #D3A25E; }
+
+/* ---------- écran titre ---------- */
+.logo h1 span { font-family: var(--title); font-weight: 400; letter-spacing: .5px; }
+.logo h1 { background: var(--gloss-soft), var(--wood-grain), linear-gradient(#EBAE6A, #C47C3B); border-width: 5px; }
+.tagline { font-weight: 700; }
+
+/* =========================================================
+   MAISON EN CONSTRUCTION (sur la carte et pendant les calculs)
+   ========================================================= */
+.site-house { position: relative; display: block; }
+.site-house img { display: block; width: 100%; }
+.site-house .ghost { filter: grayscale(1) brightness(1.45) contrast(.7); opacity: .5; }
+.obj .site-house .ghost { filter: grayscale(1) brightness(1.45) contrast(.7); }
+.site-house .real { position: absolute; left: 0; top: 0; transition: clip-path .9s ease-out; }
+/* échafaudage en bois à droite de la maison */
+.site-house .scaffold {
+  position: absolute;
+  right: 2%; bottom: 14%;
+  width: 22%; height: 66%;
+  border-left: 3px solid #7A4A1E;
+  border-right: 3px solid #7A4A1E;
+  background: repeating-linear-gradient(to bottom, transparent 0 26%, #B57A40 26% 33%);
+  border-radius: 3px;
+  opacity: .95;
+}
+.obj.site .harvest.hammer { border-color: var(--wood-edge); box-shadow: 0 calc(var(--u) * 3) 0 var(--wood-edge); }
+
+.build-view {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  background: radial-gradient(ellipse at 40% 30%, #EEF9DC, #C9E8A3);
+  border: 4px solid #7FB24A;
+  border-radius: 22px;
+  box-shadow: 0 4px 0 #5C8E2E;
+}
+.build-house { width: 104px; flex-shrink: 0; }
+.build-house .real { filter: drop-shadow(0 3px 2px rgba(40, 70, 20, .3)); }
+.build-view.step-up .build-house { animation: bump .6s; }
+.build-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: .92rem; color: #6E7F5E; }
+.build-steps li { display: flex; align-items: center; gap: 7px; line-height: 1.15; }
+.build-steps li span {
+  width: 16px; height: 16px; flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #A9C48A;
+}
+.build-steps li.done { color: #2C7410; }
+.build-steps li.done span { background: #4DB51C; border-color: #2C7410; }
+.build-steps li.now { color: #A85800; font-weight: 700; }
+.build-steps li.now span { background: #FFC12E; border-color: #A85800; animation: bump 1.2s infinite; }
+.build-note { color: #2C7410; font-weight: 700; }
+.result.built > img { width: 150px; }
+
+@media (max-height: 700px) {
+  .build-house { width: 80px; }
+  .build-steps { font-size: .8rem; }
+}
+
+/* icônes dans les textes et les boutons (à la place des emojis) */
+img.ico, svg.ico { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -.25em; margin: 0 .05em; }
+.ico-x { width: 60%; height: 60%; display: block; margin: auto; }
+.ico-tool { width: 70%; height: 70%; display: block; margin: auto; color: #5E3413; }
+.keypad .ico-x { width: 1.1em; height: 1.1em; }
+
+/* =========================================================
+   PERSONNAGES PEINTS (images au lieu du dessin en code)
+   ========================================================= */
+img.perso { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+img.perso-head { object-position: 50% 50%; border-radius: 50%; }
+.mini-avatar { overflow: hidden; border-radius: 50%; }
+.animal img.perso { height: auto; filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 1.5) rgba(40, 70, 20, .35)); }
+.look-grid.kids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.look-grid.kids .look-card { padding: 6px 2px 4px; }
+.look-grid.kids .look-card img { width: 100%; height: 86px; }
+
+/* Bulles au-dessus des bacs : l'icône peinte seule, sans rond autour */
+.obj .harvest,
+.obj .harvest.droplet, .obj .harvest.seedling, .obj.site .harvest.hammer {
+  top: -8%;
+  width: calc(var(--u) * 40); height: calc(var(--u) * 40);
+  background: none; border: 0; box-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 1.5) rgba(50, 30, 10, .45));
+}
+.obj .harvest img { width: 100%; }
+.obj .harvest.wait {
+  top: 0; width: auto; height: auto;
+  padding: calc(var(--u) * 2) calc(var(--u) * 8) calc(var(--u) * 2) calc(var(--u) * 3);
+  background: rgba(255, 248, 230, .92);
+  border: calc(var(--u) * 2) solid #C9944F; border-radius: 999px;
+  box-shadow: 0 calc(var(--u) * 2) 0 #9E6A30;
+  filter: none;
+}
+.obj .harvest.wait img.ico { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
+.animal.villager .order-bubble { top: -26%; background: #FFF8E6; border-color: #C9944F; box-shadow: 0 calc(var(--u) * 3) 0 #9E6A30; }
