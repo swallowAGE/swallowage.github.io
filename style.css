@@ -378,6 +378,11 @@ section > .wrap > p{
   max-width:58ch;
 }
 
+/* Origine : le texte prend toute la largeur du contenu au-dessus. */
+#qui-suis-je .wrap > p{
+  max-width:none;
+}
+
 .who .signature{
   margin-top:24px;
   font-style:italic;
