@@ -3,7 +3,7 @@
 
   CARTE : { r: "recto (la question ou la notion)", v: "verso (la réponse)" }
   CAS   : { titre, theme, situation, consignes: [...], grille: [...], corrige: "texte, HTML simple autorisé" }
-          La grille liste les points qu'une bonne réponse doit contenir : Chloé coche ceux qu'elle avait.
+          La grille liste les points qu'une bonne réponse doit contenir : on coche ceux qu'on avait.
   Le contenu vient uniquement des cours et des fiches de révision.
 */
 window.CARTES = {
