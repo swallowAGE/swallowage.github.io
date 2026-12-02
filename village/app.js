@@ -326,6 +326,13 @@ const PROFILES_KEY = "petit-monde-profils";
 const profileKey = id => id === "p1" ? "petit-monde-v1" : "petit-monde-v1-" + id;
 function loadProfiles() {
   try {
+    // La liste tout juste changée est gardée aussi pour l'onglet : certains navigateurs
+    // n'ont pas fini d'écrire la sauvegarde quand la page se recharge
+    const fresh = JSON.parse(sessionStorage.getItem("profils-a-jour"));
+    sessionStorage.removeItem("profils-a-jour");
+    if (fresh && Array.isArray(fresh.list) && fresh.list.length) localStorage.setItem(PROFILES_KEY, JSON.stringify(fresh));
+  } catch (e) { /* ignoré */ }
+  try {
     const p = JSON.parse(localStorage.getItem(PROFILES_KEY));
     if (p && Array.isArray(p.list) && p.list.length) {
       if (!p.list.includes(p.current)) p.current = p.list[0];
@@ -342,11 +349,16 @@ function profileLook(id) {
   try { const a = JSON.parse(localStorage.getItem(profileKey(id)))?.avatar; if (a) return a; } catch (e) { /* ignoré */ }
   return { name: "", kid: 0 };
 }
-function switchProfile(id, fresh = false) {
+function switchProfile(id, fresh = false, play = false) {
   profiles.current = id;
   saveProfiles();
-  try { if (fresh) sessionStorage.setItem("nouveau-profil", "1"); } catch (e) { /* ignoré */ }
-  location.reload();
+  try {
+    if (fresh) sessionStorage.setItem("nouveau-profil", "1");
+    if (play) sessionStorage.setItem("jouer-direct", "1"); // changement en cours de jeu : on y retourne
+    sessionStorage.setItem("profils-a-jour", JSON.stringify(profiles));
+  } catch (e) { /* ignoré */ }
+  // petit délai : certains navigateurs n'ont pas fini d'écrire la sauvegarde au rechargement
+  setTimeout(() => location.reload(), 120);
 }
 
 function freshState() {
@@ -1691,6 +1703,7 @@ setInterval(() => {
 let onModalClose = null;
 
 function openModal(title, render) {
+  onModalClose = null; // chaque fenêtre décide de ce qui se passe à sa fermeture
   $("modal-title").textContent = title;
   const body = $("modal-body");
   body.innerHTML = "";
@@ -1968,13 +1981,15 @@ function openQuests() {
    MON PERSONNAGE
    ========================================================= */
 
-function openProfile() {
+// « Mon personnage » : on essaie librement, rien ne change tant qu'on n'a pas touché « Enregistrer »
+function openProfile(draft = null) {
   const keep = document.querySelector(".profile .options")?.scrollTop || 0;
+  const av = state.avatar;
+  const look = draft || { name: av.name, kid: av.kid };
   openModal("Mon personnage", body => {
-    const av = state.avatar;
     const wrap = document.createElement("div");
     wrap.className = "profile";
-    wrap.innerHTML = `<div class="stage"><span class="avatar" data-avatar="full"></span></div>`;
+    wrap.innerHTML = `<div class="stage"><span class="avatar">${Perso.svg(look, "full")}</span></div>`;
 
     const line = document.createElement("div");
     line.className = "name-line";
@@ -1982,10 +1997,36 @@ function openProfile() {
     input.className = "name-input";
     input.placeholder = "Ton prénom";
     input.maxLength = 16;
-    input.value = av.name;
-    input.addEventListener("input", () => { av.name = input.value.trim(); save(); renderProfiles(); });
+    input.value = look.name;
+    input.addEventListener("input", () => { look.name = input.value.trim(); refresh(); });
     line.appendChild(input);
     wrap.appendChild(line);
+
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "btn btn-green profile-save";
+    const changed = () => look.name !== av.name || look.kid !== av.kid;
+    const refresh = () => {
+      saveBtn.disabled = !changed();
+      saveBtn.textContent = changed() ? "Enregistrer" : "Enregistré ✓";
+    };
+    const commit = () => {
+      av.name = look.name; av.kid = look.kid;
+      save(); renderAvatars(); renderProfiles();
+      toast("Profil enregistré !");
+    };
+    saveBtn.addEventListener("click", () => { SOUND.pop(); onModalClose = null; commit(); closeModal(); });
+    refresh();
+    // Fermer sans avoir enregistré : on demande, pour ne rien perdre par erreur
+    onModalClose = async () => {
+      if (!changed()) return;
+      const keepIt = await ask({
+        title: "Enregistrer ?",
+        portrait: Perso.svg(look, "head"),
+        name: "Tu as changé ton personnage ou ton prénom.",
+        buttons: [{ label: "Enregistrer", cls: "btn-green", value: true }, { label: "Non merci", cls: "btn-grey", value: false }],
+      });
+      if (keepIt) commit();
+    };
 
     const options = document.createElement("div");
     options.className = "options";
@@ -1996,19 +2037,41 @@ function openProfile() {
     grid.className = "look-grid kids";
     for (let k = 0; k < Perso.COUNT; k++) {
       const c = document.createElement("button");
-      c.className = "look-card" + (k === av.kid ? " selected" : "");
+      c.className = "look-card" + (k === look.kid ? " selected" : "");
       c.setAttribute("aria-label", "Personnage " + (k + 1));
       c.innerHTML = Perso.svg({ kid: k }, "full");
-      c.addEventListener("click", () => { av.kid = k; save(); SOUND.pop(); renderAvatars(); openProfile(); });
+      c.addEventListener("click", () => { look.kid = k; SOUND.pop(); openProfile(look); });
       grid.appendChild(c);
     }
     options.appendChild(grid);
     wrap.appendChild(options);
+    wrap.appendChild(saveBtn);
+
+    // Changer de joueur sans quitter le jeu
+    if (profiles.list.length > 1 && !isActive("title")) {
+      const h2 = document.createElement("h3");
+      h2.textContent = "Changer de joueur";
+      wrap.appendChild(h2);
+      const row = document.createElement("div");
+      row.className = "profiles in-game";
+      for (const id of profiles.list) {
+        if (id === profiles.current) continue;
+        const other = profileLook(id);
+        const chip = document.createElement("button");
+        chip.className = "profile-chip";
+        chip.innerHTML = `<span class="face">${Perso.svg(other, "head")}</span><span class="pname">${other.name || "Sans nom"}</span>`;
+        chip.addEventListener("click", () => { SOUND.tap(); switchProfile(id, false, true); });
+        row.appendChild(chip);
+      }
+      wrap.appendChild(row);
+    }
+
     if (profiles.list.length > 1) {
       const del = document.createElement("button");
       del.className = "btn btn-red btn-sm";
       del.textContent = "Supprimer ce profil";
       del.addEventListener("click", async () => {
+        onModalClose = null;
         closeModal();
         const ok = await ask({
           title: "Supprimer ce profil ?",
@@ -2024,7 +2087,6 @@ function openProfile() {
       wrap.appendChild(del);
     }
     body.appendChild(wrap);
-    renderAvatars();
   });
   const opts = document.querySelector(".profile .options");
   if (opts) opts.scrollTop = keep;
@@ -2730,6 +2792,11 @@ try {
       save();
       openProfile();
     }, 300);
+  } else if (sessionStorage.getItem("jouer-direct")) {
+    sessionStorage.removeItem("jouer-direct");
+    // après le chargement de maternelle.js (le script suivant)
+    const go = () => { if (isPetit()) Petit.open(); else show("world"); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   }
 } catch (e) { /* ignoré */ }
 $("btn-settings").addEventListener("click", () => { SOUND.tap(); openSettings(); });
