@@ -6,7 +6,14 @@ const V = "13.4.0";
 const FB = "https://www.gstatic.com/firebasejs/" + V + "/";
 
 // Valeurs publiques de l'application Web Firebase (ce ne sont pas des secrets).
-const CONFIG = null;
+const CONFIG = {
+  apiKey: "AIzaSyD5cUm8T6u189CrzucPgXO3G47DuBBn80A",
+  authDomain: "hirundage-assmat.firebaseapp.com",
+  projectId: "hirundage-assmat",
+  storageBucket: "hirundage-assmat.firebasestorage.app",
+  messagingSenderId: "690210600850",
+  appId: "1:690210600850:web:ab749faa838440c290b34b"
+};
 // Empreinte SHA-256 de l'adresse e-mail autorisée (l'adresse elle-même n'est pas dans le code).
 const OWNER_SHA256 = "";
 
