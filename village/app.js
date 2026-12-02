@@ -2143,12 +2143,12 @@ function openSettings() {
         ],
       });
       if (!ok) return;
-      const { settings, avatar } = state;
-      state = Object.assign(freshState(), { settings, avatar });
+      const { settings, avatar, mode, energy } = state;
+      state = Object.assign(freshState(), { settings, avatar, mode, energy });
       cancelEditing();
       $("layer").innerHTML = "";
       save();
-      show("world");
+      if (isPetit()) Petit.open(); else show("world");
     });
     wrap.appendChild(reset);
     wrap.insertAdjacentHTML("beforeend",
@@ -2710,7 +2710,7 @@ try {
         title: "Quel village ?",
         img: "house_with_garden",
         name: "Choisis selon l'âge de l'enfant.",
-        sub: "Petit village : maternelle (compter, formes, couleurs). Grand village : du CP au CM2 (les quatre opérations).",
+        sub: "Petit village : maternelle, sans lecture (compter, ajouter, chiffres, lettres). Grand village : du CP au CM2 (les quatre opérations).",
         buttons: [{ label: "Grand village", cls: "btn-green", value: "grand" }, { label: "Petit village", cls: "btn-cream", value: "petit" }],
       });
       state.mode = mode;

@@ -189,6 +189,40 @@
   </section>
 </div>
 
+<!-- ============ PETIT VILLAGE (maternelle) : la ferme ============ -->
+<main id="screen-petit" class="screen petit">
+  <div class="petit-field" id="petit-field">
+    <img class="petit-bg" src="img/fond-carte.webp" alt="" draggable="false">
+  </div>
+  <header class="petit-top">
+    <button class="petit-round who" id="petit-who" aria-label="Qui joue ?"><span class="mini-avatar" data-avatar="head"></span></button>
+    <button class="petit-round" id="petit-parents" aria-label="Paramètres (parents)"><img src="img/gear.png" alt=""></button>
+    <div class="petit-hearts" id="petit-hearts"></div>
+    <div class="petit-seeds" id="petit-seeds"><img src="img/seedling.png" alt="Graines"><b id="petit-seeds-n">0</b></div>
+    <button class="petit-round speak" id="petit-speak" aria-label="Écouter"><img src="img/speaker_high_volume.png" alt=""></button>
+  </header>
+  <nav class="petit-games">
+    <button class="petit-game c1" data-petit-game="compter" aria-label="Compter"><span class="pg-ico"><img src="img/baby_chick.png" alt=""><b>?</b></span><small>Compter</small></button>
+    <button class="petit-game c2" data-petit-game="ajouter" aria-label="Ajouter"><span class="pg-ico"><img src="img/baby_chick.png" alt=""><b>+</b><img src="img/baby_chick.png" alt=""></span><small>Ajouter</small></button>
+    <button class="petit-game c3" data-petit-game="chiffres" aria-label="Chiffres"><span class="pg-ico"><span class="pg-txt">123</span></span><small>Chiffres</small></button>
+    <button class="petit-game c4" data-petit-game="lettres" aria-label="Lettres"><span class="pg-ico"><span class="pg-txt">ABC</span></span><small>Lettres</small></button>
+  </nav>
+</main>
+
+<!-- ============ PETIT VILLAGE : un jeu ============ -->
+<main id="screen-petit-jeu" class="screen petit-jeu">
+  <div class="pj-game" id="pj-game">
+    <header class="pj-top">
+      <button class="petit-round" id="pj-home" aria-label="Retour à la ferme"><img src="img/house_with_garden.png" alt=""></button>
+      <div class="pj-dots" id="pj-dots"></div>
+      <button class="petit-round speak" id="pj-repeat" aria-label="Répéter la consigne"><img src="img/speaker_high_volume.png" alt=""></button>
+    </header>
+    <div class="pj-board" id="pj-board"></div>
+    <div class="pj-answers" id="pj-answers"></div>
+  </div>
+  <div class="pj-reward" id="pj-reward" hidden></div>
+</main>
+
 <!-- ============ FENÊTRES ============ -->
 <div class="overlay" id="overlay" hidden>
   <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -219,5 +253,6 @@
 
 <script src="personnage.js"></script>
 <script src="app.js"></script>
+<script src="maternelle.js"></script>
 </body>
 </html>
