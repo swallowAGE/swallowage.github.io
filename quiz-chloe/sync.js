@@ -1,5 +1,5 @@
 // Connexion facultative, en haut de l'accueil : synchro de la progression du quiz avec Firebase (même projet que l'outil assmat, plan gratuit).
-// Connexion par e-mail et mot de passe : les comptes sont créés à la main dans la console Firebase.
+// Connexion avec Google. Seuls les deux comptes autorisés dans les règles Firestore peuvent lire et écrire leur progression.
 // Sans connexion, le quiz marche comme avant, avec la progression gardée dans ce navigateur.
 // Données : un document par compte, quizChloe/{uid} = { data: progression en JSON, updated }.
 
@@ -15,20 +15,18 @@ const CONFIG = {
   messagingSenderId: "690210600850",
   appId: "1:690210600850:web:ab749faa838440c290b34b"
 };
-const FLAG = "quiz-chloe-sync"; // posé après une connexion : Firebase ne se charge que si on s'en sert
 
 const ERRORS = {
-  "auth/invalid-credential": "E-mail ou mot de passe incorrect.",
-  "auth/invalid-login-credentials": "E-mail ou mot de passe incorrect.",
-  "auth/wrong-password": "E-mail ou mot de passe incorrect.",
-  "auth/user-not-found": "E-mail ou mot de passe incorrect.",
-  "auth/invalid-email": "Cette adresse e-mail n'est pas valide.",
-  "auth/missing-password": "Saisis ton mot de passe.",
   "auth/too-many-requests": "Trop d'essais. Patiente quelques minutes avant de réessayer.",
   "auth/network-request-failed": "Pas de connexion à Internet pour l'instant.",
   "auth/user-disabled": "Ce compte est désactivé.",
-  "auth/operation-not-allowed": "La connexion par e-mail n'est pas encore activée sur le site."
+  "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase.",
+  "auth/popup-blocked": "La fenêtre Google a été bloquée. Autorise les fenêtres pop-up pour ce site, puis réessaie.",
+  "auth/admin-restricted-operation": "Ce compte Google n'a pas accès au quiz.",
+  "auth/account-exists-with-different-credential": "Ce compte existe déjà avec une autre méthode de connexion.",
+  "auth/operation-not-allowed": "La connexion Google n'est pas encore activée sur le site."
 };
+const GOOGLE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
 const say = (e) => ERRORS[e && e.code] || "Ça n'a pas marché. Réessaie dans un instant.";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // Prénom affiché dans « Bonjour … » : nom du compte s'il existe, sinon le début de l'adresse e-mail.
@@ -48,12 +46,10 @@ export function mount(app) {
   let fb = null;          // { A, F, auth, db } une fois Firebase chargé
   let user = null;
   let last = 0, error = "", busy = false, again = false, timer = null;
-  let view = ""; // "in" (connectée), "form", "reset" ou "" (accueil du panneau)
+  let note = "";
 
   const hi = document.getElementById("hello");
   const hello = (u) => { if (!hi) return; const n = u && firstName(u); hi.textContent = n ? "Bonjour " + n : "Bonjour"; };
-  const flag = (on) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch (e) { /* rien */ } };
-  const flagged = () => { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } };
 
   async function boot() {
     if (fb) return fb;
@@ -63,19 +59,16 @@ export function mount(app) {
     const fapp = initializeApp(CONFIG, "quiz-chloe");
     fb = { A, F, auth: A.getAuth(fapp), db: F.getFirestore(fapp) };
     fb.A.onAuthStateChanged(fb.auth, (u) => {
-      const was = user;
       user = u;
       hello(u);
-      if (u) { flag(true); sync(); } else flag(false);
-      // Le premier appel (personne de connecté) ne doit pas effacer un formulaire en cours de saisie
-      if (u || was || view === "in" || view === "") draw();
+      draw();
+      if (u) sync();
     });
     return fb;
   }
 
   // ---------- Affichage ----------
-  function draw(mode) {
-    view = user ? "in" : (mode || "");
+  function draw() {
     if (user) {
       const st = error ? '<span class="err">' + esc(error) + "</span>"
         : busy ? "Synchronisation…"
@@ -86,69 +79,36 @@ export function mount(app) {
         '<button class="btn soft glass" type="button" data-act="out">Se déconnecter</button></div>';
       return;
     }
-    if (mode === "form" || mode === "reset") {
-      const reset = mode === "reset";
-      box.innerHTML =
-        '<form novalidate>' +
-        '<p>' + (reset ? "Saisis ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe." : "Connecte-toi avec ton e-mail et ton mot de passe.") + "</p>" +
-        '<input type="email" name="email" autocomplete="username" inputmode="email" placeholder="E-mail" aria-label="E-mail" required>' +
-        (reset ? "" : '<input type="password" name="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>') +
-        (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
-        '<div class="row-btns"><button class="btn soft glass" type="button" data-act="cancel">Annuler</button>' +
-        '<button class="btn primary" type="submit">' + (reset ? "Envoyer le lien" : "Se connecter") + "</button></div>" +
-        (reset ? "" : '<button class="linkish" type="button" data-act="reset">Mot de passe oublié ?</button>') +
-        "</form>";
-      const f = box.querySelector("form");
-      const em = f.querySelector('[name="email"]');
-      if (draw.email) em.value = draw.email;
-      setTimeout(() => (draw.email ? (f.querySelector('[name="password"]') || em) : em).focus(), 30);
-      f.addEventListener("submit", (e) => { e.preventDefault(); reset ? sendReset(f) : signIn(f); });
-      return;
-    }
     box.innerHTML =
-      '<div class="bar-row"><p>' + (draw.note ? esc(draw.note) : "Connecte-toi pour retrouver ta progression sur ton téléphone et sur ton ordinateur.") + "</p>" +
-      '<button class="btn primary" type="button" data-act="form">Se connecter</button></div>';
+      '<div class="bar-row"><p>' + (note ? esc(note) : "Connecte-toi pour retrouver ta progression sur ton téléphone et sur ton ordinateur.") + "</p>" +
+      '<button class="btn soft glass google" type="button" data-act="google">' + GOOGLE_ICON + "Se connecter avec Google</button></div>" +
+      (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "");
   }
 
   box.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]");
     if (!b) return;
     const act = b.getAttribute("data-act");
-    error = ""; draw.note = "";
-    if (act === "form" || act === "reset") { const em = box.querySelector('[name="email"]'); if (em) draw.email = em.value; draw(act); }
-    if (act === "cancel") draw();
+    error = ""; note = "";
+    if (act === "google") return google();
     if (act === "out") {
-      try { await fb.A.signOut(fb.auth); draw.note = "Déconnectée. Ta progression reste sur cet appareil."; }
+      clearTimeout(timer); timer = null;
+      try { await fb.A.signOut(fb.auth); note = "Déconnectée. Ta progression reste sur cet appareil."; }
       catch (err) { error = say(err); }
       draw();
     }
   });
 
-  async function signIn(f) {
-    const email = f.email.value.trim(), pass = f.password.value;
-    draw.email = email;
-    if (!email || !pass) { error = "Saisis ton e-mail et ton mot de passe."; return draw("form"); }
-    const btn = f.querySelector('[type="submit"]');
-    btn.disabled = true; btn.textContent = "Connexion…";
+  // Firebase est préchargé à l'ouverture : sur iPhone, la fenêtre Google doit s'ouvrir dès le clic.
+  async function google() {
     try {
-      await boot();
-      await fb.A.setPersistence(fb.auth, fb.A.browserLocalPersistence);
-      await fb.A.signInWithEmailAndPassword(fb.auth, email, pass);
-      error = "";
-    } catch (err) { error = say(err); draw("form"); }
-  }
-
-  async function sendReset(f) {
-    const email = f.email.value.trim();
-    draw.email = email;
-    if (!email) { error = "Saisis ton e-mail."; return draw("reset"); }
-    try {
-      await boot();
-      fb.A.useDeviceLanguage(fb.auth);
-      await fb.A.sendPasswordResetEmail(fb.auth, email);
-      draw.note = "Si ce compte existe, un e-mail vient de partir vers " + email + ".";
-      draw();
-    } catch (err) { error = say(err); draw("reset"); }
+      if (!fb) await boot();
+      await fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider());
+    } catch (err) {
+      const c = err && err.code;
+      if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return;
+      error = say(err); draw();
+    }
   }
 
   // ---------- Synchro ----------
@@ -179,12 +139,12 @@ export function mount(app) {
   window.quizSyncPush = () => {
     if (!user) return;
     clearTimeout(timer);
-    timer = setTimeout(sync, 2000);
+    timer = setTimeout(() => { timer = null; sync(); }, 2000);
   };
   // En revenant sur la page (autre appareil utilisé entre-temps), on récupère les nouveautés.
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) sync(); });
   window.addEventListener("pagehide", () => { if (timer) { clearTimeout(timer); sync(); } });
 
   draw();
-  if (flagged()) boot().catch(() => { error = ""; draw(); });
+  boot().catch(() => { /* hors ligne : le quiz marche sans compte */ });
 }
