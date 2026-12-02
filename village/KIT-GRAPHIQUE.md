@@ -168,13 +168,11 @@ et la prairie ne tomberaient plus au bon endroit.
 
 ## 5. Priorité 3 — personnages, mascottes et icônes
 
-### Le personnage de l'enfant et les habitants — ✅ dessinés en code (plus d'images à faire)
+### Le personnage de l'enfant et les habitants — ✅ 12 enfants peints (Gemini)
 
-Le personnage est maintenant **dessiné par le jeu** (`personnage.js`) : 8 couleurs de peau,
-9 coiffures, 10 couleurs de cheveux, 6 couleurs d'yeux, 6 tenues, 8 accessoires. Les habitants
-du village utilisent le même système. Les images de personnages (`girl_*`, `boy_*`) et
-d'accessoires ne servent plus. Plus tard, si tu veux un personnage peint, il suffira de
-remplacer la fonction `Perso.svg` ; en attendant, rien à générer ici.
+`enfant-01.png` … `enfant-12.png` (en pied) et `enfant-01-tete.png` … (tête, pour le rond du profil).
+L'enfant choisit le sien ; les habitants du village en prennent un au hasard. Pour en ajouter,
+déposer `enfant-13.png` + sa tête et augmenter `COUNT` dans `personnage.js`.
 
 ### Mascottes des jeux (têtes d'animaux, de face)
 

@@ -43,9 +43,8 @@ pour construire, décorer et peupler son village.
 - **Niveaux** : le monde monte de niveau en grandissant, ce qui débloque
   des emplacements et de nouvelles constructions.
 - **Progrès** : 17 défis qui rapportent des étoiles bonus.
-- **Mon personnage** : dessiné en code (`personnage.js`), entièrement personnalisable avec aperçu :
-  8 couleurs de peau, 9 coiffures sur 10 couleurs, yeux, 6 tenues sur 10 couleurs, 8 accessoires,
-  bouton « Au hasard ».
+- **Mon personnage** : l'enfant choisit parmi 12 enfants peints (`img/enfant-01.png` … `enfant-12.png`,
+  tête seule dans `enfant-NN-tete.png`, géré par `personnage.js`) et lui donne un prénom.
 - **Habitants** : ils arrivent avec les maisons (un pour trois places), avec un prénom et un look
   au hasard, et se promènent dans le village.
 - **Commandes** : un habitant demande quelque chose (construire un bâtiment, adopter un animal,

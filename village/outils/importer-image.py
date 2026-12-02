@@ -8,7 +8,8 @@
 - enregistre un PNG transparent sous le nom attendu par le jeu.
 
 Utilisation :  python3 outils/importer-image.py image-source.png img/cow.png
-               (option --gauche pour retourner un animal tourné vers la droite)
+               (option --gauche pour retourner un animal tourné vers la droite,
+                --centre pour une icône : centrée au lieu de posée en bas)
 
 Planche de plusieurs dessins (lus de haut en bas, de gauche à droite ;
 « - » pour sauter un dessin) :
@@ -85,7 +86,7 @@ def decouper_planche(im, seuil=0.004):
     return [im.crop(b) for b in ordre]
 
 
-def mettre_au_format(im):
+def mettre_au_format(im, centre=False):
     boite = im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
     if boite:
         im = im.crop(boite)
@@ -94,7 +95,7 @@ def mettre_au_format(im):
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
     carre = Image.new("RGBA", (TAILLE, TAILLE), (0, 0, 0, 0))
     x = (TAILLE - im.width) // 2
-    y = TAILLE - int(TAILLE * MARGE) - im.height  # posé en bas
+    y = (TAILLE - im.height) // 2 if centre else TAILLE - int(TAILLE * MARGE) - im.height  # posé en bas (objets) ou centré (icônes)
     carre.alpha_composite(im, (x, y))
     return carre
 
@@ -108,7 +109,7 @@ if __name__ == "__main__":
             sys.exit(f"{len(dessins)} dessins trouvés, {len(noms)} noms donnés")
         for nom, d in zip(noms, dessins):
             if nom != "-":
-                mettre_au_format(d).save(f"img/{nom}.png", optimize=True)
+                mettre_au_format(d, "--centre" in sys.argv).save(f"img/{nom}.png", optimize=True)
                 print("ok :", f"img/{nom}.png")
         sys.exit()
     if len(args) != 2:
@@ -117,5 +118,5 @@ if __name__ == "__main__":
     image = image if (image.mode == "RGBA" and image.getextrema()[3][0] < 250) else retirer_fond(image)
     if "--gauche" in sys.argv:
         image = image.transpose(Image.FLIP_LEFT_RIGHT)
-    mettre_au_format(image).save(args[1], optimize=True)
+    mettre_au_format(image, "--centre" in sys.argv).save(args[1], optimize=True)
     print("ok :", args[1])

@@ -1730,3 +1730,34 @@ img.ico, svg.ico { display: inline-block; width: 1.2em; height: 1.2em; vertical-
 .ico-x { width: 60%; height: 60%; display: block; margin: auto; }
 .ico-tool { width: 70%; height: 70%; display: block; margin: auto; color: #5E3413; }
 .keypad .ico-x { width: 1.1em; height: 1.1em; }
+
+/* =========================================================
+   PERSONNAGES PEINTS (images au lieu du dessin en code)
+   ========================================================= */
+img.perso { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+img.perso-head { object-position: 50% 50%; border-radius: 50%; }
+.mini-avatar { overflow: hidden; border-radius: 50%; }
+.animal img.perso { height: auto; filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 1.5) rgba(40, 70, 20, .35)); }
+.look-grid.kids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.look-grid.kids .look-card { padding: 6px 2px 4px; }
+.look-grid.kids .look-card img { width: 100%; height: 86px; }
+
+/* Bulles au-dessus des bacs : l'icône peinte seule, sans rond autour */
+.obj .harvest,
+.obj .harvest.droplet, .obj .harvest.seedling, .obj.site .harvest.hammer {
+  top: -8%;
+  width: calc(var(--u) * 40); height: calc(var(--u) * 40);
+  background: none; border: 0; box-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 1.5) rgba(50, 30, 10, .45));
+}
+.obj .harvest img { width: 100%; }
+.obj .harvest.wait {
+  top: 0; width: auto; height: auto;
+  padding: calc(var(--u) * 2) calc(var(--u) * 8) calc(var(--u) * 2) calc(var(--u) * 3);
+  background: rgba(255, 248, 230, .92);
+  border: calc(var(--u) * 2) solid #C9944F; border-radius: 999px;
+  box-shadow: 0 calc(var(--u) * 2) 0 #9E6A30;
+  filter: none;
+}
+.obj .harvest.wait img.ico { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
+.animal.villager .order-bubble { top: -26%; background: #FFF8E6; border-color: #C9944F; box-shadow: 0 calc(var(--u) * 3) 0 #9E6A30; }

@@ -21,7 +21,7 @@ const shuffle = list => {
 // Petites icônes dans les textes (à la place des emojis, qui changent d'un téléphone à l'autre)
 const ico = (name, alt = "") => `<img class="ico" src="${IMG(name)}" alt="${alt}">`;
 const STAR = ico("star", "étoiles"), DROP = ico("droplet", "gouttes");
-const HOURGLASS = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9" fill="none" stroke="#7A5A2E" stroke-width="2.6" stroke-linecap="round"/><path d="M9 19.5c1-2 5-2 6 0z" fill="#E3A21A"/></svg>`;
+const HOURGLASS = ico("hourglass", "patience");
 const starCost = n => `<span class="cost">${n}<img src="${IMG("star")}" alt="étoiles"></span>`;
 
 /* =========================================================
@@ -295,7 +295,7 @@ const LEGACY_PLOTS = [
 // Combien de constructions le monde peut accueillir (augmente avec le niveau)
 const buildingCapacity = level => Math.min(12, 3 + level);
 // Tailles des objets sur la carte (même unité)
-const SIZE = { house: 150, building: 150, production: 140, deco: 58, tree: 84, animal: 90, villager: 62 };
+const SIZE = { house: 150, building: 150, production: 140, deco: 58, tree: 84, animal: 90, villager: 100 };
 // La prairie : on y pose les décorations et les animaux s'y promènent
 const MEADOW = [
   [300, 300], [430, 245], [560, 215], [800, 210], [910, 225], [980, 260], [1080, 300],
@@ -369,7 +369,9 @@ function load() {
         if (BUILDINGS[p.id]?.harvest && p.stage === undefined) p.stage = RIPE;
       }
       // Ancien personnage (images) : on le convertit en personnage dessiné
-      if (saved.avatar && saved.avatar.base) saved.avatar = { name: saved.avatar.name || "", ...Perso.migrate(saved.avatar) };
+      // Anciens personnages (à composer pièce par pièce) : on leur attribue un des enfants peints
+      if (saved.avatar && !Number.isInteger(saved.avatar.kid)) saved.avatar = { name: saved.avatar.name || "", ...Perso.migrate(saved.avatar) };
+      for (const v of saved.villagers || []) if (!Number.isInteger(v.look?.kid)) v.look = Perso.migrate(v.look);
       return Object.assign(s, saved, {
         avatar: Object.assign(s.avatar, saved.avatar),
         settings: Object.assign(s.settings, saved.settings),
@@ -1895,7 +1897,6 @@ function openQuests() {
 /* =========================================================
    MON PERSONNAGE
    ========================================================= */
-let profileTab = "face";
 
 function openProfile() {
   const keep = document.querySelector(".profile .options")?.scrollTop || 0;
@@ -1913,68 +1914,25 @@ function openProfile() {
     input.maxLength = 16;
     input.value = av.name;
     input.addEventListener("input", () => { av.name = input.value.trim(); save(); });
-    const dice = document.createElement("button");
-    dice.className = "btn btn-cream btn-sm";
-    dice.textContent = "Au hasard";
-    dice.addEventListener("click", () => { Object.assign(av, Perso.random()); save(); SOUND.pop(); renderAvatars(); openProfile(); });
-    line.append(input, dice);
+    line.appendChild(input);
     wrap.appendChild(line);
 
-    wrap.appendChild(tabsEl(
-      [{ id: "face", label: "Visage" }, { id: "cheveux", label: "Cheveux" }, { id: "tenue", label: "Tenue" }, { id: "acc", label: "Accessoires" }],
-      profileTab, id => { profileTab = id; openProfile(); }));
-
-    const set = patch => { Object.assign(av, patch); save(); SOUND.pop(); renderAvatars(); openProfile(); };
     const options = document.createElement("div");
     options.className = "options";
-    const section = title => { const h = document.createElement("h3"); h.textContent = title; options.appendChild(h); };
-    const swatches = (colors, current, key) => {
-      const box = document.createElement("div");
-      box.className = "swatches";
-      colors.forEach((c, i) => {
-        const b = document.createElement("button");
-        b.className = "swatch" + (i === current ? " selected" : "");
-        b.style.background = c;
-        b.setAttribute("aria-label", "Couleur " + (i + 1));
-        b.addEventListener("click", () => set({ [key]: i }));
-        box.appendChild(b);
-      });
-      options.appendChild(box);
-    };
-    const looks = (list, current, key, view) => {
-      const grid = document.createElement("div");
-      grid.className = "look-grid";
-      for (const [id, label] of list) {
-        const c = document.createElement("button");
-        c.className = "look-card" + (id === current ? " selected" : "");
-        c.innerHTML = Perso.svg({ ...av, [key]: id }, view) + `<span>${label}</span>`;
-        c.addEventListener("click", () => set({ [key]: id }));
-        grid.appendChild(c);
-      }
-      options.appendChild(grid);
-    };
-
-    if (profileTab === "face") {
-      section("Couleur de peau");
-      swatches(Perso.SKINS, av.skin, "skin");
-      section("Couleur des yeux");
-      swatches(Perso.EYE_COLORS, av.eyes, "eyes");
-    } else if (profileTab === "cheveux") {
-      section("Coiffure");
-      looks(Perso.HAIR_STYLES, av.hair, "hair", "head");
-      section("Couleur des cheveux");
-      swatches(Perso.HAIR_COLORS, av.hairColor, "hairColor");
-    } else if (profileTab === "tenue") {
-      section("Tenue");
-      looks(Perso.OUTFITS, av.outfit, "outfit", "bust");
-      section("Couleur principale");
-      swatches(Perso.OUTFIT_COLORS, av.top, "top");
-      section("Seconde couleur");
-      swatches(Perso.OUTFIT_COLORS, av.bottom, "bottom");
-    } else {
-      section("Accessoire");
-      looks(Perso.ACCESSORIES, av.accessory, "accessory", "bust");
+    const h = document.createElement("h3");
+    h.textContent = "Choisis ton personnage";
+    options.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "look-grid kids";
+    for (let k = 0; k < Perso.COUNT; k++) {
+      const c = document.createElement("button");
+      c.className = "look-card" + (k === av.kid ? " selected" : "");
+      c.setAttribute("aria-label", "Personnage " + (k + 1));
+      c.innerHTML = Perso.svg({ kid: k }, "full");
+      c.addEventListener("click", () => { av.kid = k; save(); SOUND.pop(); renderAvatars(); openProfile(); });
+      grid.appendChild(c);
     }
+    options.appendChild(grid);
     wrap.appendChild(options);
     body.appendChild(wrap);
     renderAvatars();
