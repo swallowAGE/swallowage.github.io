@@ -1317,19 +1317,14 @@ function initLiving() {
     el.style.animationDuration = rnd(2, 4) + "s";
     sp.appendChild(el);
   }
-  // Papillons dessinés en code (jaune, blanc, bleu) : deux ailes qui battent
-  const wing = c => `<svg viewBox="0 0 40 30"><g fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5" stroke-linejoin="round">
-    <path d="M20 14 C12 -2 0 2 3 12 C5 18 14 18 20 15Z"/><path d="M20 15 C13 16 6 20 9 27 C13 31 19 22 20 16Z"/>
-    <path d="M20 14 C28 -2 40 2 37 12 C35 18 26 18 20 15Z"/><path d="M20 15 C27 16 34 20 31 27 C27 31 21 22 20 16Z"/></g>
-    <ellipse cx="20" cy="15" rx="1.6" ry="7" fill="#5A3A22"/></svg>`;
-  const colors = [["#FFD95A", "#B8860B"], ["#FFFFFF", "#9AA7B8"], ["#8EC8FF", "#3F77AE"]];
+  // Papillons peints (jaune, blanc, bleu) : les ailes battent grâce à l'animation CSS
   for (let i = 0; i < 3; i++) {
     const el = document.createElement("span");
     el.className = "butterfly";
     el.style.animationName = "flutter" + (i + 1);
     el.style.animationDuration = rnd(34, 52) + "s";
     el.style.animationDelay = -rnd(0, 40) + "s";
-    el.innerHTML = wing(colors[i]);
+    el.innerHTML = `<img src="${IMG("butterfly_" + (i + 1))}" alt="" draggable="false">`;
     sp.appendChild(el);
   }
   const ff = $("fireflies");
