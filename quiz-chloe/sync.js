@@ -31,6 +31,13 @@ const ERRORS = {
 };
 const say = (e) => ERRORS[e && e.code] || "Ça n'a pas marché. Réessaie dans un instant.";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Prénom affiché dans « Bonjour … » : nom du compte s'il existe, sinon le début de l'adresse e-mail.
+const ACCENTS = { chloe: "Chloé" };
+function firstName(u) {
+  const raw = (u.displayName || "").trim().split(/\s+/)[0] || (u.email || "").split("@")[0].split(/[._\-+0-9]/).find(Boolean) || "";
+  if (raw.length < 2) return "";
+  return ACCENTS[raw.toLowerCase()] || raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+}
 const hour = (t) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 export function mount(app) {
@@ -44,6 +51,9 @@ export function mount(app) {
   let last = 0, error = "", busy = false, again = false, timer = null;
   let view = ""; // "in" (connectée), "form", "reset" ou "" (accueil du panneau)
 
+  const hi = document.getElementById("hello");
+  const hiDefault = hi ? hi.textContent : "";
+  const hello = (u) => { if (!hi) return; const n = u && firstName(u); hi.textContent = u ? (n ? "Bonjour " + n : "Bonjour") : hiDefault; };
   const flag = (on) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch (e) { /* rien */ } };
   const flagged = () => { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } };
 
@@ -57,6 +67,7 @@ export function mount(app) {
     fb.A.onAuthStateChanged(fb.auth, (u) => {
       const was = user;
       user = u;
+      hello(u);
       if (u) { flag(true); sync(); } else flag(false);
       // Le premier appel (personne de connecté) ne doit pas effacer un formulaire en cours de saisie
       if (u || was || view === "in" || view === "") draw();
