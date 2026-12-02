@@ -1794,7 +1794,7 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
   transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
 }
 .pf-animal img { width: 100%; display: block; filter: drop-shadow(0 6px 3px rgba(40, 70, 20, .3)); animation: waddle 1.2s ease-in-out infinite; }
-.pf-animal.left img { scale: -1 1; }
+.pf-animal.flip img { scale: -1 1; }
 .pf-animal.petted img { animation: pf-jump .6s ease-out; }
 @keyframes pf-jump { 40% { translate: 0 -30%; scale: 1.1; } }
 
