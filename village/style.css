@@ -2056,7 +2056,8 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 }
 .stk-l::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,.9) 40%, rgba(255,230,120,.8) 47%, rgba(120,220,255,.6) 53%, rgba(255,150,220,.6) 58%, transparent 72%); background-size: 250% 100%; }
 @keyframes holo { from { background-position: 150% 0; } to { background-position: -100% 0; } }
-.stk.big { width: min(70vw, 300px); height: auto; aspect-ratio: 3 / 4; }
+.stk.big { width: min(76vw, 320px); height: auto; }
+.stk.big .stk-photo { flex: none; aspect-ratio: 1; }
 .stk.big .stk-name { font-size: 1.3rem; font-family: var(--title); font-weight: 400; }
 .stk.big .stk-foot { font-size: 1rem; padding: 2px 8px 4px; }
 
