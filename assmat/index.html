@@ -192,6 +192,11 @@
   .doc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .doc-acts .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .doc-acts .del { color: var(--rose); }
+  .welcome { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+  .welcome-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+  .welcome-card h2 { margin: 0; font-size: 30px; font-weight: 500; }
+  .welcome-card p { margin: 0; }
+  .welcome-card .btn { width: 100%; }
   .sync { border: 1px dashed var(--gold); border-radius: 14px; padding: 12px 16px 2px; margin-bottom: 18px; }
   .sync .hint { margin: 0 0 10px; font-size: 14px; }
   .sync .bar { margin-bottom: 10px; }
@@ -248,6 +253,18 @@
 </style>
 </head>
 <body>
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-card">
+    <span class="kicker">// outil · assistante maternelle</span>
+    <h2 id="welcome-title">Retrouver mes données</h2>
+    <p>Connectez-vous pour retrouver vos mois, vos bulletins et vos documents sur tous vos appareils.</p>
+    <button type="button" class="btn" id="welcome-in" disabled>Se connecter avec Google</button>
+    <button type="button" class="btn ghost" id="welcome-guest">Continuer en invité</button>
+    <p class="hint">En invité, tout reste sur cet appareil, dans ce navigateur.</p>
+    <p class="hint">Les comptes sont pour l'instant ouverts sur demande. <a href="mailto:contact@hirundage.fr?subject=Compte%20pour%20l%27outil%20assistante%20maternelle&amp;body=Bonjour%2C%0A%0AJe%20souhaiterais%20un%20compte%20pour%20retrouver%20mes%20donn%C3%A9es%20de%20l%27outil%20assistante%20maternelle%20sur%20plusieurs%20appareils.%0A%0AMerci%20!">Demander un compte par e-mail</a></p>
+    <p class="hint" id="welcome-msg" role="status"></p>
+  </div>
+</div>
 <div class="wrap">
   <div class="topbar">
     <a href="../">← hirund·AGE</a>
@@ -489,6 +506,7 @@
         <button type="button" class="btn" id="sync-btn" hidden>Se connecter avec Google</button>
         <button type="button" class="btn ghost" id="sync-out" hidden>Se déconnecter</button>
       </div>
+      <p class="hint" id="sync-ask">Pas encore de compte ? <a href="mailto:contact@hirundage.fr?subject=Compte%20pour%20l%27outil%20assistante%20maternelle&amp;body=Bonjour%2C%0A%0AJe%20souhaiterais%20un%20compte%20pour%20retrouver%20mes%20donn%C3%A9es%20de%20l%27outil%20assistante%20maternelle%20sur%20plusieurs%20appareils.%0A%0AMerci%20!">Demander un compte par e-mail</a></p>
     </div>
     <ul class="doclist" id="doc-list"></ul>
     <p class="hint" id="doc-hint" role="status"></p>
@@ -508,11 +526,12 @@
     </div>
     <div>
       <span class="kicker">// les montants retenus</span>
-      <p>Au 1er juin 2026 : Smic 12,31 € brut de l'heure, minimum garanti 4,35 €. Salaire minimum légal 3,46 € brut par heure et par enfant (0,281 Smic), minimum conventionnel 4,20 € brut (3,28 € net). Indemnité d'entretien : 90 % du minimum garanti pour 9 heures, soit 3,92 € (0,435 € de l'heure), jamais moins de 2,65 € par jour d'accueil. Cotisations salariales 21,88 % (net = brut × 0,7812), cotisations patronales 42,83 %, selon les taux publiés par Pajemploi.</p>
+      <p>Depuis le 1er décembre 2026 : Smic 12,51 € brut de l'heure, minimum garanti 4,39 €. Salaire minimum légal 3,52 € brut par heure et par enfant (0,281 Smic), minimum conventionnel 4,20 € brut (3,28 € net). Indemnité d'entretien : 90 % du minimum garanti pour 9 heures, soit 3,96 € (0,44 € de l'heure), jamais moins de 2,65 € par jour d'accueil. Les mois de juin à novembre 2026 gardent le barème du 1er juin (Smic 12,31 €, MG 4,35 €, minimum légal 3,46 €, entretien 3,92 € pour 9 h). Cotisations salariales 21,88 % (net = brut × 0,7812), cotisations patronales 42,83 %, selon les taux publiés par Pajemploi.</p>
     </div>
     <div>
       <span class="kicker">// les sources</span>
       <ul>
+        <li><a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055143987" target="_blank" rel="noopener">Décret n° 2026-1082 du 25 novembre 2026 portant relèvement du Smic (Légifrance)</a></li>
         <li><a href="https://pays-de-la-loire.dreets.gouv.fr/sites/pays-de-la-loire.dreets.gouv.fr/IMG/pdf/fiche_remu_indemnites_frais_au_12062026.pdf" target="_blank" rel="noopener">DREETS Pays de la Loire, rémunération et indemnités au 12/06/2026</a></li>
         <li><a href="https://www.pajemploi.urssaf.fr/pajewebinfo/cms/sites/pajewebinfo/accueil/employeur-dassistante-maternelle/je-minforme/le-cout-de-la-garde.html" target="_blank" rel="noopener">Pajemploi, le coût de la garde (taux de cotisations)</a></li>
         <li><a href="https://code.travail.gouv.fr/convention-collective/3239-particuliers-employeurs-et-emploi-a-domicile" target="_blank" rel="noopener">Convention collective IDCC 3239 (code du travail numérique)</a></li>
@@ -537,12 +556,21 @@
   "use strict";
 
   // ---------- Barèmes (sources en pied de page) ----------
-  var SMIC = 12.31;              // € brut de l'heure, au 1er juin 2026
-  var MG = 4.35;                 // minimum garanti, au 1er juin 2026
-  var MIN_LEGAL = 3.46;          // 0,281 × Smic, par heure et par enfant (art. D.423-9 CASF)
-  var MIN_CONV = 4.20;           // minimum conventionnel brut (IDCC 3239)
-  var ENT_9H = 3.92;             // 90 % du MG pour une journée de 9 h (art. 114-1 CCN)
-  var ENT_HOUR = 0.435;          // soit par heure
+  // Barèmes datés : chaque mois est calculé avec le barème en vigueur ce mois-là.
+  // Pour une revalorisation, ajouter une ligne avec le mois d'effet (« from », AAAA-MM).
+  var BAREMES = [
+    // 1er juin 2026 : Smic 12,31 €, MG 4,35 €
+    { from: "2026-06", SMIC: 12.31, MG: 4.35, MIN_LEGAL: 3.46, ENT_9H: 3.92 },
+    // 1er décembre 2026 : décret n° 2026-1082 du 25 novembre 2026, Smic 12,51 €, MG 4,39 €
+    { from: "2026-12", SMIC: 12.51, MG: 4.39, MIN_LEGAL: 3.52, ENT_9H: 3.96 }
+  ];
+  // MIN_LEGAL = 0,281 × Smic par heure et par enfant (art. D.423-9 CASF) ; ENT_9H = 90 % du MG pour 9 h (art. 114-1 CCN)
+  function bareme(y, m) {
+    var k = y + "-" + String(m + 1).padStart(2, "0"), b = BAREMES[0];
+    BAREMES.forEach(function (x) { if (x.from <= k) b = x; });
+    return b;
+  }
+  var MIN_CONV = 4.20;           // minimum conventionnel brut (IDCC 3239), inchangé au 1er décembre 2026
   var ENT_FLOOR = 2.65;          // minimum par jour d'accueil, quelle que soit la durée
   var CSG_BASE = 0.9825;         // assiette CSG/CRDS
   var EMPLOYEE = [               // cotisations salariales, assistant maternel (Pajemploi)
@@ -607,8 +635,16 @@
     var saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved && saved.c) { Object.assign(state.c, saved.c); state.months = saved.months || {}; state.updated = saved.updated || 0; }
   } catch (e) { canSave = false; }
-  var syncOn = false;
-  try { syncOn = /[?&]sync=1/.test(location.search) || (localStorage.getItem("assmat-sync") === "1" && !/[?&]sync=0/.test(location.search)); } catch (e) { syncOn = false; }
+  var syncOn = true; // la connexion est proposée à tous, réservée aux comptes ouverts sur demande
+  (function () {
+    var signed = false, guest = false;
+    try { signed = localStorage.getItem("assmat-signed") === "1"; guest = localStorage.getItem("assmat-guest") === "1"; } catch (e) { /* rien */ }
+    if (syncOn && !signed && !guest) $("welcome").hidden = false;
+    $("welcome-guest").addEventListener("click", function () {
+      try { localStorage.setItem("assmat-guest", "1"); } catch (e) { /* rien */ }
+      $("welcome").hidden = true;
+    });
+  })();
   var notify = function (kind) { if (window.assmatSync) window.assmatSync.changed(kind); };
   function store() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); canSave = true; } catch (e) { canSave = false; }
@@ -683,6 +719,7 @@
 
   // ---------- Calcul du mois ----------
   function compute(y, m) {
+    var B = bareme(y, m);
     var c = state.c;
     var rate = c.rateMode === "net" ? c.rate / NET_RATIO : c.rate;
     var H = c.plan.reduce(function (s, x) { return s + (+x || 0); }, 0);
@@ -704,7 +741,7 @@
       if (dd.s === "accueil" && dd.h > 0) {
         hDone += dd.h; presence++;
         if (dd.r && c.mealsOn) meals++;
-        var min = Math.max(ENT_FLOOR, r2(ENT_9H / 9 * dd.h));
+        var min = Math.max(ENT_FLOOR, r2(B.ENT_9H / 9 * dd.h));
         var v = c.ent === "jour" ? c.entVal : c.ent === "heure" ? c.entVal * dd.h : min;
         entDays.push({ h: dd.h, v: r2(Math.max(min, v)), under: v < min - 0.004 });
         ent += r2(Math.max(min, v));
@@ -834,6 +871,7 @@
   var dec = function (x) { return num2.format(r2(x)); };
 
   function render() {
+    var B = bareme(cur.y, cur.m);
     var c = state.c;
     var r = compute(cur.y, cur.m);
     var mname = MONTHS[r.m] + " " + r.y;
@@ -853,15 +891,15 @@
     $("rate-hint").textContent = c.rateMode === "brut"
       ? "Soit " + eur.format(r2(r.rate * NET_RATIO)) + " net de l'heure."
       : "Soit " + eur.format(r2(r.rate)) + " brut de l'heure.";
-    var warn = r.rate < MIN_LEGAL - 0.004
-      ? "En dessous du minimum légal (" + eur.format(MIN_LEGAL) + " brut de l'heure)."
+    var warn = r.rate < B.MIN_LEGAL - 0.004
+      ? "En dessous du minimum légal (" + eur.format(B.MIN_LEGAL) + " brut de l'heure)."
       : r.rate < MIN_CONV - 0.004 ? "En dessous du minimum de la convention collective (" + eur.format(MIN_CONV) + " brut, " + eur.format(3.28) + " net)." : "";
     $("rate-warn").textContent = warn; $("rate-warn").hidden = !warn;
     $("ent-box").hidden = c.ent === "min";
     $("ent-val-label").textContent = c.ent === "heure" ? "Montant par heure d'accueil (€)" : "Montant par jour d'accueil (€)";
     var under = r.entDays.some(function (x) { return x.under; });
     $("ent-hint").textContent = (c.ent === "min"
-      ? "Minimum de la convention : " + eur.format(ENT_9H) + " pour 9 heures, au prorata des heures, jamais moins de " + eur.format(ENT_FLOOR) + " par jour. Rien n'est dû quand l'enfant est absent."
+      ? "Minimum de la convention : " + eur.format(B.ENT_9H) + " pour 9 heures, au prorata des heures, jamais moins de " + eur.format(ENT_FLOOR) + " par jour. Rien n'est dû quand l'enfant est absent."
       : "Payée seulement les jours où l'enfant est présent.") +
       (under ? " Certains jours, votre montant est sous le minimum : l'outil retient le minimum." : "");
     $("meals-box").hidden = !c.mealsOn;
@@ -1272,7 +1310,7 @@
   try {
     if (syncFlag === "1") localStorage.setItem("assmat-sync", "1");
     if (syncFlag === "0") localStorage.removeItem("assmat-sync");
-    if (localStorage.getItem("assmat-sync") === "1") {
+    if (syncOn) {
       import("./sync.js").then(function (m) { return m.start(window.assmatApp); }).catch(function (e) {
         console.error(e); $("sync-box").hidden = false; $("sync-status").textContent = "La synchro n'a pas pu se charger (hors ligne ?).";
       });

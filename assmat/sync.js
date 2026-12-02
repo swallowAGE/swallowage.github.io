@@ -1,6 +1,6 @@
 // Synchro personnelle de l'outil assistante maternelle avec Firebase (Firestore, plan gratuit).
-// Chargée seulement sur les appareils où « ?sync=1 » a été ouvert une fois.
-// Accès réservé à une seule personne : règles Firestore côté serveur + contrôle ci-dessous.
+// Connexion proposée à tous, mais réservée aux comptes ouverts sur demande (pour l'instant une seule adresse) :
+// règles Firestore côté serveur + contrôle ci-dessous. Un compte non autorisé est supprimé aussitôt.
 
 const V = "13.4.0";
 const FB = "https://www.gstatic.com/firebasejs/" + V + "/";
@@ -42,21 +42,35 @@ export async function start(app) {
   const time = (d) => d.updated || Date.parse(d.added) || 0;
   const hour = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
-  btn.addEventListener("click", async () => {
+  const welcome = document.getElementById("welcome");
+  const wIn = document.getElementById("welcome-in");
+  const wMsg = document.getElementById("welcome-msg");
+  const remember = (on) => { try { if (on) localStorage.setItem("assmat-signed", "1"); else localStorage.removeItem("assmat-signed"); } catch (e) { /* rien */ } };
+  async function signIn() {
     try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
-    catch (e) { say(e && e.code === "auth/popup-blocked" ? "La fenêtre de connexion a été bloquée : autorisez les fenêtres pour ce site." : "Connexion annulée."); }
-  });
+    catch (e) {
+      const t = e && e.code === "auth/popup-blocked" ? "La fenêtre de connexion a été bloquée : autorisez les fenêtres pour ce site." : "Connexion annulée.";
+      say(t); wMsg.textContent = t;
+    }
+  }
+  btn.addEventListener("click", signIn);
+  wIn.addEventListener("click", signIn);
+  wIn.disabled = false;
   out.addEventListener("click", () => A.signOut(auth));
 
   A.onAuthStateChanged(auth, async (u) => {
     if (u && OWNER_SHA256 && (await sha(u.email || "")) !== OWNER_SHA256) {
       try { await u.delete(); } catch (e) { /* rien */ }
+      remember(false);
       await A.signOut(auth);
-      say("Cette synchro est réservée à la propriétaire du site. Rien n'a été gardé.");
+      say("Ce compte n'est pas encore ouvert : demandez-le par e-mail. Rien n'a été gardé.");
+      wMsg.textContent = "Ce compte n'est pas encore ouvert : demandez-le par e-mail, ou continuez en invité. Rien n'a été gardé.";
       return;
     }
     user = u;
-    btn.hidden = !!u; out.hidden = !u;
+    remember(!!u);
+    if (u) welcome.hidden = true;
+    btn.hidden = !!u; out.hidden = !u; document.getElementById("sync-ask").hidden = !!u;
     if (!u) { say("Connectez-vous pour retrouver vos mois et vos documents sur tous vos appareils."); return; }
     run();
   });
