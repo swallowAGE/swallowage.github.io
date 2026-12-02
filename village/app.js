@@ -320,7 +320,34 @@ const onGrass = (x, y) => inPolygon(x, y, MEADOW);
 /* =========================================================
    SAUVEGARDE
    ========================================================= */
-const SAVE_KEY = "petit-monde-v1";
+/* Profils : chaque enfant a son propre village (sa propre sauvegarde).
+   Le premier profil garde l'ancienne clé, pour ne rien perdre des parties d'avant. */
+const PROFILES_KEY = "petit-monde-profils";
+const profileKey = id => id === "p1" ? "petit-monde-v1" : "petit-monde-v1-" + id;
+function loadProfiles() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PROFILES_KEY));
+    if (p && Array.isArray(p.list) && p.list.length) {
+      if (!p.list.includes(p.current)) p.current = p.list[0];
+      return p;
+    }
+  } catch (e) { /* stockage indisponible */ }
+  return { list: ["p1"], current: "p1" };
+}
+const profiles = loadProfiles();
+const saveProfiles = () => { try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (e) { /* ignoré */ } };
+const SAVE_KEY = profileKey(profiles.current);
+// Nom et personnage d'un profil, lus dans sa sauvegarde
+function profileLook(id) {
+  try { const a = JSON.parse(localStorage.getItem(profileKey(id)))?.avatar; if (a) return a; } catch (e) { /* ignoré */ }
+  return { name: "", kid: 0 };
+}
+function switchProfile(id, fresh = false) {
+  profiles.current = id;
+  saveProfiles();
+  try { if (fresh) sessionStorage.setItem("nouveau-profil", "1"); } catch (e) { /* ignoré */ }
+  location.reload();
+}
 
 function freshState() {
   return {
@@ -339,6 +366,7 @@ function freshState() {
     energy: { value: 5, at: 0 },
     stats: {},  // mode -> { played, good, total, best, bestOf }
     counters: { correct: 0, perfect: 0, harvest: 0, byMode: {} },
+    mode: "grand", // "grand" (CP-CM2) ou "petit" (maternelle, maternelle.js)
     water: 3, // gouttes d'eau pour arroser les cultures (gagnées en jouant)
     claimed: [],
   };
@@ -380,8 +408,8 @@ function load() {
         counters: Object.assign(s.counters, saved.counters),
       });
     }
-    // Ancienne version (« Mon Village des Calculs ») : on garde les étoiles
-    const old = JSON.parse(localStorage.getItem("village-calculs-v1"));
+    // Ancienne version (« Mon Village des Calculs ») : on garde les étoiles (premier profil seulement)
+    const old = profiles.current === "p1" && JSON.parse(localStorage.getItem("village-calculs-v1"));
     if (old) {
       const s = freshState();
       s.stars += old.stars || 0;
@@ -490,6 +518,7 @@ function renderAvatars() {
   document.querySelectorAll("[data-avatar]").forEach(el => {
     el.innerHTML = Perso.svg(state.avatar, el.dataset.avatar || "bust");
   });
+  if ($("profiles")?.childElementCount) renderProfiles();
 }
 
 /* ---------- sons (générés, sans fichiers) ---------- */
@@ -1154,6 +1183,13 @@ $("btn-move").addEventListener("click", () => {
   const area = $("map-area");
   const pointers = new Map(); // doigts (ou souris) posés sur la carte : id -> { x, y }
   let drag = null, pinch = null, dragged = false, dragEnd = 0;
+  // Rester appuyé sur une décoration ou un bâtiment : on le soulève et on le fait glisser
+  let hold = null; // { timer, type, key, el, lifted }
+  const mapPoint = e => {
+    const r = $("map").getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * MAP_W, y: (e.clientY - r.top) / r.height * MAP_H };
+  };
+  const cancelHold = () => { if (hold) clearTimeout(hold.timer); hold = null; };
   const rel = e => { const r = area.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const startDrag = (id, p) => { drag = { x: p.x, y: p.y, panX, panY, id }; };
   const pair = () => {
@@ -1165,6 +1201,23 @@ $("btn-move").addEventListener("click", () => {
     if (e.target.closest(".placing, .pan-arrow, .map-tools")) return;
     stopZoomAnim();
     pointers.set(e.pointerId, rel(e));
+    cancelHold();
+    const obj = !placing && !moveMode && e.target.closest(".obj.deco, .obj.building");
+    if (obj && pointers.size === 1) {
+      const type = obj.dataset.deco !== undefined ? "deco" : "plot";
+      const key = type === "deco" ? obj.dataset.deco : obj.dataset.plot;
+      const id = e.pointerId;
+      hold = { type, key, el: obj, lifted: false, id };
+      hold.timer = setTimeout(() => {
+        if (!hold || dragged) return;
+        hold.lifted = true;
+        drag = null;
+        obj.classList.add("lifted", "held");
+        try { navigator.vibrate?.(30); } catch (err) { /* ignoré */ }
+        SOUND.pop();
+        try { area.setPointerCapture(id); } catch (err) { /* ignoré */ }
+      }, 450);
+    }
     if (pointers.size === 1) {
       dragged = false;
       startDrag(e.pointerId, rel(e));
@@ -1178,6 +1231,15 @@ $("btn-move").addEventListener("click", () => {
   area.addEventListener("pointermove", e => {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, rel(e));
+    if (hold?.lifted) {
+      const m = mapPoint(e);
+      const item = hold.type === "plot" ? state.plots[hold.key] : state.decos[hold.key];
+      hold.el.style.left = (m.x / MAP_W) * 100 + "%";
+      hold.el.style.top = (m.y / MAP_H) * 100 + "%";
+      hold.el.style.zIndex = 5000;
+      hold.el.classList.toggle("bad", hold.type === "plot" ? !!checkSpot(m.x, m.y, hold.key) : !onGrass(m.x, m.y));
+      return;
+    }
     if (pinch && pointers.size === 2) {
       const m = pair();
       setZoomAt(pinch.zoom * m.d / pinch.d, m.x, m.y);
@@ -1186,6 +1248,7 @@ $("btn-move").addEventListener("click", () => {
     if (!drag || e.pointerId !== drag.id) return;
     const p = rel(e), dx = p.x - drag.x, dy = p.y - drag.y;
     if (!dragged && Math.hypot(dx, dy) > 8) {
+      cancelHold();
       dragged = true;
       area.classList.add("dragging");
       try { area.setPointerCapture(drag.id); } catch (err) { /* ignoré */ }
@@ -1193,6 +1256,21 @@ $("btn-move").addEventListener("click", () => {
     if (dragged) setPan(drag.panX - dx, drag.panY - dy);
   });
   const end = e => {
+    if (hold?.lifted && e.pointerId === hold.id) {
+      // On repose l'objet là où est le doigt (s'il ne peut pas aller là, il revient à sa place)
+      const m = mapPoint(e);
+      const { type, key } = hold;
+      cancelHold();
+      pointers.delete(e.pointerId);
+      dragEnd = Date.now();
+      moving = { type, key };
+      if (e.type === "pointercancel") { moving = null; renderWorld(); return; }
+      const before = moving;
+      dropMoving(m.x, m.y);
+      if (moving === before) { moving = null; renderWorld(); }
+      return;
+    }
+    cancelHold();
     if (!pointers.delete(e.pointerId)) return;
     if (dragged) dragEnd = Date.now();
     if (pointers.size < 2) pinch = null;
@@ -1907,7 +1985,7 @@ function openProfile() {
     input.placeholder = "Ton prénom";
     input.maxLength = 16;
     input.value = av.name;
-    input.addEventListener("input", () => { av.name = input.value.trim(); save(); });
+    input.addEventListener("input", () => { av.name = input.value.trim(); save(); renderProfiles(); });
     line.appendChild(input);
     wrap.appendChild(line);
 
@@ -1928,6 +2006,25 @@ function openProfile() {
     }
     options.appendChild(grid);
     wrap.appendChild(options);
+    if (profiles.list.length > 1) {
+      const del = document.createElement("button");
+      del.className = "btn btn-red btn-sm";
+      del.textContent = "Supprimer ce profil";
+      del.addEventListener("click", async () => {
+        closeModal();
+        const ok = await ask({
+          title: "Supprimer ce profil ?",
+          portrait: Perso.svg(av, "head"),
+          name: `Le village de ${av.name || "ce profil"} sera effacé.`,
+          buttons: [{ label: "Non", cls: "btn-grey", value: false }, { label: "Supprimer", cls: "btn-red", value: true }],
+        });
+        if (!ok) return;
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignoré */ }
+        profiles.list = profiles.list.filter(id => id !== profiles.current);
+        switchProfile(profiles.list[0]);
+      });
+      wrap.appendChild(del);
+    }
     body.appendChild(wrap);
     renderAvatars();
   });
@@ -2566,9 +2663,62 @@ $("btn-play").addEventListener("click", () => {
   renderPlacing();
   openModes();
 });
-$("btn-start").addEventListener("click", () => { SOUND.good(); show("world"); });
+// Jouer : le « Petit village » (maternelle, maternelle.js) ou le grand village
+const isPetit = () => state.mode === "petit" && window.Petit;
+$("btn-start").addEventListener("click", () => { SOUND.good(); if (isPetit()) Petit.open(); else show("world"); });
+// Pour revenir à « Qui joue ? » depuis un autre écran (bouton maison du Petit village)
+window.Village = { home() { closeModal(); show("title"); renderProfiles(); } };
 $("btn-title-settings").addEventListener("click", () => { SOUND.tap(); openSettings(); });
 $("btn-title-profile").addEventListener("click", () => { SOUND.tap(); openProfile(); });
+
+// « Qui joue ? » sur l'écran d'accueil : un rond par enfant, et « + » pour en ajouter un
+function renderProfiles() {
+  const box = $("profiles");
+  box.innerHTML = "";
+  for (const id of profiles.list) {
+    const look = id === profiles.current ? state.avatar : profileLook(id);
+    const b = document.createElement("button");
+    b.className = "profile-chip" + (id === profiles.current ? " selected" : "");
+    b.innerHTML = `<span class="face">${Perso.svg(look, "head")}</span><span class="pname">${look.name || "Sans nom"}</span>`;
+    b.addEventListener("click", () => {
+      SOUND.tap();
+      if (id !== profiles.current) switchProfile(id);
+    });
+    box.appendChild(b);
+  }
+  if (profiles.list.length < 6) {
+    const add = document.createElement("button");
+    add.className = "profile-chip add";
+    add.innerHTML = `<span class="face">+</span><span class="pname">Ajouter</span>`;
+    add.addEventListener("click", () => {
+      SOUND.tap();
+      const id = "p" + Date.now().toString(36);
+      profiles.list.push(id);
+      switchProfile(id, true);
+    });
+    box.appendChild(add);
+  }
+}
+renderProfiles();
+// Nouveau profil : on choisit tout de suite son personnage et son prénom
+try {
+  if (sessionStorage.getItem("nouveau-profil")) {
+    sessionStorage.removeItem("nouveau-profil");
+    save();
+    setTimeout(async () => {
+      const mode = await ask({
+        title: "Quel village ?",
+        img: "house_with_garden",
+        name: "Choisis selon l'âge de l'enfant.",
+        sub: "Petit village : maternelle (compter, formes, couleurs). Grand village : du CP au CM2 (les quatre opérations).",
+        buttons: [{ label: "Grand village", cls: "btn-green", value: "grand" }, { label: "Petit village", cls: "btn-cream", value: "petit" }],
+      });
+      state.mode = mode;
+      save();
+      openProfile();
+    }, 300);
+  }
+} catch (e) { /* ignoré */ }
 $("btn-settings").addEventListener("click", () => { SOUND.tap(); openSettings(); });
 $("btn-profile").addEventListener("click", () => { SOUND.tap(); openProfile(); });
 
