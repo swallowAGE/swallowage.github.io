@@ -418,6 +418,9 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 .sync .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
 .sync .dot-ok.off { background: var(--ink-3); }
 .sync .err { color: var(--bad); }
+.sync .or { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 13px; }
+.sync .or::before, .sync .or::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+.sync .google { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .sync .bar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .sync .bar-row p, .sync .bar-row .state { flex: 1 1 14em; min-width: 0; }
 .sync .bar-row .btn { flex: none; }
