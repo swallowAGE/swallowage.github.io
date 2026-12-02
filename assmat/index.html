@@ -192,6 +192,9 @@
   .doc-acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .doc-acts .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
   .doc-acts .del { color: var(--rose); }
+  .sync { border: 1px dashed var(--gold); border-radius: 14px; padding: 12px 16px 2px; margin-bottom: 18px; }
+  .sync .hint { margin: 0 0 10px; font-size: 14px; }
+  .sync .bar { margin-bottom: 10px; }
 
   /* ---------- Pied de page ---------- */
   .notes { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; font-size: 14px; color: var(--soft); }
@@ -480,6 +483,13 @@
       </select>
       <label class="btn" style="display: inline-flex; align-items: center; margin: 0; font-size: 15px">Ajouter un fichier<input type="file" id="doc-add" accept="application/pdf,image/*" multiple hidden></label>
     </div>
+    <div class="sync" id="sync-box" hidden>
+      <p class="hint" id="sync-status" role="status"></p>
+      <div class="bar">
+        <button type="button" class="btn" id="sync-btn" hidden>Se connecter avec Google</button>
+        <button type="button" class="btn ghost" id="sync-out" hidden>Se déconnecter</button>
+      </div>
+    </div>
     <ul class="doclist" id="doc-list"></ul>
     <p class="hint" id="doc-hint" role="status"></p>
     <div class="bar" style="margin-top: 24px">
@@ -595,11 +605,15 @@
   var canSave = true;
   try {
     var saved = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (saved && saved.c) { Object.assign(state.c, saved.c); state.months = saved.months || {}; }
+    if (saved && saved.c) { Object.assign(state.c, saved.c); state.months = saved.months || {}; state.updated = saved.updated || 0; }
   } catch (e) { canSave = false; }
-  function save() {
+  var syncOn = false;
+  try { syncOn = /[?&]sync=1/.test(location.search) || (localStorage.getItem("assmat-sync") === "1" && !/[?&]sync=0/.test(location.search)); } catch (e) { syncOn = false; }
+  var notify = function (kind) { if (window.assmatSync) window.assmatSync.changed(kind); };
+  function store() {
     try { localStorage.setItem(STORE, JSON.stringify(state)); canSave = true; } catch (e) { canSave = false; }
   }
+  function save() { state.updated = Date.now(); store(); notify("state"); }
 
   var today = new Date();
   var cur = { y: today.getFullYear(), m: today.getMonth() };
@@ -894,7 +908,8 @@
     drawPayslip(r);
     drawBilan();
     $("save-hint").textContent = canSave
-      ? "Vos réglages, vos mois et vos documents restent sur cet appareil, dans ce navigateur. Rien n'est envoyé."
+      ? (syncOn ? "Vos réglages, vos mois et vos documents sont gardés sur cet appareil et, une fois connecté, synchronisés avec votre compte."
+        : "Vos réglages, vos mois et vos documents restent sur cet appareil, dans ce navigateur. Rien n'est envoyé.")
       : "Ce navigateur n'enregistre rien (navigation privée ?) : faites « Tout sauvegarder » pour garder vos données.";
     drawArchiveBtn();
   }
@@ -1130,12 +1145,12 @@
     if (!docs) { docHint("Ce navigateur ne permet pas d'archiver : utilisez « Imprimer ou enregistrer en PDF »."); return; }
     var k = key(cur.y, cur.m), r = compute(cur.y, cur.m), old = bulletinOf(k);
     var d = {
-      id: old ? old.id : uid(), kind: "bulletin", month: k, added: new Date().toISOString(),
+      id: old ? old.id : uid(), kind: "bulletin", month: k, added: new Date().toISOString(), updated: Date.now(),
       title: "Bulletin de " + MONTHS[cur.m] + " " + cur.y + (state.c.am ? " · " + state.c.am : ""),
       net: r.net, html: $("payslip").innerHTML
     };
     putDocs([d]).then(loadDocs).then(function () {
-      askPersist(); drawDocs();
+      askPersist(); drawDocs(); notify("docs");
       docHint((old ? "Bulletin de " : "Bulletin archivé : ") + MONTHS[cur.m] + " " + cur.y + (old ? " mis à jour." : "."));
     }, function () { docHint("L'archivage n'a pas marché. Utilisez « Imprimer ou enregistrer en PDF »."); });
   });
@@ -1146,10 +1161,10 @@
     if (!docs) { docHint("Ce navigateur ne permet pas de garder des documents."); return; }
     var cat = $("doc-cat").value;
     var list = files.map(function (f) {
-      return { id: uid(), kind: "file", cat: cat, title: f.name.replace(/\.[^.]+$/, ""), name: f.name, type: f.type, size: f.size, added: new Date().toISOString(), blob: f };
+      return { id: uid(), updated: Date.now(), kind: "file", cat: cat, title: f.name.replace(/\.[^.]+$/, ""), name: f.name, type: f.type, size: f.size, added: new Date().toISOString(), blob: f };
     });
     putDocs(list).then(loadDocs).then(function () {
-      askPersist(); drawDocs();
+      askPersist(); drawDocs(); notify("docs");
       docHint(list.length > 1 ? list.length + " documents ajoutés." : "Document ajouté.");
     }, function () { docHint("Le document n'a pas pu être gardé (place insuffisante ?)."); });
   });
@@ -1166,7 +1181,8 @@
         return;
       }
       delArmed = null;
-      tx("readwrite", function (st) { st.delete(id); }).then(loadDocs).then(function () { drawDocs(); docHint("Document supprimé."); });
+      tombstone(id, true);
+      tx("readwrite", function (st) { st.delete(id); }).then(loadDocs).then(function () { drawDocs(); docHint("Document supprimé."); notify("docs"); });
       return;
     }
     var url = URL.createObjectURL(blobOf(d));
@@ -1220,7 +1236,7 @@
       if (!n) { $("save-hint").textContent = "Sauvegarde restaurée."; return; }
       if (!docs) { $("save-hint").textContent = "Réglages restaurés, mais ce navigateur ne peut pas garder les documents."; return; }
       putDocs(list).then(loadDocs).then(function () {
-        askPersist(); drawDocs();
+        askPersist(); drawDocs(); notify("docs");
         $("save-hint").textContent = "Sauvegarde restaurée, avec " + n + " document" + (n > 1 ? "s" : "") + ".";
       });
     };
@@ -1233,6 +1249,35 @@
     var done = function () { location.reload(); };
     db().then(function (d) { d.close(); var rq = indexedDB.deleteDatabase(DB_NAME); rq.onsuccess = rq.onerror = rq.onblocked = done; }, done);
   });
+
+  // ---------- Synchro personnelle (Firebase), seulement avec ?sync=1 ----------
+  var TOMB = "assmat-del";
+  function tombs() { try { return JSON.parse(localStorage.getItem(TOMB) || "[]"); } catch (e) { return []; } }
+  function tombstone(id, add) {
+    var l = tombs().filter(function (x) { return x !== id; });
+    if (add) l.push(id);
+    try { localStorage.setItem(TOMB, JSON.stringify(l)); } catch (e) { /* rien */ }
+  }
+  window.assmatApp = {
+    state: function () { return state; },
+    applyState: function (r) { Object.assign(state.c, r.c || {}); state.months = r.months || {}; state.updated = r.updated || 0; store(); fillForm(); drawDays(); render(); },
+    docs: function () { return docs ? loadDocs() : Promise.resolve([]); },
+    replaceDocs: function (puts, dels) {
+      return tx("readwrite", function (st) { puts.forEach(function (d) { st.put(d); }); dels.forEach(function (id) { st.delete(id); }); }).then(loadDocs).then(drawDocs);
+    },
+    tombstones: tombs,
+    clearTombstone: function (id) { tombstone(id, false); }
+  };
+  var syncFlag = new URLSearchParams(location.search).get("sync");
+  try {
+    if (syncFlag === "1") localStorage.setItem("assmat-sync", "1");
+    if (syncFlag === "0") localStorage.removeItem("assmat-sync");
+    if (localStorage.getItem("assmat-sync") === "1") {
+      import("./sync.js").then(function (m) { return m.start(window.assmatApp); }).catch(function (e) {
+        console.error(e); $("sync-box").hidden = false; $("sync-status").textContent = "La synchro n'a pas pu se charger (hors ligne ?).";
+      });
+    }
+  } catch (e) { /* rien */ }
 
   // ---------- Démarrage ----------
   var hasSaved = false;
