@@ -1,9 +1,9 @@
 /*
-  Questions du quiz de Chloé, rangées par domaine.
+  Questions du quiz, rangées par domaine.
 
   AJOUTER UN DOMAINE : copier un bloc { id: ..., ... } à la fin de la liste DOMAINES.
   - id       : un mot court sans espace ni accent (ex. "droit"). Ne plus le changer ensuite,
-               il sert à mémoriser les erreurs de Chloé.
+               il sert à mémoriser les erreurs déjà faites.
   - nom      : le titre affiché.
   - teinte   : une couleur (hex) qui colore la carte du domaine.
   - fiches   : les PDF à télécharger, rangés dans le dossier fiches/.

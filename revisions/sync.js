@@ -1,7 +1,7 @@
 // Connexion facultative, en haut de l'accueil : synchro de la progression du quiz avec Firebase (même projet que l'outil assmat, plan gratuit).
 // Connexion avec Google. Seuls les deux comptes autorisés dans les règles Firestore peuvent lire et écrire leur progression.
 // Sans connexion, le quiz marche comme avant, avec la progression gardée dans ce navigateur.
-// Données : un document par compte, quizChloe/{uid} = { data: progression en JSON, updated }.
+// Données : un document par compte, quizChloe/{uid} (nom d'origine gardé pour ne pas perdre la progression) = { data: progression en JSON, updated }.
 
 const V = "13.4.0";
 const FB = "https://www.gstatic.com/firebasejs/" + V + "/";
