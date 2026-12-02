@@ -418,6 +418,10 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 .sync .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
 .sync .dot-ok.off { background: var(--ink-3); }
 .sync .err { color: var(--bad); }
+.sync .bar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sync .bar-row p, .sync .bar-row .state { flex: 1 1 14em; min-width: 0; }
+.sync .bar-row .btn { flex: none; }
+#sync-box { margin: 14px 0 4px; }
 
 /* Points faibles */
 .chap .row small { color: var(--ink-3); font-weight: 500; }
@@ -458,9 +462,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   <section class="view" id="v-home">
     <header class="hello">
       <div class="date" id="today"></div>
-      <h1 id="hello">Bonjour Chloé</h1>
+      <h1 id="hello">Bonjour</h1>
       <p>Choisis un domaine, réponds, et lis l'explication après chaque question. Tes erreurs sont gardées pour que tu puisses les revoir.</p>
     </header>
+
+    <div class="panel glass sync" id="sync-box" hidden aria-live="polite"></div>
 
     <div class="home-grid">
     <div class="col col-main">
@@ -482,9 +488,6 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     <aside class="col col-side">
     <div class="section-title">Tes fiches de révision</div>
     <div class="files glass" id="file-list"></div>
-
-    <div class="section-title" id="sync-title" hidden>Ton compte</div>
-    <div class="panel glass sync" id="sync-box" hidden aria-live="polite"></div>
 
     <p class="foot">Les questions viennent uniquement de tes cours. Ajoute la page à ton écran d'accueil pour l'ouvrir comme une appli.</p>
     </aside>

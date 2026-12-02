@@ -1,4 +1,4 @@
-// Synchro facultative de la progression du quiz avec Firebase (même projet que l'outil assmat, plan gratuit).
+// Connexion facultative, en haut de l'accueil : synchro de la progression du quiz avec Firebase (même projet que l'outil assmat, plan gratuit).
 // Connexion par e-mail et mot de passe : les comptes sont créés à la main dans la console Firebase.
 // Sans connexion, le quiz marche comme avant, avec la progression gardée dans ce navigateur.
 // Données : un document par compte, quizChloe/{uid} = { data: progression en JSON, updated }.
@@ -42,9 +42,8 @@ const hour = (t) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", m
 
 export function mount(app) {
   const box = document.getElementById("sync-box");
-  const title = document.getElementById("sync-title");
   if (!box || !app) return;
-  box.hidden = false; title.hidden = false;
+  box.hidden = false;
 
   let fb = null;          // { A, F, auth, db } une fois Firebase chargé
   let user = null;
@@ -52,8 +51,7 @@ export function mount(app) {
   let view = ""; // "in" (connectée), "form", "reset" ou "" (accueil du panneau)
 
   const hi = document.getElementById("hello");
-  const hiDefault = hi ? hi.textContent : "";
-  const hello = (u) => { if (!hi) return; const n = u && firstName(u); hi.textContent = u ? (n ? "Bonjour " + n : "Bonjour") : hiDefault; };
+  const hello = (u) => { if (!hi) return; const n = u && firstName(u); hi.textContent = n ? "Bonjour " + n : "Bonjour"; };
   const flag = (on) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch (e) { /* rien */ } };
   const flagged = () => { try { return localStorage.getItem(FLAG) === "1"; } catch (e) { return false; } };
 
@@ -83,17 +81,16 @@ export function mount(app) {
         : busy ? "Synchronisation…"
         : last ? "Progression à jour · " + hour(last) : "Connexion établie";
       box.innerHTML =
-        '<p>Connectée : <span class="who">' + esc(user.email || "") + "</span></p>" +
-        '<div class="state"><span class="dot-ok' + (error ? " off" : "") + '"></span><span>' + st + "</span></div>" +
-        '<p>Tes erreurs, tes points faibles et tes cas pratiques te suivent sur ton téléphone et ton ordinateur.</p>' +
-        '<button class="btn soft glass" type="button" data-act="out">Se déconnecter</button>';
+        '<div class="bar-row"><div class="state"><span class="dot-ok' + (error ? " off" : "") + '"></span><span>' +
+        '<span class="who">' + esc(user.email || "") + "</span> · " + st + "</span></div>" +
+        '<button class="btn soft glass" type="button" data-act="out">Se déconnecter</button></div>';
       return;
     }
     if (mode === "form" || mode === "reset") {
       const reset = mode === "reset";
       box.innerHTML =
         '<form novalidate>' +
-        '<p>' + (reset ? "Saisis ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe." : "Connecte-toi avec l'e-mail et le mot de passe que Claire t'a donnés.") + "</p>" +
+        '<p>' + (reset ? "Saisis ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe." : "Connecte-toi avec ton e-mail et ton mot de passe.") + "</p>" +
         '<input type="email" name="email" autocomplete="username" inputmode="email" placeholder="E-mail" aria-label="E-mail" required>' +
         (reset ? "" : '<input type="password" name="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>') +
         (error ? '<p class="err" role="alert">' + esc(error) + "</p>" : "") +
@@ -109,9 +106,8 @@ export function mount(app) {
       return;
     }
     box.innerHTML =
-      "<p>Connecte-toi pour retrouver ta progression sur ton téléphone et sur ton ordinateur. C'est facultatif : sans compte, tout reste gardé sur cet appareil.</p>" +
-      (draw.note ? '<p class="who">' + esc(draw.note) + "</p>" : "") +
-      '<button class="btn soft glass" type="button" data-act="form">Se connecter</button>';
+      '<div class="bar-row"><p>' + (draw.note ? esc(draw.note) : "Connecte-toi pour retrouver ta progression sur ton téléphone et sur ton ordinateur.") + "</p>" +
+      '<button class="btn primary" type="button" data-act="form">Se connecter</button></div>';
   }
 
   box.addEventListener("click", async (e) => {
