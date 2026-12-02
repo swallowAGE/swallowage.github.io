@@ -84,14 +84,25 @@ const LETTER_WORD = {
 };
 
 /* ---------- les jeux ---------- */
-const GAMES = {
-  compter: { label: "Compter",   levels: 3 },
-  ajouter: { label: "Ajouter",   levels: 3 },
-  chiffres:{ label: "Chiffres",  levels: 3 },
-  lettres: { label: "Lettres",   levels: LETTER_GROUPS.length },
+const GAMES = { compter: "Compter", ajouter: "Ajouter", chiffres: "Chiffres", lettres: "Lettres" };
+const STAGES = 2; // dans chaque section, deux paliers : on passe au 2e après 8 réussites du premier coup
+
+// Les trois sections, d'après le programme de l'école maternelle (2025) :
+// PS : quantités jusqu'à 3 (voire 4), lettres de son prénom en capitales ;
+// MS : jusqu'à 6, chiffres de 1 à 6, lettres du prénom et de mots connus ;
+// GS : jusqu'à 10, chiffres de 1 à 10, toutes les lettres, capitales et minuscules.
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const SECTIONS = {
+  ps: { name: "Petite section",  count: [3, 4], add: [3, 4], digits: [range(1, 3), range(1, 4)], pips: true,
+        letters: [[], [0]], eq: [false, false], lower: [false, false] },
+  ms: { name: "Moyenne section", count: [5, 6], add: [5, 6], digits: [range(1, 5), range(1, 6)], pips: false,
+        letters: [[0, 1], [0, 1, 2]], eq: [false, true], lower: [false, false] },
+  gs: { name: "Grande section",  count: [8, 10], add: [7, 10], digits: [range(1, 10), range(0, 10)], pips: false,
+        letters: [[0, 1, 2, 3], [0, 1, 2, 3, 4, 5]], eq: [true, true], lower: [false, true] },
 };
-const COUNT_MAX = [3, 5, 10];
-const DIGITS = [[1, 2, 3], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]];
+const section = () => SECTIONS[data().section] || SECTIONS.ms;
+// Les lettres du prénom (en capitales, sans accents) : on commence par elles
+const nameLetters = () => [...new Set((state.avatar?.name || "").normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase())];
 
 /* ---------- la sauvegarde ---------- */
 function data() {
@@ -105,6 +116,7 @@ function data() {
   p.played = p.played || 0;
   p.good = p.good || 0;
   p.total = p.total || 0;
+  p.section = p.section || "ms";
   // Les petits font des parties courtes : 10 cœurs par défaut au lieu de 5 (réglable par les parents)
   if (!p.energy10) {
     p.energy10 = true;
@@ -318,7 +330,7 @@ const itemsHtml = (n, t, cls = "") =>
 
 function next() {
   const p = data();
-  const kind = game.kind, lv = p.level[kind];
+  const kind = game.kind, lv = Math.min(p.level[kind], STAGES - 1), S = section();
   game.tries = 0;
   game.busy = false;
   renderDots();
@@ -328,8 +340,9 @@ function next() {
   if (kind === "compter") {
     const t = pick(THINGS);
     let n;
-    do { n = rand(1, COUNT_MAX[lv]); } while (n === game.last && COUNT_MAX[lv] > 2);
-    q = { right: n, t, pool: Array.from({ length: COUNT_MAX[lv] + 1 }, (_, i) => i).filter(v => v > 0) };
+    const max = S.count[lv];
+    do { n = rand(1, max); } while (n === game.last && max > 2);
+    q = { right: n, t, pool: range(1, max + 1) };
     q.say = [`Combien de ${t.plur} ?`];
     q.again = [`Compte bien avec ton doigt. Combien de ${t.plur} ?`];
     q.after = [`Oui ! Il y a ${howMany(n, t)}.`];
@@ -337,7 +350,7 @@ function next() {
     game.last = n;
   } else if (kind === "ajouter") {
     const t = pick(THINGS);
-    const max = COUNT_MAX[lv];
+    const max = S.add[lv];
     let a, b;
     do { a = rand(1, max - 1); b = rand(1, max - a); } while (game.last === `${a}+${b}`);
     game.last = `${a}+${b}`;
@@ -346,7 +359,7 @@ function next() {
     q.say = [`Il y a ${howMany(a, t)}.`, `${b === 1 ? `${t.one[0].toUpperCase() + t.one.slice(1)} ${t.sing} arrive` : `${b} ${t.plur} arrivent`}.`, `Combien de ${t.plur} en tout ?`];
     q.again = [`Compte-les tous, avec ton doigt. Combien de ${t.plur} en tout ?`];
     q.after = [`Bravo ! ${howMany(a, t)}, plus ${howMany(b, t)}, ça fait ${howMany(sum, t)} !`];
-    const sign = lv >= 1; // à partir du 2e niveau, on montre aussi le calcul écrit
+    const sign = S.eq[lv]; // en MS (2e palier) et en GS, on montre aussi le calcul écrit
     board.innerHTML = `<div class="pj-sum">
         <div class="pj-group">${itemsHtml(a, t)}</div>
         <span class="pj-plus">+</span>
@@ -355,7 +368,7 @@ function next() {
     q.eq = sign;
     q.a = a; q.b = b;
   } else if (kind === "chiffres") {
-    const pool = DIGITS[lv];
+    const pool = S.digits[lv];
     let n;
     do { n = pick(pool); } while (n === game.last);
     game.last = n;
@@ -365,12 +378,14 @@ function next() {
     q.after = n === 0 ? ["Oui ! Zéro, c'est quand il n'y a rien du tout."] : [`Oui ! ${n}, comme ${howMany(n, q.t)}.`];
     board.innerHTML = `<button class="pj-ear" aria-label="Écouter"><img src="${IMG("speaker_high_volume")}" alt=""></button>`;
   } else {
-    const pool = LETTER_GROUPS.slice(0, lv + 1).flat();
+    // les lettres du prénom d'abord, puis des groupes de lettres selon la section
+    let pool = [...new Set([...nameLetters(), ...S.letters[lv].flatMap(g => LETTER_GROUPS[g])])];
+    if (pool.length < 3) pool = [...new Set([...pool, ...LETTER_GROUPS[0]])];
     let L;
     do { L = pick(pool); } while (L === game.last);
     game.last = L;
     const name = LETTER_SAY[L] || L;
-    q = { right: L, letter: true, pool };
+    q = { right: L, letter: true, pool, lower: S.lower[lv] && Math.random() < 0.5 };
     q.say = [`Montre-moi la lettre ${name}.`];
     q.again = [`Non, ça c'est une autre lettre. Cherche la lettre ${name}.`];
     const w = LETTER_WORD[L];
@@ -390,7 +405,9 @@ function next() {
   for (const v of opts) {
     const b = document.createElement("button");
     b.className = "pj-choice";
-    b.innerHTML = `<span class="pj-num">${v}</span>${(kind === "compter" || kind === "ajouter") ? dotsHtml(v) : ""}`;
+    const shown = q.lower ? String(v).toLowerCase() : v;
+    const pips = kind === "compter" || kind === "ajouter" || (kind === "chiffres" && S.pips);
+    b.innerHTML = `<span class="pj-num">${shown}</span>${pips ? dotsHtml(v) : ""}`;
     b.addEventListener("click", () => answer(v, b));
     box.appendChild(b);
   }
@@ -420,7 +437,7 @@ async function answer(v, btn) {
   if (game.tries === 0) { p.good++; game.firstTry++; p.streak[kind]++; }
   else p.streak[kind] = Math.max(0, p.streak[kind] - 2);
   let levelUp = false;
-  if (p.streak[kind] >= LEVEL_UP && p.level[kind] < GAMES[kind].levels - 1) {
+  if (p.streak[kind] >= LEVEL_UP && p.level[kind] < STAGES - 1) {
     p.level[kind]++;
     p.streak[kind] = 0;
     levelUp = true;
@@ -439,7 +456,7 @@ async function answer(v, btn) {
     board.innerHTML = `<div class="pj-big">${q.right}</div><div class="pj-pen small-items">${itemsHtml(q.right, q.t)}</div>`;
   }
   if (kind === "lettres") {
-    board.innerHTML = `<div class="pj-big">${q.right}</div>${q.word ? `<img class="pj-word" src="${IMG(q.word[0])}" alt="">` : ""}`;
+    board.innerHTML = `<div class="pj-big">${q.right}${q.lower ? " " + q.right.toLowerCase() : ""}</div>${q.word ? `<img class="pj-word" src="${IMG(q.word[0])}" alt="">` : ""}`;
   }
   const lines = [...q.after];
   if (levelUp) lines.push("Tu as gagné un niveau ! Ça devient un peu plus difficile.");
@@ -497,5 +514,14 @@ function init() {
 }
 init();
 
-return { open, speak, data };
+// Changer de section (Paramètres ou création du profil) : on repart au début de la section
+function setSection(id) {
+  const p = data();
+  if (!SECTIONS[id]) return;
+  p.section = id;
+  for (const k of Object.keys(GAMES)) { p.level[k] = 0; p.streak[k] = 0; }
+  save();
+}
+
+return { open, speak, data, setSection, SECTIONS };
 })();

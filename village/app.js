@@ -2135,6 +2135,10 @@ function openSettings() {
     }
     wrap.appendChild(row("Réponses", seg([["choices", "4 boutons"], ["keypad", "Clavier"]], s.input, v => { s.input = v; })));
     wrap.appendChild(row("Jour et nuit", seg([["auto", "Selon l'heure"], ["day", "Toujours le jour"]], s.daynight, v => { s.daynight = v; applyDaylight(); })));
+    if (state.mode === "petit" && window.Petit) {
+      const cur = Petit.data().section;
+      wrap.appendChild(row("Classe", seg([["ps", "Petite"], ["ms", "Moyenne"], ["gs", "Grande"]], cur, v => { if (v !== cur) Petit.setSection(v); })));
+    } else
     wrap.appendChild(row("Questions par partie", seg([[5, "5"], [10, "10"], [15, "15"]], s.length, v => { s.length = v; })));
 
     // Énergie : réglages protégés par une question pour les parents
@@ -2789,6 +2793,17 @@ try {
         buttons: [{ label: "Grand village", cls: "btn-green", value: "grand" }, { label: "Petit village", cls: "btn-cream", value: "petit" }],
       });
       state.mode = mode;
+      // Petit village : la classe de l'enfant règle la difficulté (programme de maternelle)
+      if (mode === "petit" && window.Petit) {
+        const sec = await ask({
+          title: "Quelle classe ?",
+          img: "baby_chick",
+          name: "La difficulté suit le programme de maternelle.",
+          sub: "Petite section : jusqu'à 3, lettres du prénom. Moyenne : jusqu'à 6. Grande : jusqu'à 10, toutes les lettres. Modifiable dans Paramètres.",
+          buttons: [{ label: "Petite", cls: "btn-cream", value: "ps" }, { label: "Moyenne", cls: "btn-green", value: "ms" }, { label: "Grande", cls: "btn-cream", value: "gs" }],
+        });
+        Petit.setSection(sec || "ms");
+      }
       save();
       openProfile();
     }, 300);
