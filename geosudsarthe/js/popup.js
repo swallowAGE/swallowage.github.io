@@ -2471,6 +2471,49 @@ function construirePopupDonSang(props) {
     </div>`;
 }
 
+/* Icône Doctolib : seulement pour les professionnels et établissements dont
+   la page Doctolib a été vérifiée à la main (outils/sante_doctolib.tsv). */
+const COULEUR_DOCTOLIB = "#107ACA";
+function lienDoctolib(url, texte) {
+    if (!/^https:\/\/www\.doctolib\.fr\//.test(url || "")) return "";
+    return `<a href="${echapperHtml(url)}" target="_blank" rel="noopener noreferrer" title="Prendre rendez-vous sur Doctolib"
+        style="display:inline-flex;align-items:center;gap:5px;color:${COULEUR_DOCTOLIB};font-weight:700;text-decoration:none;white-space:nowrap">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:${COULEUR_DOCTOLIB};color:#fff;font-size:10px"><i class="fa-solid fa-calendar-check"></i></span>${texte || ""}</a>`;
+}
+
+/* Acteurs de santé (Annuaire Santé + FINESS), voir TYPES_SANTE */
+function construirePopupSante(feature) {
+    const props = feature.properties || {};
+    const t = typeSante(feature);
+    const adresse = [props.adresse, props.commune].filter(Boolean).join(", ");
+    const personnes = props.personnes || [];
+    let corps = "";
+    if (personnes.length > 1) {
+        /* Métier en face de chaque nom seulement s'il n'est pas le même pour tous. */
+        const metier = x => x.specialite || x.profession;
+        const varie = new Set(personnes.map(metier)).size > 1;
+        corps = `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">${personnes.length} professionnels à cette adresse</div>
+            ${personnes.map(x => `<div class="popup-fiche-jour"><span style="display:inline-flex;align-items:center;gap:6px">${echapperHtml(x.nom)} ${lienDoctolib(x.doctolib)}</span>${varie ? `<strong>${echapperHtml(metier(x))}</strong>` : ""}</div>`).join("")}</div>`;
+    }
+    /* Une seule personne, ou un établissement : bouton en entier. */
+    const urlSeule = personnes.length === 1 ? personnes[0].doctolib : props.doctolib;
+    if (urlSeule) corps += `<div class="popup-fiche-section">${lienDoctolib(urlSeule, "Prendre rendez-vous sur Doctolib")}</div>`;
+    const contacts = construireContacts(props, { tel: "telephone" });
+    if (contacts.length) corps += `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">Contact</div><div class="popup-fiche-contacts">${contacts.join("")}</div></div>`;
+    const tag = props.source === "finess" ? props.type : personnes.length === 1 ? (personnes[0].specialite || personnes[0].profession) : t.label;
+    const precision = [
+        props.approximatif ? "Position approximative (centre de la commune) : l'adresse du cabinet n'a pas été trouvée." : "",
+        props.source === "finess"
+            ? "Source : FINESS (Agence du Numérique en Santé), mise à jour mensuelle."
+            : "Professionnels libéraux, adresse du cabinet. Source : Annuaire Santé (Agence du Numérique en Santé), mise à jour mensuelle. L'icône Doctolib n'apparaît que pour les professionnels dont la page a été vérifiée."
+    ].filter(Boolean).join(" ");
+    return `<div class="popup-fiche">
+        ${entetePopup(t.color, t.icon, tag || t.label, props.titre || t.label, [props.lieu && !String(props.titre || "").startsWith(props.lieu) ? props.lieu : "", adresse].filter(Boolean).join(" · "))}
+        ${corps}
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">${echapperHtml(precision)}</div></div>
+    </div>`;
+}
+
 /* Chantiers sur les routes départementales (data.sarthe.fr) */
 function construirePopupChantier(props) {
     const { icon, color } = iconeChantier(props);
@@ -2682,6 +2725,7 @@ function construirePopup(feature, layerConf) {
     else if (layerConf.id === "chantiers") html = construirePopupChantier(props);
     else if (layerConf.id === "prsf") html = construirePopupPrsf(props);
     else if (layerConf.id === "donSang") html = construirePopupDonSang(props);
+    else if (layerConf.id === "sante") html = construirePopupSante(feature);
     else if (layerConf.id === "evenements") html = construirePopupEvenement(props);
     else if (layerConf.id === "ppr") html = construirePopupPpr(props);
     else if (layerConf.id === "parcellesForestieres") html = construirePopupParcelleForestiere(props);

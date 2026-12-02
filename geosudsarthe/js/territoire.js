@@ -54,6 +54,7 @@ const TERRITOIRE = {
         "couches/securite/gendarmerie.geojson",
         "couches/securite/pompiers.geojson",
         "couches/securite/prsf.geojson",
+        "couches/securite/sante.geojson",
         "couches/services/airesJeu.geojson",
         "couches/services/antennes.geojson",
         "couches/services/bal.geojson",
