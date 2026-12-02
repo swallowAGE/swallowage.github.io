@@ -401,6 +401,28 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 .corrige p, .corrige ul, .corrige ol { margin: 0; }
 .case-grid { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
+/* Compte et synchro */
+.sync p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.sync .who { color: var(--ink); font-weight: 600; word-break: break-all; }
+.sync form { display: flex; flex-direction: column; gap: 10px; }
+.sync input {
+  width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--hairline);
+  background: var(--glass-strong); color: var(--ink); font: 16px/1.3 var(--font);
+}
+.sync input:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
+.sync .btn { min-height: 48px; font-size: 16px; }
+.sync .row-btns { display: flex; gap: 8px; }
+.sync .row-btns .btn { flex: 1; }
+.linkish { background: none; border: 0; padding: 4px 0; color: var(--accent); font: 600 14px/1.3 var(--font); cursor: pointer; text-align: left; align-self: flex-start; }
+.sync .state { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-3); }
+.sync .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+.sync .dot-ok.off { background: var(--ink-3); }
+.sync .err { color: var(--bad); }
+.sync .bar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sync .bar-row p, .sync .bar-row .state { flex: 1 1 14em; min-width: 0; }
+.sync .bar-row .btn { flex: none; }
+#sync-box { margin: 14px 0 4px; }
+
 /* Points faibles */
 .chap .row small { color: var(--ink-3); font-weight: 500; }
 .chap.weak .row span:first-child { font-weight: 650; }
@@ -440,9 +462,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   <section class="view" id="v-home">
     <header class="hello">
       <div class="date" id="today"></div>
-      <h1>Bonjour Chloé</h1>
+      <h1 id="hello">Bonjour</h1>
       <p>Choisis un domaine, réponds, et lis l'explication après chaque question. Tes erreurs sont gardées pour que tu puisses les revoir.</p>
     </header>
+
+    <div class="panel glass sync" id="sync-box" hidden aria-live="polite"></div>
 
     <div class="home-grid">
     <div class="col col-main">
@@ -659,6 +683,10 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 
 <script src="domaines.js"></script>
 <script src="revisions.js"></script>
+<script type="module">
+  // La synchro est facultative : si elle ne charge pas (hors ligne), le quiz marche quand même.
+  import("./sync.js").then(function (m) { m.mount(window.quizApp); }).catch(function () {});
+</script>
 <script>
 (function () {
   "use strict";
@@ -679,17 +707,49 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     });
   });
 
-  /* ---------- Mémoire (dans ce navigateur seulement) ---------- */
+  /* ---------- Mémoire (dans ce navigateur, et dans le compte si Chloé est connectée) ---------- */
   var KEY = "quiz-chloe-v1";
   // missed : questions ratées · last : dernier score par domaine · stats : réussite par chapitre
   // drafts : brouillons des cas pratiques · cases : points de grille obtenus
+  // t : date du dernier changement de chaque entrée (« missed:eco:aff:3 » -> horodatage),
+  //     pour fusionner deux appareils sans perdre ni ressusciter une erreur corrigée.
+  var SECTIONS = ["missed", "last", "stats", "drafts", "cases"];
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (!s || typeof s !== "object") s = {};
-    return { missed: s.missed || {}, last: s.last || {}, stats: s.stats || {}, drafts: s.drafts || {}, cases: s.cases || {} };
+    return clean(s);
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function clean(s) {
+    var o = { t: (s && s.t) || {} };
+    SECTIONS.forEach(function (k) { o[k] = (s && s[k]) || {}; });
+    return o;
+  }
+  function save(quiet) {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    if (!quiet && window.quizSyncPush) window.quizSyncPush();
+  }
+  function touch(sec, key) { store.t[sec + ":" + key] = Date.now(); }
+  // Fusion de deux progressions : pour chaque entrée, la modification la plus récente gagne.
+  // À date égale (entrées d'avant la synchro), on garde l'entrée qui existe, celle de a d'abord.
+  function merge(a, b) {
+    a = clean(a); b = clean(b);
+    var out = clean({});
+    SECTIONS.forEach(function (sec) {
+      var keys = {};
+      [a, b].forEach(function (x) {
+        Object.keys(x[sec]).forEach(function (k) { keys[k] = 1; });
+        Object.keys(x.t).forEach(function (k) { if (k.indexOf(sec + ":") === 0) keys[k.slice(sec.length + 1)] = 1; });
+      });
+      Object.keys(keys).forEach(function (k) {
+        var tk = sec + ":" + k, ta = a.t[tk] || 0, tb = b.t[tk] || 0;
+        var src = tb > ta ? b : ta > tb ? a : (k in a[sec] ? a : b);
+        if (k in src[sec]) out[sec][k] = src[sec][k];
+        if (ta || tb) out.t[tk] = Math.max(ta, tb);
+      });
+    });
+    return out;
+  }
   var store = load();
 
   /* ---------- Outils ---------- */
@@ -714,6 +774,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   function bump(chap, ok) {
     var st = store.stats[chap] || (store.stats[chap] = { ok: 0, n: 0 });
     st.n++; if (ok) st.ok++;
+    touch("stats", chap);
     if (st.n >= 30) { st.n = 15; st.ok = Math.round(st.ok / 2); } // les réponses récentes comptent plus
   }
   function missedIn(list) { return list.filter(function (q) { return store.missed[q.id]; }); }
@@ -988,6 +1049,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     reveal(item, ok, p);
   }
   function reveal(item, ok, p) {
+    touch("missed", item.id);
     if (ok) { run.good++; delete store.missed[item.id]; }
     else { store.missed[item.id] = 1; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
     bump(item.chap, ok);
@@ -1050,6 +1112,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       var p = run.preps[k] || prep(item), pick = run.picks[k];
       var blank = pick == null || (p.kind === "multi" && !pick.length), ok = !blank && isRight(p, pick);
       if (ok) delete store.missed[item.id]; else store.missed[item.id] = 1;
+      touch("missed", item.id);
       if (!blank || k < run.i) bump(item.chap, ok);
       return { item: item, ok: ok, blank: blank, goodText: goodText(p), pickText: blank ? "" : p.kind === "multi" ? pick.slice().sort().map(function (k) { return p.opts[k]; }).join(" · ") : p.opts[pick] };
     });
@@ -1063,7 +1126,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     var n = run.answers.length, good = run.answers.filter(function (a) { return a.ok; }).length;
     var note = n ? good / n * 20 : 0;
     var lastKey = run.exam ? "exam:" + run.dom.id : run.mode === "weak" ? null : run.dom.id;
-    if (!run.errorsOnly && lastKey) { store.last[lastKey] = { note: Math.round(note * 10) / 10, date: Date.now() }; save(); }
+    if (!run.errorsOnly && lastKey) { store.last[lastKey] = { note: Math.round(note * 10) / 10, date: Date.now() }; touch("last", lastKey); save(); }
     $("r-note").textContent = fr(note);
     var ring = $("r-ring");
     ring.style.strokeDashoffset = 326.7;
@@ -1308,7 +1371,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     var got = chips.map(function (b) { return b.getAttribute("aria-pressed") === "true"; });
     var pts = got.filter(Boolean).length, of = got.length;
     $("k-score").textContent = pts + " point" + (pts > 1 ? "s" : "") + " sur " + of + (pts === of ? ". Tout y est, bravo." : pts >= of / 2 ? ". Relis le corrigé pour les points manquants." : ". Relis le corrigé, puis réessaie dans quelques jours.");
-    if (!silent) { store.cases[curCase.key] = { pts: pts, of: of, got: got }; save(); }
+    if (!silent) { store.cases[curCase.key] = { pts: pts, of: of, got: got }; touch("cases", curCase.key); save(); }
   }
   $("k-show").addEventListener("click", function () {
     revealCase(true); scoreCase();
@@ -1318,6 +1381,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     if (!curCase) return;
     var v = this.value;
     if (v.trim()) store.drafts[curCase.key] = v; else delete store.drafts[curCase.key];
+    touch("drafts", curCase.key);
     save();
   });
 
@@ -1395,6 +1459,18 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       else if ($("v-home").hidden) show("home");
     }
   });
+
+  /* ---------- Pont avec la synchro (sync.js) ---------- */
+  window.quizApp = {
+    data: function () { return JSON.parse(JSON.stringify(store)); },
+    merge: merge,
+    // Remplace la progression locale par la version fusionnée, sans relancer d'envoi
+    replace: function (next) {
+      store = clean(next);
+      save(true);
+      if (!$("v-home").hidden) renderHome();
+    }
+  };
 
   renderHome();
 })();
