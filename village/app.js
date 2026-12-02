@@ -616,8 +616,6 @@ function setPan(x, y = panY, smooth = false) {
   panY = Math.min(maxY, Math.max(0, y || 0));
   map.classList.toggle("smooth", smooth);
   map.style.transform = `translate(${-panX}px, ${-panY}px)`;
-  $("pan-left").hidden = panX <= 2;
-  $("pan-right").hidden = panX >= maxX - 2;
 }
 
 // Zoome en gardant fixe le point (fx, fy) de l'écran (le doigt, le curseur, le centre)
@@ -1222,8 +1220,6 @@ $("btn-move").addEventListener("click", () => {
   const centre = () => ({ x: area.clientWidth / 2, y: area.clientHeight / 2 });
   $("zoom-in").addEventListener("click", () => { SOUND.tap(); const c = centre(); animateZoom((zoomTarget ?? zoom) * 1.5, c.x, c.y); });
   $("zoom-out").addEventListener("click", () => { SOUND.tap(); const c = centre(); animateZoom((zoomTarget ?? zoom) / 1.5, c.x, c.y); });
-  $("pan-left").addEventListener("click", () => { SOUND.tap(); setPan(panX - area.clientWidth * 0.6, panY, true); });
-  $("pan-right").addEventListener("click", () => { SOUND.tap(); setPan(panX + area.clientWidth * 0.6, panY, true); });
 }
 
 $("placing-cancel").addEventListener("click", e => {
