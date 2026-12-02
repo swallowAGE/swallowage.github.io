@@ -443,6 +443,47 @@ function motsClesArtisan(feature) {
 }
 
 /* =========================================================
+   ACTEURS DE SANTÉ (couches/securite/sante.geojson)
+   Construit par outils/build_sante.py à partir de deux jeux ouverts de
+   l'Agence du Numérique en Santé (data.gouv.fr, Licence Ouverte) :
+   l'Annuaire Santé (RPPS, professionnels LIBÉRAUX à l'adresse de leur
+   cabinet seulement) et FINESS (établissements). Un point = une catégorie
+   à une adresse : un cabinet de 3 infirmiers fait un seul point.
+   ========================================================= */
+const TYPES_SANTE = [
+    { id: "generaliste", label: "Médecins généralistes", icon: "fa-solid fa-user-doctor", color: "#B0413E" },
+    { id: "specialiste", label: "Médecins spécialistes", icon: "fa-solid fa-stethoscope", color: "#8E4458" },
+    { id: "dentiste", label: "Dentistes", icon: "fa-solid fa-tooth", color: "#2F6F8F" },
+    { id: "infirmier", label: "Infirmiers", icon: "fa-solid fa-syringe", color: "#C2677F" },
+    { id: "kine", label: "Kinésithérapeutes", icon: "fa-solid fa-person-walking", color: "#5E8C61" },
+    { id: "sagefemme", label: "Sages-femmes", icon: "fa-solid fa-person-pregnant", color: "#A0603A" },
+    { id: "reeducation", label: "Orthophonistes, podologues, orthoptistes…", icon: "fa-solid fa-hand-holding-medical", color: "#16A085" },
+    { id: "psy", label: "Psychologues", icon: "fa-solid fa-brain", color: "#7A5C8E" },
+    { id: "osteo", label: "Ostéopathes", icon: "fa-solid fa-hands", color: "#8A6D2B" },
+    { id: "pharmacie", label: "Pharmacies", icon: "fa-solid fa-prescription-bottle-medical", color: "#3E8E5E" },
+    { id: "etablissement", label: "Hôpitaux, centres et maisons de santé", icon: "fa-solid fa-hospital", color: "#C62D42" }
+];
+function typeSante(feature) {
+    const c = (feature.properties || {}).categorie;
+    return TYPES_SANTE.find(t => t.id === c) || TYPES_SANTE[TYPES_SANTE.length - 1];
+}
+function iconeSante(feature) {
+    const t = typeSante(feature);
+    return { icon: t.icon, color: t.color };
+}
+function sousTitreSante(feature) {
+    const p = feature.properties || {};
+    const quoi = p.source === "finess" ? p.type
+        : (p.personnes || []).length === 1 ? (p.personnes[0].specialite || p.personnes[0].profession) : typeSante(feature).label;
+    return [quoi, p.commune].filter(Boolean).join(" · ");
+}
+function motsClesSante(feature) {
+    const p = feature.properties || {};
+    return [typeSante(feature).label, p.type, p.lieu,
+        ...(p.personnes || []).map(x => [x.nom, x.profession, x.specialite].join(" "))].filter(Boolean).join(" ");
+}
+
+/* =========================================================
    ASSOCIATIONS (Répertoire national des associations)
    couches/associations/associations.geojson, reconstruit chaque mois
    par outils/build_associations.py : UN point par commune (son centre),
@@ -1836,6 +1877,17 @@ const LAYERS = [
         lazy: false, searchable: true, cluster: true,
         titleFields: ["code", "description"],
         subtitleFields: ["description", "commune"]
+    },
+    {
+        id: "sante", group: "securite", label: "Acteurs de santé",
+        /* Professionnels libéraux (Annuaire Santé) et établissements
+           (FINESS), voir TYPES_SANTE et outils/build_sante.py. */
+        file: "couches/securite/sante.geojson", type: "point",
+        icon: "fa-solid fa-staff-snake", color: "#B0413E",
+        iconePourFeature: iconeSante, sousTitrePourFeature: sousTitreSante, motsClesPourFeature: motsClesSante,
+        legend: TYPES_SANTE, categoriser: f => typeSante(f).id,
+        lazy: false, searchable: true, cluster: true,
+        titleFields: ["titre"]
     },
     {
         id: "donSang", group: "securite", label: "Collectes de don du sang",
