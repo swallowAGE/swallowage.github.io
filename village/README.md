@@ -2,15 +2,16 @@
 
 *Les maths construisent de grandes aventures !*
 
-Jeu de calcul (additions, soustractions, multiplications) pour enfants : chaque bonne réponse rapporte des étoiles ⭐
+Jeu de calcul (additions, soustractions, multiplications, divisions) pour enfants : chaque bonne réponse rapporte des étoiles ⭐
 pour construire, décorer et peupler son village.
 
 ## Le jeu
 
-- **Trois opérations** (onglets dans « Jouer ») :
+- **Quatre opérations** (onglets dans « Jouer ») :
   - ➕ **Additions** : tables de 1 à 9 (table n : n + 0 … n + 9), mélangées jusqu'à 10 🦊 et 20 🐻 ;
   - ➖ **Soustractions** : tables −1 à −9 (table n : (n + 0 … n + 9) − n), mélangées jusqu'à 10 et 20 ;
   - ✖️ **Multiplications** : tables ×1 à ×9 (n × 1 … n × 10) et « toutes les tables ».
+  - ➗ **Divisions** : tables ÷1 à ÷9 ((n × 1) ÷ n … (n × 10) ÷ n, toujours un résultat entier) et « toutes les divisions ».
   Chaque calcul d'une table passe une fois avant d'en revoir un.
 - Les questions s'affichent dans une **fenêtre compacte** par-dessus le village (pas en plein écran).
   Réponses avec 4 boutons (par défaut) ou au clavier (réglage).

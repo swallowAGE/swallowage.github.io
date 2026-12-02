@@ -1724,3 +1724,9 @@ img { -webkit-user-drag: none; user-select: none; }
   .build-house { width: 80px; }
   .build-steps { font-size: .8rem; }
 }
+
+/* icônes dans les textes et les boutons (à la place des emojis) */
+img.ico, svg.ico { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -.25em; margin: 0 .05em; }
+.ico-x { width: 60%; height: 60%; display: block; margin: auto; }
+.ico-tool { width: 70%; height: 70%; display: block; margin: auto; color: #5E3413; }
+.keypad .ico-x { width: 1.1em; height: 1.1em; }
