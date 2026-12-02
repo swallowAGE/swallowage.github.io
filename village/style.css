@@ -1825,6 +1825,8 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 }
 .petit-hearts { padding: 5px 7px; gap: 0; min-width: 0; }
 .petit-hearts img { width: 21px; height: 21px; }
+.petit-hearts.many { display: grid; grid-template-columns: repeat(5, 17px); gap: 1px; padding: 4px 7px; border-radius: 16px; }
+.petit-hearts.many img { width: 17px; height: 17px; }
 .petit-hearts img.empty { filter: grayscale(1); opacity: .35; }
 .petit-hearts.bump, .petit-seeds.bump { animation: bump .45s; }
 .petit-seeds { flex: none; padding: 4px 10px 4px 6px; }
