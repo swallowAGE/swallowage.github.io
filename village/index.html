@@ -110,6 +110,7 @@
   </header>
 
   <button class="gift-btn" id="btn-gift" aria-label="Cadeau du jour" hidden><img src="img/wrapped_gift.png" alt=""></button>
+  <button class="album-btn" id="btn-album" aria-label="Mon album d'autocollants"><span class="mini-pack"></span><b class="badge" hidden></b></button>
 
   <div class="map-area" id="map-area">
     <div class="map" id="map">
@@ -199,6 +200,7 @@
     <button class="petit-round" id="petit-parents" aria-label="Paramètres (parents)"><img src="img/gear.png" alt=""></button>
     <div class="petit-hearts" id="petit-hearts"></div>
     <div class="petit-seeds" id="petit-seeds"><img src="img/seedling.png" alt="Graines"><b id="petit-seeds-n">0</b></div>
+    <button class="petit-round album-round" id="petit-album" aria-label="Mon album"><span class="mini-pack"></span><b class="badge" hidden></b></button>
     <button class="petit-round speak" id="petit-speak" aria-label="Écouter"><img src="img/speaker_high_volume.png" alt=""></button>
   </header>
   <nav class="petit-games">
@@ -248,11 +250,33 @@
   </section>
 </div>
 
+<!-- ============ ALBUM D'AUTOCOLLANTS (album.js) ============ -->
+<div class="album-screen" id="screen-album" hidden>
+  <section class="album" role="dialog" aria-modal="true" aria-labelledby="album-title">
+    <header class="album-head">
+      <h2 class="banner" id="album-title">Animaux du monde</h2>
+      <button class="close-x" id="album-close" aria-label="Fermer l'album"><svg class="ico-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button>
+      <div class="album-progress"><div class="progress"><div id="album-bar"></div></div><b id="album-count">0 / 60</b></div>
+    </header>
+    <nav class="album-tabs" id="album-tabs"></nav>
+    <div class="album-page">
+      <div class="album-grid" id="album-grid"></div>
+      <p class="album-page-done" id="album-page-done" hidden>Page complète !</p>
+      <button class="album-credits" id="album-credits">Crédits des photos</button>
+    </div>
+    <button class="btn btn-green album-pack" id="album-pack"><span class="mini-pack"></span>Ouvrir une pochette <b id="album-pack-n">0</b></button>
+  </section>
+  <div class="album-zoom" id="album-zoom" hidden></div>
+</div>
+<div class="pack-open" id="pack-open" hidden></div>
+
 <div id="toast" class="toast" role="status"></div>
 <div id="fx" class="fx" aria-hidden="true"></div>
 
 <script src="personnage.js"></script>
 <script src="app.js"></script>
 <script src="maternelle.js"></script>
+<script src="album-credits.js"></script>
+<script src="album.js"></script>
 </body>
 </html>

@@ -487,12 +487,13 @@ function reward() {
   const seeds = 3;
   p.seeds += seeds;
   if (newcomer) p.animals.push(newcomer);
+  window.Album?.earn(1); // et une pochette d'autocollants
   save();
   const box = $("pj-reward");
   const a = newcomer ? ANIMALS[newcomer] : null;
   box.innerHTML = `<div class="pj-reward-card">
       ${a ? `<img class="pj-newcomer" src="${IMG(a.img)}" alt="">` : `<img class="pj-newcomer" src="${IMG("party_popper")}" alt="">`}
-      <div class="pj-gain"><img src="${IMG("seedling")}" alt="">+${seeds}</div>
+      <div class="pj-gain"><img src="${IMG("seedling")}" alt="">+${seeds}${window.Album ? `<span class="mini-pack big"></span>+1` : ""}</div>
       <button class="pj-go" aria-label="Retour à la ferme"><img src="${IMG("house_with_garden")}" alt=""></button>
     </div>`;
   box.hidden = false;
@@ -502,6 +503,7 @@ function reward() {
   speak("Bravo, tu as fini !",
     a ? `${art}${a.name.toLowerCase()} arrive dans ta ferme !` : "Tous tes animaux sont contents !",
     `Et tu gagnes ${seeds} graines pour planter des fleurs.`,
+    window.Album ? "Et une pochette d'autocollants pour ton album !" : "",
     "Touche la maison pour retourner à la ferme.");
   box.querySelector(".pj-go").addEventListener("click", quit);
 }
@@ -535,5 +537,5 @@ function setSection(id) {
 
 function setScript(id) { if (SCRIPTS[id]) { data().script = id; save(); } }
 
-return { open, speak, data, setSection, setScript, SECTIONS, SCRIPTS };
+return { open, speak, hush, data, setSection, setScript, SECTIONS, SCRIPTS };
 })();
