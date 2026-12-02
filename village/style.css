@@ -437,19 +437,6 @@ img { -webkit-user-drag: none; user-select: none; }
 .obj.sway img { transform-origin: 50% 95%; animation: sway 3.4s ease-in-out infinite; }
 @keyframes sway { 50% { transform: rotate(4deg); } 0%, 100% { transform: rotate(-3deg); } }
 
-/* niveau d'une maison */
-.obj .lvl-badge {
-  position: absolute;
-  right: 4%; bottom: 8%;
-  font-size: calc(var(--u) * 11);
-  line-height: 1;
-  color: #fff;
-  background: var(--leaf);
-  border: calc(var(--u) * 2) solid #fff;
-  border-radius: 999px;
-  padding: calc(var(--u) * 2) calc(var(--u) * 5);
-  box-shadow: 0 calc(var(--u) * 2) 0 var(--leaf-edge);
-}
 
 /* récolte prête */
 .obj .harvest {
@@ -1680,17 +1667,6 @@ img { -webkit-user-drag: none; user-select: none; }
 .site-house .ghost { filter: grayscale(1) brightness(1.45) contrast(.7); opacity: .5; }
 .obj .site-house .ghost { filter: grayscale(1) brightness(1.45) contrast(.7); }
 .site-house .real { position: absolute; left: 0; top: 0; transition: clip-path .9s ease-out; }
-/* échafaudage en bois à droite de la maison */
-.site-house .scaffold {
-  position: absolute;
-  right: 2%; bottom: 14%;
-  width: 22%; height: 66%;
-  border-left: 3px solid #7A4A1E;
-  border-right: 3px solid #7A4A1E;
-  background: repeating-linear-gradient(to bottom, transparent 0 26%, #B57A40 26% 33%);
-  border-radius: 3px;
-  opacity: .95;
-}
 .obj.site .harvest.hammer { border-color: var(--wood-edge); box-shadow: 0 calc(var(--u) * 3) 0 var(--wood-edge); }
 
 .build-view {
@@ -1761,7 +1737,13 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
   filter: none;
 }
 .obj .harvest.wait img.ico { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
-.animal.villager .order-bubble { top: -26%; background: #FFF8E6; border-color: #C9944F; box-shadow: 0 calc(var(--u) * 3) 0 #9E6A30; }
+/* Commande d'un habitant : l'objet peint seul au-dessus de sa tête, comme pour les bacs */
+.animal.villager .order-bubble, .animal.villager .order-bubble.done {
+  top: -42%; width: calc(var(--u) * 34); height: calc(var(--u) * 34);
+  background: none; border: 0; box-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 1.5) rgba(50, 30, 10, .45));
+}
+.animal.villager .order-bubble img { width: 100%; }
 
 /* Énergie (cœurs) */
 .hud-sub { position: absolute; top: calc(100% + 6px); left: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

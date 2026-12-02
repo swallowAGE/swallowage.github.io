@@ -743,7 +743,6 @@ function siteHtml(built, name) {
   return `<span class="site-house">
       <img class="ghost" src="${IMG("house")}" alt="">
       <img class="real" src="${IMG("house")}" alt="${name}" style="clip-path:inset(${Math.round((1 - shown) * 100)}% 0 0 0)">
-      <span class="scaffold" aria-hidden="true"></span>
     </span>`;
 }
 
@@ -774,7 +773,6 @@ function buildingEl(i, built) {
   el.dataset.plot = i;
   const image = stages ? stages[cropStage(built) + 1] : def.img;
   let html = `<img src="${IMG(image)}" alt="${def.name}">`;
-  if (isHouse) html += `<span class="lvl-badge">${built.lvl}</span>`;
   if (production) {
     const [icon, label] = cropBubble(built);
     html += icon === "wait"
