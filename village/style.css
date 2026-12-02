@@ -1172,11 +1172,11 @@ img { -webkit-user-drag: none; user-select: none; }
 /* papillons (le jour) */
 .butterfly {
   position: absolute;
-  width: calc(var(--u) * 15);
+  width: calc(var(--u) * 18);
   opacity: calc(1 - var(--night) * 1.4);
   animation: flutter1 40s linear infinite;
 }
-.butterfly svg { width: 100%; display: block; animation: flap .3s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+.butterfly svg, .butterfly img { width: 100%; display: block; animation: flap .3s ease-in-out infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
 @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.45); } }
 @keyframes flutter1 {
   0% { left: 22%; top: 40%; } 20% { left: 40%; top: 30%; } 45% { left: 62%; top: 48%; }
