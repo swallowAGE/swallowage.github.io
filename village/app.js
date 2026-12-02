@@ -204,12 +204,17 @@ const BUILDINGS = {
   // stages : une image par étape (terre vide, graines, pousses, mûr) ; sinon la même image est simulée
   wheat:    { cat: "production", name: "Champ de blé",  img: "wheat_ripe",    cost: 8,  level: 1, harvest: 2,
               stages: ["crop_empty", "crop_seed", "wheat_sprout", "wheat_ripe"] },
-  carrot:   { cat: "production", name: "Potager",       img: "carrot",        cost: 10, level: 1, harvest: 2 },
-  sunflower:{ cat: "production", name: "Tournesols",    img: "sunflower",     cost: 12, level: 2, harvest: 3 },
-  corn:     { cat: "production", name: "Maïs",          img: "ear_of_corn",   cost: 14, level: 2, harvest: 3 },
-  berry:    { cat: "production", name: "Fraises",       img: "strawberry",    cost: 18, level: 3, harvest: 4 },
-  apple:    { cat: "production", name: "Verger",        img: "red_apple",     cost: 22, level: 3, harvest: 4 },
-  bees:     { cat: "production", name: "Ruche",         img: "honeybee",      cost: 28, level: 4, harvest: 5 },
+  carrot:   { cat: "production", name: "Potager",       img: "carrot_ripe",   cost: 10, level: 1, harvest: 2,
+              stages: ["crop_empty", "crop_seed", "carrot_sprout", "carrot_ripe"] },
+  sunflower:{ cat: "production", name: "Tournesols",    img: "sunflower_ripe", cost: 12, level: 2, harvest: 3,
+              stages: ["crop_empty", "crop_seed", "sunflower_sprout", "sunflower_ripe"] },
+  corn:     { cat: "production", name: "Maïs",          img: "corn_ripe",     cost: 14, level: 2, harvest: 3,
+              stages: ["crop_empty", "crop_seed", "corn_sprout", "corn_ripe"] },
+  berry:    { cat: "production", name: "Fraises",       img: "strawberry_ripe", cost: 18, level: 3, harvest: 4,
+              stages: ["crop_empty", "crop_seed", "strawberry_sprout", "strawberry_ripe"] },
+  apple:    { cat: "production", name: "Verger",        img: "apple_ripe",    cost: 22, level: 3, harvest: 4,
+              stages: ["crop_empty", "crop_seed", "apple_sprout", "apple_ripe"] },
+  bees:     { cat: "production", name: "Ruche",         img: "beehive",       cost: 28, level: 4, harvest: 5 },
   tractor:  { cat: "production", name: "Tracteur",      img: "tractor",       cost: 40, level: 5, harvest: 6 },
 };
 // Étapes des cultures : EMPTY (terre vide) → 0 (graines) → 1 (pousses) → RIPE (mûr)

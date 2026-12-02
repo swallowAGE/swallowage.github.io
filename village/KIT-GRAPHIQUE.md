@@ -117,13 +117,13 @@ et la prairie ne tomberaient plus au bon endroit.
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
 | ✅ `wheat_*.png` (4 étapes, `crop_empty.png` / `crop_seed.png` réutilisables) | Champ de blé | `small square field of golden wheat` |
-| `carrot.png` | Potager | `small vegetable garden patch with carrots growing` |
-| `sunflower.png` | Tournesols | `small patch of sunflowers` |
-| `ear_of_corn.png` | Maïs | `small patch of corn plants` |
-| `strawberry.png` | Fraises | `small strawberry patch with red strawberries` |
-| `red_apple.png` | Verger | `small apple tree with red apples` |
-| `honeybee.png` | Ruche | `wooden beehive box with a few cute bees` |
-| `tractor.png` | Tracteur | `small cute green farm tractor, side view facing left` |
+| ✅ `carrot_sprout.png`, `carrot_ripe.png` | Potager (pousses, mûr) | planche cultures |
+| ✅ `sunflower_sprout.png`, `sunflower_ripe.png` | Tournesols | planche cultures |
+| ✅ `corn_sprout.png`, `corn_ripe.png` | Maïs | planche cultures |
+| ✅ `strawberry_sprout.png`, `strawberry_ripe.png` | Fraises | planche cultures |
+| ✅ `apple_sprout.png`, `apple_ripe.png` | Verger | planche cultures |
+| ✅ `beehive.png` | Ruche | `wooden beehive box with a few cute bees` |
+| ✅ `tractor.png` | Tracteur | `small cute green farm tractor, side view facing left` |
 
 ### Décorations
 
@@ -152,11 +152,11 @@ et la prairie ne tomberaient plus au bon endroit.
 | Fichier | Dans le jeu | Sujet |
 |---|---|---|
 | ✅ `rooster.png` | Coq | `proud rooster, full body` |
-| `snail.png` | Escargot | `cute snail with a brown shell` |
+| ✅ `snail.png` | Escargot | `cute snail with a brown shell` |
 | ✅ `duck.png` | Canard (et table de 4) | `cute mallard duck, full body` |
 | ✅ `hedgehog.png` | Hérisson (et table de 3) | `cute hedgehog, full body` |
 | ✅ `turtle.png` | Tortue | `cute green turtle, full body` |
-| `chipmunk.png` | Écureuil | `cute red squirrel with fluffy tail, full body` |
+| ✅ `chipmunk.png` | Écureuil | `cute red squirrel with fluffy tail, full body` |
 | ✅ `ewe.png` | Mouton | `fluffy white sheep, full body` |
 | ✅ `pig.png` | Cochon (et table de 7) | `cute pink pig, full body` |
 | ✅ `goat.png` | Chèvre | `cute goat, full body` |
