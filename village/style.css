@@ -1768,3 +1768,24 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 .energy-pill small { font: 800 .72rem "Nunito", sans-serif; margin-left: 5px; opacity: .9; white-space: nowrap; }
 .energy-title { margin-top: 6px; }
 .confirm-body + .actions .btn-cream, #confirm-actions .btn-cream { min-width: 64px; }
+
+/* « Qui joue ? » (profils) sur l'écran d'accueil */
+.who-plays { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px; }
+.who-plays h2 { margin: 0; word-spacing: .2em; font: 400 1.25rem var(--title, "Lilita One"), sans-serif; color: #fff; text-shadow: 0 2px 0 #5A3210, 2px 0 0 #5A3210, -2px 0 0 #5A3210, 0 -2px 0 #5A3210; }
+.profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 340px; }
+.profile-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 70px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.profile-chip .face {
+  width: 62px; height: 62px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #FFFBEE, #FBE5B4);
+  border: 4px solid #C9944F; box-shadow: 0 4px 0 #9E6A30;
+  font: 400 2rem "Lilita One", sans-serif; color: #9E6A30;
+}
+.profile-chip.selected .face { border-color: #2C6E0E; box-shadow: 0 4px 0 #2C6E0E, 0 0 0 4px #A4EE5E; }
+.profile-chip .pname { font-weight: 900; font-size: .85rem; color: #5A3210; background: rgba(255, 248, 230, .9); border-radius: 999px; padding: 0 8px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-chip.add .face { border-style: dashed; }
+.profile .btn-red { margin-top: 6px; }
+/* objet soulevé du doigt (appui long) */
+.obj.held { transition: none; pointer-events: none; }
+.obj.held.bad > img { filter: drop-shadow(0 0 6px #E53D25) saturate(.6); opacity: .7; }
+.obj, .obj img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
