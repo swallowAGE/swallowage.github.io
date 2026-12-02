@@ -334,7 +334,9 @@ function freshState() {
     orders: [],    // commandes des habitants
     orderCooldown: 0,
     lastGift: "",  // date du dernier cadeau du jour
-    settings: { sound: true, length: 10, input: "choices", daynight: "auto" },
+    // énergie : chaque partie de calculs coûte un cœur, qui se recharge avec le temps (réglable par les parents)
+    settings: { sound: true, length: 10, input: "choices", daynight: "auto", energyOn: true, energyMax: 5, energyRefill: 30 },
+    energy: { value: 5, at: 0 },
     stats: {},  // mode -> { played, good, total, best, bestOf }
     counters: { correct: 0, perfect: 0, harvest: 0, byMode: {} },
     water: 3, // gouttes d'eau pour arroser les cultures (gagnées en jouant)
@@ -666,6 +668,7 @@ function renderWorld() {
   renderGift();
   $("stars").textContent = state.stars;
   $("water").textContent = state.water;
+  renderEnergy();
   $("water-pill").hidden = !Object.values(state.plots).some(isCrop);
   const { level, progress } = levelInfo();
   $("level-name").textContent = "Niveau " + level;
@@ -1982,6 +1985,37 @@ function openSettings() {
     wrap.appendChild(row("Jour et nuit", seg([["auto", "Selon l'heure"], ["day", "Toujours le jour"]], s.daynight, v => { s.daynight = v; applyDaylight(); })));
     wrap.appendChild(row("Questions par partie", seg([[5, "5"], [10, "10"], [15, "15"]], s.length, v => { s.length = v; })));
 
+    // Énergie : réglages protégés par une question pour les parents
+    const parentSeg = (options, current, onPick) => {
+      const box = seg(options, current, onPick);
+      if (!parentUnlocked()) box.querySelectorAll("button").forEach((b, i) => {
+        const fresh = b.cloneNode(true);
+        fresh.addEventListener("click", async () => {
+          SOUND.tap();
+          closeModal();
+          if (await parentGate()) { onPick(options[i][0]); save(); renderEnergy(); }
+          openSettings();
+        });
+        b.replaceWith(fresh);
+      });
+      return box;
+    };
+    wrap.insertAdjacentHTML("beforeend", `<div class="energy-title"><b>Temps de jeu</b> <small>(réglé par les parents)</small></div>`);
+    wrap.appendChild(row("Énergie", parentSeg([[true, "Oui"], [false, "Non"]], s.energyOn, v => { s.energyOn = v; })));
+    if (s.energyOn) {
+      wrap.appendChild(row("Parties d'affilée", parentSeg([[3, "3"], [5, "5"], [8, "8"]], s.energyMax, v => {
+        s.energyMax = v; state.energy.value = Math.min(state.energy.value, v);
+      })));
+      wrap.appendChild(row("Un cœur revient", parentSeg([[15, "15 min"], [30, "30 min"], [60, "1 h"]], s.energyRefill, v => { s.energyRefill = v; })));
+      if (parentUnlocked()) {
+        const fill = document.createElement("button");
+        fill.className = "btn btn-cream btn-sm";
+        fill.textContent = "Remplir";
+        fill.addEventListener("click", () => { state.energy.value = s.energyMax; state.energy.at = Date.now(); save(); SOUND.good(); renderEnergy(); openSettings(); });
+        wrap.appendChild(row("Cœurs : " + state.energy.value + " / " + s.energyMax, fill));
+      }
+    }
+
     const pct = (good, total) => total ? Math.round(100 * good / total) + " %" : "—";
     const rows = Object.entries(OPS).map(([op, d]) => {
       let played = 0, good = 0, total = 0;
@@ -2026,9 +2060,86 @@ function openSettings() {
     });
     wrap.appendChild(reset);
     wrap.insertAdjacentHTML("beforeend",
-      `<p class="small-print">Images : Fluent Emoji de Microsoft (licence MIT)</p>`);
+      `<p class="small-print">Images : créées pour le jeu avec Gemini (Google)</p>`);
     body.appendChild(wrap);
   });
+}
+
+/* =========================================================
+   ÉNERGIE (pour que les parties ne s'enchaînent pas sans fin)
+   Chaque partie de calculs coûte 1 cœur. Un cœur revient toutes les
+   N minutes, jusqu'au maximum. Les parents règlent tout dans Paramètres.
+   ========================================================= */
+const energyOn = () => !!state.settings.energyOn;
+const refillMs = () => state.settings.energyRefill * 60000;
+function refillEnergy() {
+  const e = state.energy, max = state.settings.energyMax, now = Date.now();
+  if (e.value >= max) { e.value = max; e.at = now; return; }
+  const n = Math.floor((now - e.at) / refillMs());
+  if (n > 0) {
+    e.value = Math.min(max, e.value + n);
+    e.at = e.value >= max ? now : e.at + n * refillMs();
+  }
+}
+const nextHeartMs = () => state.energy.at + refillMs() - Date.now();
+function heartWait(ms) {
+  const m = Math.max(1, Math.ceil(ms / 60000));
+  return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
+}
+function renderEnergy() {
+  const pill = $("energy-pill");
+  pill.hidden = !energyOn();
+  if (!energyOn()) return;
+  refillEnergy();
+  $("energy").textContent = state.energy.value;
+  const full = state.energy.value >= state.settings.energyMax;
+  $("energy-wait").hidden = full;
+  if (!full) $("energy-wait").textContent = heartWait(nextHeartMs());
+}
+setInterval(() => { if (energyOn() && isActive("world")) renderEnergy(); }, 15000);
+
+// Question pour les parents (multiplication à deux chiffres) avant de changer les réglages d'énergie.
+// Réussie : les réglages restent ouverts 5 minutes. Ratée : on attend une minute.
+let parentUntil = 0, parentLockedUntil = 0;
+const parentUnlocked = () => Date.now() < parentUntil;
+async function parentGate() {
+  if (parentUnlocked()) return true;
+  if (Date.now() < parentLockedUntil) {
+    await ask({ title: "Pour les parents", img: "locked", name: "Réessaie dans une minute.", buttons: [{ label: "D'accord", cls: "btn-green", value: false }] });
+    return false;
+  }
+  const a = 13 + Math.floor(Math.random() * 25), b = 13 + Math.floor(Math.random() * 25), r = a * b;
+  const choices = [r, r + 10, r - 10, r + a].sort(() => Math.random() - 0.5);
+  const pickd = await ask({
+    title: "Pour les parents",
+    img: "locked",
+    name: `Combien font ${a} × ${b} ?`,
+    sub: "Les réglages du temps de jeu sont réservés aux grands.",
+    buttons: [{ label: "Annuler", cls: "btn-grey", value: null }, ...choices.map(c => ({ label: String(c), cls: "btn-cream", value: c }))],
+  });
+  if (pickd === r) { parentUntil = Date.now() + 5 * 60000; return true; }
+  if (pickd !== null) parentLockedUntil = Date.now() + 60000;
+  return false;
+}
+
+// Prend un cœur pour une partie ; s'il n'y en a plus, explique quand il reviendra
+async function useEnergy() {
+  if (!energyOn()) return true;
+  refillEnergy();
+  if (state.energy.value > 0) {
+    state.energy.value--;
+    save();
+    renderEnergy();
+    return true;
+  }
+  await ask({
+    title: "Plus d'énergie !",
+    img: "red_heart",
+    name: `Un nouveau cœur dans ${heartWait(nextHeartMs())}.`,
+    sub: "En attendant, tu peux décorer ton village, récolter et caresser tes animaux.",
+    buttons: [{ label: "D'accord", cls: "btn-green", value: true }],
+  });
+  return false;
 }
 
 /* =========================================================
@@ -2097,7 +2208,8 @@ function openModes(buildKey = null) {
    ========================================================= */
 let quiz = null;
 
-function startQuiz(mode, buildKey = null) {
+async function startQuiz(mode, buildKey = null) {
+  if (!(await useEnergy())) return;
   cancelEditing();
   quiz = {
     mode,
