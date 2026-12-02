@@ -2666,6 +2666,21 @@ const isPetit = () => state.mode === "petit" && window.Petit;
 $("btn-start").addEventListener("click", () => { SOUND.good(); if (isPetit()) Petit.open(); else show("world"); });
 // Pour revenir à « Qui joue ? » depuis un autre écran (bouton maison du Petit village)
 window.Village = { home() { closeModal(); show("title"); renderProfiles(); } };
+// Bouton/geste « retour » du téléphone (appli Android) : ferme ce qui est ouvert,
+// remonte d'un écran, et ne laisse quitter que depuis l'accueil. Renvoie true si géré.
+window.appBack = () => {
+  const vis = id => { const e = $(id); return e && !e.hidden; };
+  if (vis("confirm")) { $("confirm").click(); return true; } // = premier bouton (« Non »)
+  if (vis("overlay")) { $("modal-close").click(); return true; }
+  if ($("screen-quiz").classList.contains("active")) { $("quiz-quit").click(); return true; }
+  if ($("screen-petit-jeu")?.classList.contains("active")) { $("pj-home").click(); return true; }
+  if ($("screen-petit")?.classList.contains("active")) { $("petit-who").click(); return true; }
+  if (isActive("world")) {
+    if (placing || moveMode || moving) { cancelEditing(); renderPlacing(); renderWorld(); return true; }
+    Village.home(); return true;
+  }
+  return false;
+};
 $("btn-title-settings").addEventListener("click", () => { SOUND.tap(); openSettings(); });
 $("btn-title-profile").addEventListener("click", () => { SOUND.tap(); openProfile(); });
 
