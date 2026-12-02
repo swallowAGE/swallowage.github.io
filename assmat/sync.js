@@ -15,7 +15,7 @@ const CONFIG = {
   appId: "1:690210600850:web:ab749faa838440c290b34b"
 };
 // Empreinte SHA-256 de l'adresse e-mail autorisée (l'adresse elle-même n'est pas dans le code).
-const OWNER_SHA256 = "";
+const OWNER_SHA256 = "f14608130afb9aa8c6abb69272d2217c29b844ae1dc9953126f978622ae9f82b";
 
 const CHUNK = 700000; // caractères base64 par morceau (un document Firestore fait 1 Mio au plus)
 
