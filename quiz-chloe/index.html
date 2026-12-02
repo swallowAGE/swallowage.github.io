@@ -172,6 +172,7 @@ a { color: inherit; }
 .go.main { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 38%, transparent); }
 .go.main small { color: inherit; opacity: .8; }
 .go.main .go-text { display: flex; flex-direction: column; gap: 2px; }
+.go-grid .go:not(.main):last-child:nth-child(even) { grid-column: 1 / -1; }
 
 .files { border-radius: var(--r-l); padding: 6px; display: flex; flex-direction: column; }
 .file { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-m); text-decoration: none; }
@@ -248,6 +249,8 @@ a { color: inherit; }
 .opt.bad { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 .opt.bad .key { background: var(--bad); color: #fff; }
 .opt.dim { opacity: .55; }
+.opts.multi .opt .key { border-radius: 7px; }
+.opt.good.missed { background: transparent; border-style: dashed; }
 @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
 .opt.bad.just { animation: shake .35s ease; }
 
@@ -327,6 +330,7 @@ a { color: inherit; }
   #domain-list .tile { height: 100%; align-items: flex-start; flex-wrap: wrap; }
   #domain-list .tile .chev { display: none; }
   #domain-list .tile.mix { grid-column: 1 / -1; align-items: center; }
+  #domain-list .tile.mix:nth-child(even) { grid-column: auto; align-items: flex-start; }
 
   #v-setup, #v-quiz { max-width: 780px; margin: 0 auto; width: 100%; }
   .setup-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -412,6 +416,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   #v-pick, #v-cards, #v-weak, #v-cases { max-width: 780px; margin: 0 auto; width: 100%; }
   #pick-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   #pick-list .tile.mix { grid-column: 1 / -1; }
+  #pick-list .tile:last-child:nth-child(even) { grid-column: 1 / -1; }
   #pick-list .tile .chev { display: none; }
   .flash { min-height: 380px; padding: 40px 48px; }
   .flash-text { font-size: 28px; }
@@ -695,6 +700,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function fr(n) { return (Math.round(n * 10) / 10).toString().replace(".", ","); }
   var ICON = {
+    sante: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/><path d="M3.5 12h4l1.5-3 3 6 1.5-3h7"/></svg>',
     eco: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
     mgt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.2c2.4.2 4.2 1.8 5 4.8"/></svg>',
     tout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
@@ -888,18 +894,34 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     el.setAttribute("aria-label", "Temps restant " + mmss(left));
     if (left <= 0) { run.timeUp = true; finishExam(); }
   }
+  function goodText(p) { return p.kind === "multi" ? p.goodText : p.opts[p.good]; }
+  // Une réponse à plusieurs choix n'est juste que si on a coché exactement les bonnes
+  function isRight(p, pick) {
+    if (p.kind !== "multi") return pick === p.good;
+    if (!pick || pick.length !== p.goods.length) return false;
+    return p.goods.every(function (k) { return pick.indexOf(k) >= 0; });
+  }
   function prep(item) {
     var q = item.raw;
     if ("vrai" in q) return { kind: "vf", opts: ["Vrai", "Faux"], good: q.vrai ? 0 : 1 };
     var order = shuffle(q.o.map(function (_, i) { return i; }));
-    return { kind: "qcm", opts: order.map(function (i) { return q.o[i]; }), good: order.indexOf(0) };
+    var opts = order.map(function (i) { return q.o[i]; });
+    if (q.n > 1) {
+      // Plusieurs bonnes réponses : les n premières de la liste d'origine
+      var goods = []; order.forEach(function (o, k) { if (o < q.n) goods.push(k); });
+      return { kind: "multi", opts: opts, goods: goods, good: goods[0], goodText: goods.map(function (k) { return opts[k]; }).join(" · ") };
+    }
+    return { kind: "qcm", opts: opts, good: order.indexOf(0) };
   }
   function keysHTML(kind) {
     var pick = kind === "vf" ? '<kbd class="kbd">V</kbd> ou <kbd class="kbd">F</kbd>' : '<kbd class="kbd">A</kbd> à <kbd class="kbd">D</kbd>';
+    if (kind === "multi") return 'Au clavier : ' + pick + ' pour cocher ou décocher, <kbd class="kbd">Entrée</kbd> pour valider, <kbd class="kbd">Échap</kbd> pour arrêter.';
     return 'Au clavier : ' + pick + (run.exam ? ' pour choisir, <kbd class="kbd">Entrée</kbd> pour valider, ' : ' pour répondre, <kbd class="kbd">Entrée</kbd> pour continuer, ') + '<kbd class="kbd">Échap</kbd> pour arrêter.';
   }
   function nextLabel() {
     var last = run.i + 1 >= run.list.length;
+    if (!run.exam && run.cur && run.cur.kind === "multi" && !run.locked) return "Valider ma réponse";
+    if (run.exam && run.cur && run.cur.kind === "multi") { var pk = run.picks[run.i]; if (!pk || !pk.length) return last ? "Rendre ma copie" : "Passer cette question"; }
     if (run.exam) return last ? "Rendre ma copie" : run.picks[run.i] == null ? "Passer cette question" : "Question suivante";
     return last ? "Voir mon bilan" : "Question suivante";
   }
@@ -915,7 +937,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     tag.style.setProperty("--t", item.dom.teinte);
     tag.textContent = (run.dom.mix ? item.dom.nom + " · " : "") + ch.nom;
     $("q-text").innerHTML = nb(esc(q.q));
-    $("q-kind").textContent = (p.kind === "vf" ? "Vrai ou faux ?" : "Une seule bonne réponse") + (run.exam ? " · correction à la fin" : "");
+    $("q-kind").textContent = (p.kind === "vf" ? "Vrai ou faux ?" : p.kind === "multi" ? "Plusieurs bonnes réponses : coche toutes celles qui sont justes" : "Une seule bonne réponse") + (run.exam ? " · correction à la fin" : "");
     $("q-keys").innerHTML = keysHTML(p.kind);
     var box = $("q-opts");
     box.className = "opts" + (p.kind === "vf" ? " vf" : "");
@@ -928,10 +950,25 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       box.appendChild(b);
     });
     $("q-explain").hidden = true;
+    if (p.kind === "multi") { run.sel = []; box.classList.add("multi"); }
     $("btn-next").innerHTML = nextLabel() + ' <kbd class="kbd">Entrée</kbd>';
-    $("q-dock").hidden = !run.exam;
+    $("btn-next").disabled = !run.exam && p.kind === "multi";
+    $("q-dock").hidden = !run.exam && p.kind !== "multi";
+  }
+  function markPicked(sel) {
+    [].forEach.call($("q-opts").children, function (b, k) { var on = sel.indexOf(k) >= 0; b.classList.toggle("picked", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   }
   function answer(i) {
+    if (run.cur.kind === "multi") {
+      if (run.locked) return;
+      var sel = run.exam ? (run.picks[run.i] = run.picks[run.i] || []) : run.sel;
+      var at = sel.indexOf(i);
+      if (at >= 0) sel.splice(at, 1); else sel.push(i);
+      markPicked(sel);
+      $("btn-next").disabled = !run.exam && !sel.length;
+      $("btn-next").innerHTML = nextLabel() + ' <kbd class="kbd">Entrée</kbd>';
+      return;
+    }
     if (run.exam) {
       run.picks[run.i] = i;
       [].forEach.call($("q-opts").children, function (b, k) { b.classList.toggle("picked", k === i); b.setAttribute("aria-pressed", k === i ? "true" : "false"); });
@@ -948,16 +985,21 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       else if (k === i) b.classList.add("bad", "just");
       else b.classList.add("dim");
     });
+    reveal(item, ok, p);
+  }
+  function reveal(item, ok, p) {
     if (ok) { run.good++; delete store.missed[item.id]; }
     else { store.missed[item.id] = 1; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
     bump(item.chap, ok);
     save();
-    run.answers.push({ item: item, ok: ok, goodText: p.opts[p.good] });
+    run.answers.push({ item: item, ok: ok, goodText: goodText(p) });
     var ex = $("q-explain");
+    var multi = p.kind === "multi";
     ex.innerHTML = '<div class="verdict ' + (ok ? "good" : "bad") + '">' + (ok ? OK + "Bonne réponse" : KO + "Pas tout à fait") + '</div>' +
-      (ok ? "" : '<div class="answer-line">Réponse : <b>' + nb(esc(p.opts[p.good])) + '</b></div>') +
+      (ok ? "" : '<div class="answer-line">' + (multi ? "Les bonnes réponses : " : "Réponse : ") + '<b>' + nb(esc(goodText(p))) + '</b></div>') +
       '<p>' + nb(item.raw.e) + '</p>';
     ex.hidden = false;
+    $("btn-next").disabled = false;
     $("btn-next").innerHTML = nextLabel() + ' <kbd class="kbd">Entrée</kbd>';
     $("q-dock").hidden = false;
     $("q-bar").style.width = ((run.i + 1) / run.list.length * 100) + "%";
@@ -967,7 +1009,20 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       if (r.bottom > window.innerHeight - 90) window.scrollBy({ top: r.bottom - window.innerHeight + 100, behavior: "smooth" });
     }, 60);
   }
+  // Correction d'une question à plusieurs réponses (hors examen blanc)
+  function validateMulti() {
+    run.locked = true;
+    var item = run.list[run.i], p = run.cur, sel = run.sel, ok = isRight(p, sel);
+    [].forEach.call($("q-opts").children, function (b, k) {
+      b.disabled = true; b.classList.remove("picked");
+      var g = p.goods.indexOf(k) >= 0, s = sel.indexOf(k) >= 0;
+      if (g) b.classList.add("good"); else if (s) b.classList.add("bad", "just"); else b.classList.add("dim");
+      if (g && !s) b.classList.add("missed");
+    });
+    reveal(item, ok, p);
+  }
   $("btn-next").addEventListener("click", function () {
+    if (!run.exam && run.cur.kind === "multi" && !run.locked) { validateMulti(); return; }
     run.i++;
     if (run.i < run.list.length) { renderQ(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else if (run.exam) finishExam();
@@ -993,10 +1048,10 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     run.used = Math.min(Date.now(), run.deadline) - run.t0;
     run.answers = run.list.map(function (item, k) {
       var p = run.preps[k] || prep(item), pick = run.picks[k];
-      var ok = pick === p.good, blank = pick == null;
+      var blank = pick == null || (p.kind === "multi" && !pick.length), ok = !blank && isRight(p, pick);
       if (ok) delete store.missed[item.id]; else store.missed[item.id] = 1;
       if (!blank || k < run.i) bump(item.chap, ok);
-      return { item: item, ok: ok, blank: blank, goodText: p.opts[p.good], pickText: blank ? "" : p.opts[pick] };
+      return { item: item, ok: ok, blank: blank, goodText: goodText(p), pickText: blank ? "" : p.kind === "multi" ? pick.slice().sort().map(function (k) { return p.opts[k]; }).join(" · ") : p.opts[pick] };
     });
     save();
     finish();
@@ -1240,11 +1295,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       $("k-grid").appendChild(b);
     });
     $("k-corr").innerHTML = nb(c.corrige);
-    reveal(!!res);
+    revealCase(!!res);
     if (res) scoreCase(true);
     if ($("v-case").hidden) enter("case");
   }
-  function reveal(on) {
+  function revealCase(on) {
     $("k-show").hidden = on;
     $("k-grid-panel").hidden = $("k-corr-panel").hidden = !on;
   }
@@ -1256,7 +1311,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     if (!silent) { store.cases[curCase.key] = { pts: pts, of: of, got: got }; save(); }
   }
   $("k-show").addEventListener("click", function () {
-    reveal(true); scoreCase();
+    revealCase(true); scoreCase();
     setTimeout(function () { $("k-grid-panel").scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
   });
   $("k-draft").addEventListener("input", function () {
@@ -1321,9 +1376,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       if (run.cur.kind === "vf") { if (low === "v" || k === "1") idx = 0; if (low === "f" || k === "2") idx = 1; }
       else { idx = "abcd".indexOf(low); if (idx < 0 && /^[1-4]$/.test(k)) idx = +k - 1; }
       if ((run.exam || !run.locked) && idx >= 0 && idx < run.cur.opts.length) { e.preventDefault(); answer(idx); return; }
-      if ((run.exam || run.locked) && (k === "Enter" || k === "ArrowRight" || k === " ")) {
+      var multiOpen = run.cur.kind === "multi" && !run.locked;
+      if ((run.exam || run.locked || multiOpen) && (k === "Enter" || k === "ArrowRight" || k === " ")) {
+        if ($("btn-next").disabled || $("q-dock").hidden) return;
         var a = document.activeElement;
-        if (a && a.tagName === "BUTTON" && a.id !== "btn-next" && k !== "ArrowRight" && !(run.exam && a.classList.contains("opt"))) return;
+        if (a && a.tagName === "BUTTON" && a.id !== "btn-next" && k !== "ArrowRight" && !((run.exam || multiOpen) && a.classList.contains("opt"))) return;
         e.preventDefault(); $("btn-next").click();
       }
       return;
