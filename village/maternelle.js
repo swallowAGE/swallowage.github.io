@@ -192,7 +192,7 @@ function wander() {
     const x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top);
     const x = Math.min(88, Math.max(10, x0 + (Math.random() - 0.5) * 30));
     const y = Math.min(88, Math.max(38, y0 + (Math.random() - 0.5) * 20));
-    el.classList.toggle("left", x < x0);
+    el.classList.toggle("flip", x > x0); // les animaux peints regardent à gauche
     el.style.left = x + "%";
     el.style.top = y + "%";
     el.style.zIndex = Math.round(y);
