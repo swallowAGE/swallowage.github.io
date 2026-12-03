@@ -494,7 +494,12 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
 #hero {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(250,246,240,0.98), rgba(243,236,226,0.98));
+    /* « Liquid glass » : la carte reste visible derrière, floutée.
+       Un seul flou (sur le calque entier, pas sur chaque tuile) pour
+       ménager les téléphones ; repli opaque plus bas (.hero-verre-simple). */
+    background: rgba(43,34,48,0.10);
+    -webkit-backdrop-filter: blur(7px) saturate(1.8);
+    backdrop-filter: blur(7px) saturate(1.8);
     display: flex;
     align-items: safe center;
     justify-content: safe center;
@@ -504,7 +509,17 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
 }
 .hero-hidden { opacity: 0; pointer-events: none; }
 
-#hero-inner { max-width: 560px; width: 90%; text-align: center; padding: 24px 0; }
+/* Le panneau de verre : voile clair assez opaque (texte lisible quelle
+   que soit la carte derrière), liseré blanc et reflet en haut. */
+#hero-inner {
+    max-width: 560px; width: calc(100% - 32px); text-align: center;
+    margin: 20px 0; padding: 26px 22px 12px;
+    background: linear-gradient(165deg, rgba(255,253,249,0.74), rgba(250,246,240,0.58));
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(43,34,48,0.05),
+                0 24px 60px rgba(43,34,48,0.20), 0 2px 8px rgba(43,34,48,0.06);
+}
 #hero-title { font-family: var(--font-titre); font-size: 28px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
 #hero-subtitle { font-size: 14px; color: var(--ardoise); margin: 0 0 22px; }
 
@@ -519,8 +534,9 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
 #hero-raccourcis .hero-tile-label { font-size: 14px; line-height: 1.25; }
 @media (max-width: 560px) { #hero-raccourcis { grid-template-columns: repeat(2, 1fr); } }
 .hero-tile {
-    background: #fff;
-    border: 1px solid var(--bordure);
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.42));
+    border: 1px solid rgba(255,255,255,0.85);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 10px rgba(43,34,48,0.07);
     border-radius: 14px;
     padding: 16px 10px;
     text-align: center;
@@ -533,6 +549,24 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
     border-radius: 50%; color: #fff; font-size: 15px;
 }
 .hero-tile-label { font-size: 13px; font-weight: 700; color: var(--ink); }
+/* Grandes tuiles de l'accueil : dessin en couleur dans une pastille de
+   verre teintée de la couleur de la couche (--teinte). */
+.hero-tile-illu {
+    display: flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 20px;
+    background: rgba(255,255,255,0.6);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--teinte) 14%, #fff), color-mix(in srgb, var(--teinte) 30%, #fff));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -2px 6px color-mix(in srgb, var(--teinte) 18%, transparent),
+                0 4px 12px color-mix(in srgb, var(--teinte) 22%, transparent);
+    transition: transform 0.2s ease;
+}
+.hero-tile-illu img { width: 46px; height: 46px; display: block; }
+/* Teinte propre au dessin quand la couleur de la couche est un gris neutre. */
+.hero-tile-illu.illu-colis { --teinte: #D9A866 !important; }
+.hero-tile-illu.illu-courrier { --teinte: #E39596 !important; }
+.hero-tile-illu.illu-artisan { --teinte: #7A5C8E !important; }
+.hero-tile:hover .hero-tile-illu { transform: scale(1.06) rotate(-3deg); }
+@media (prefers-reduced-motion: reduce) { .hero-tile:hover .hero-tile-illu { transform: none; } }
 
 #hero-communes { margin: 6px 0 4px; }
 #hero-communes label { display: block; font-size: 12.5px; color: var(--ardoise); margin-bottom: 6px; }
@@ -545,8 +579,8 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
 /* ---------- RECHERCHE RAPIDE DE PARCELLE (accueil) ---------- */
 #hero-parcelle {
     margin-top: 18px; margin-bottom: 4px;
-    background: #fff;
-    border: 1px solid var(--bordure);
+    background: rgba(255,255,255,0.62);
+    border: 1px solid rgba(255,255,255,0.85);
     border-radius: 14px;
     padding: 18px;
     text-align: left;
@@ -574,6 +608,22 @@ a.commune-badge-vigieau:hover { text-decoration: underline; }
 #hero-plus[open] summary { padding-bottom: 14px; }
 
 #hero-explore { width: 100%; max-width: 320px; padding: 12px 18px; font-size: 14px; margin-bottom: 14px; }
+#hero-explore { box-shadow: 0 6px 18px rgba(43,34,48,0.25); }
+
+/* Repli sans flou : navigateur qui ne connaît pas backdrop-filter,
+   réglage « réduire la transparence » du téléphone, ou petit appareil
+   repéré par js/hero.js (classe .hero-verre-simple). On revient au fond
+   crème opaque d'avant, en gardant le panneau arrondi. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    #hero { background: linear-gradient(180deg, rgba(250,246,240,0.98), rgba(243,236,226,0.98)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    #hero { background: linear-gradient(180deg, #FAF6F0, #F3ECE2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    #hero-inner { background: #FFFDF9; border-color: var(--bordure); }
+    .hero-tile, #hero-parcelle { background: #fff; border-color: var(--bordure); }
+}
+#hero.hero-verre-simple { background: linear-gradient(180deg, rgba(250,246,240,0.98), rgba(243,236,226,0.98)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#hero.hero-verre-simple .hero-tile, #hero.hero-verre-simple #hero-parcelle { background: #fff; border-color: var(--bordure); }
 .geo-marker { background: transparent; border: none; }
 .geo-marker-icon {
     width: 30px; height: 30px;

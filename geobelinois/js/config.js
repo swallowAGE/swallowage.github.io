@@ -2344,23 +2344,28 @@ const THEMES = [
    sont affichés en grandes tuiles (choisis avec l'utilisatrice : colis,
    courrier, assistante maternelle, artisan, carburant le plus proche /
    le moins cher). Les autres restent disponibles sous "Plus d'options".
+   `illustration` : dessin en couleur (img/accueil/<nom>.svg) affiché à la
+   place de l'icône Font Awesome sur les grandes tuiles de l'accueil.
    `triInitial: "prix"` : ouvre la liste des stations déjà triée par prix. */
 const RACCOURCIS = [
     {
         label: "Où déposer mon colis ?",
         icon: "fa-solid fa-box",
+        illustration: "colis",
         layerIds: ["lockers"],
         accueil: true
     },
     {
         label: "Où déposer mon courrier ?",
         icon: "fa-solid fa-envelope",
+        illustration: "courrier",
         layerIds: ["bal"],
         accueil: true
     },
     {
         label: "Trouver une assistante maternelle",
         icon: "fa-solid fa-baby",
+        illustration: "bebe",
         layerIds: ["petiteEnfance"],
         filtre: item => item.layer.feature && item.layer.feature.properties.type === "Assistant maternel",
         accueil: true
@@ -2368,18 +2373,21 @@ const RACCOURCIS = [
     {
         label: "Trouver un artisan",
         icon: "fa-solid fa-hammer",
+        illustration: "artisan",
         layerIds: ["artisans"],
         accueil: true
     },
     {
         label: "Carburant le plus proche",
         icon: "fa-solid fa-gas-pump",
+        illustration: "carburant",
         layerIds: ["carburants"],
         accueil: true
     },
     {
         label: "Carburant le moins cher",
         icon: "fa-solid fa-euro-sign",
+        illustration: "euro",
         layerIds: ["carburants"],
         triInitial: "prix",
         accueil: true
