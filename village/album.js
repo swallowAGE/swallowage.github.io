@@ -104,14 +104,18 @@ function data() {
   const a = state.album;
   a.packs = a.packs ?? 2;        // deux pochettes offertes pour commencer
   a.have = a.have || {};          // id -> nombre d'exemplaires (doubles compris)
+  a.pending = a.pending || [];    // sortis d'une pochette, pas encore collés : [{ id, double }]
   a.fresh = a.fresh || [];        // collés mais pas encore regardés : petite étiquette « Nouveau »
   a.pagesDone = a.pagesDone || [];
   a.opened = a.opened || 0;
   return a;
 }
 const isPetitMode = () => state.mode === "petit";
-const owned = () => Object.keys(data().have).filter(id => STICKERS[id]).length;
-const hasPage = pi => PAGES[pi].list.every(([id]) => data().have[id]);
+// Un autocollant sorti mais pas encore collé n'apparaît pas encore dans l'album
+const waiting = id => data().pending.some(p => p.id === id && !p.double);
+const isStuck = id => !!data().have[id] && !waiting(id);
+const owned = () => ALL.filter(s => isStuck(s.id)).length;
+const hasPage = pi => PAGES[pi].list.every(([id]) => isStuck(id));
 
 // Une pochette gagnée (fin de partie, cadeau du jour)
 function earn(n = 1) {
@@ -162,11 +166,14 @@ function open(onClose = null) {
   pageIndex = first < 0 ? 0 : first;
   $("screen-album").hidden = false;
   renderAlbum();
+  if (data().pending.length) setTimeout(stickNext, 350); // il reste des autocollants à coller
 }
 function close() {
   SOUND.tap();
   $("screen-album").hidden = true;
   $("pack-open").hidden = true;
+  $("album-stick").hidden = true;
+  sticking = false;
   const a = data();
   a.fresh = [];
   save();
@@ -180,6 +187,7 @@ function renderAlbum() {
   $("album-count").textContent = `${owned()} / ${TOTAL}`;
   $("album-bar").style.width = (owned() / TOTAL * 100) + "%";
   const packBtn = $("album-pack");
+  packBtn.hidden = sticking;
   packBtn.disabled = a.packs <= 0;
   $("album-pack-n").textContent = a.packs;
   packBtn.classList.toggle("has", a.packs > 0);
@@ -190,25 +198,27 @@ function renderAlbum() {
     const b = document.createElement("button");
     b.className = "album-tab" + (i === pageIndex ? " active" : "") + (hasPage(i) ? " done" : "");
     b.style.setProperty("--c", p.color);
-    const n = p.list.filter(([id]) => a.have[id]).length;
+    const n = p.list.filter(([id]) => isStuck(id)).length;
     b.innerHTML = `<span>${p.name}</span><small>${n}/10</small>`;
-    b.addEventListener("click", () => { SOUND.tap(); pageIndex = i; renderAlbum(); });
+    b.addEventListener("click", () => { if (sticking) return; SOUND.tap(); pageIndex = i; renderAlbum(); });
     tabs.appendChild(b);
   });
+  tabs.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 
   const grid = $("album-grid");
   grid.style.setProperty("--c", page.color);
   grid.innerHTML = "";
   for (const [id] of page.list) {
     const s = STICKERS[id];
-    const n = a.have[id] || 0;
+    const n = isStuck(id) ? a.have[id] - a.pending.filter(p => p.id === id).length : 0;
     const slot = document.createElement("button");
     slot.className = "album-slot" + (n ? " filled" : "");
+    slot.dataset.id = id;
     if (n) {
       slot.innerHTML = stickerHtml(s) +
         (n > 1 ? `<b class="stk-dbl">×${n}</b>` : "") +
         (a.fresh.includes(id) ? `<b class="stk-new">Nouveau</b>` : "");
-      slot.addEventListener("click", () => zoom(s));
+      slot.addEventListener("click", () => { if (!sticking) zoom(s); });
     } else {
       // Emplacement vide : le numéro, et le nom pour les lecteurs
       slot.innerHTML = `<span class="slot-num">${s.num}</span>${isPetitMode() ? "" : `<span class="slot-name">${s.name}</span>`}`;
@@ -237,24 +247,152 @@ function zoom(s) {
 }
 
 /* =========================================================
-   OUVRIR UNE POCHETTE
+   COLLER LES AUTOCOLLANTS, UN PAR UN
+   Chaque appui colle l'autocollant suivant à sa place.
+   ========================================================= */
+let sticking = false;
+
+function stickNext() {
+  const a = data();
+  const box = $("album-stick");
+  if (!a.pending.length) {
+    sticking = false;
+    box.hidden = true;
+    renderAlbum();
+    return;
+  }
+  sticking = true;
+  const item = a.pending[0];
+  const s = STICKERS[item.id];
+  pageIndex = s.page;
+  renderAlbum();
+  const left = a.pending.length;
+  const hint = item.double
+    ? (isPetitMode() ? "" : `Double ! Touche-le pour gagner 1 étoile`)
+    : (isPetitMode() ? "" : "Touche l'autocollant pour le coller");
+  box.innerHTML = `<div class="stick-card${item.double ? " double" : ""}">${stickerHtml(s)}</div>
+    <p class="stick-hint">${hint}</p>
+    <p class="stick-left">${left > 1 ? `Encore ${left - 1} après celui-ci` : "Le dernier !"}</p>`;
+  box.hidden = false;
+  if (isPetitMode()) window.Petit?.speak(item.double ? `${s.name}. Tu l'as déjà !` : `${s.name} ! Touche-le pour le coller.`);
+  const card = box.querySelector(".stick-card");
+  card.addEventListener("click", () => stickOne(card, item), { once: true });
+}
+
+function stickOne(card, item) {
+  const a = data();
+  const s = STICKERS[item.id];
+  const slot = $("album-grid").querySelector(`.album-slot[data-id="${item.id}"]`);
+  slot.scrollIntoView({ block: "nearest" });
+  const from = card.getBoundingClientRect(), to = slot.getBoundingClientRect();
+  // L'autocollant vole jusqu'à sa place et rétrécit à sa taille
+  card.style.animation = "none";
+  card.style.transition = "transform .55s cubic-bezier(.5, -0.2, .4, 1.2)";
+  card.style.transformOrigin = "top left";
+  card.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`;
+  box().querySelector(".stick-hint").textContent = "";
+  SOUND.tap();
+  setTimeout(() => {
+    a.pending.shift();
+    if (!item.double) a.fresh = [...new Set([...a.fresh, item.id])];
+    // Un double rapporte une étoile (grand village) ou une graine (Petit village)
+    let gain = "";
+    if (item.double) {
+      if (isPetitMode()) { if (window.Petit?.data) Petit.data().seeds += 1; gain = IMG("seedling"); }
+      else { state.stars += 1; gain = IMG("star"); }
+    }
+    // Une page complète : grosse récompense
+    const pi = s.page, page = PAGES[pi];
+    const pageNow = !item.double && hasPage(pi) && !a.pagesDone.includes(page.id);
+    if (pageNow) {
+      a.pagesDone.push(page.id);
+      if (isPetitMode()) { if (window.Petit?.data) Petit.data().seeds += 5; }
+      else state.stars += 10;
+    }
+    save();
+    renderAlbum();
+    const el = $("album-grid").querySelector(`.album-slot[data-id="${item.id}"]`);
+    el.classList.add("just-stuck");
+    beep([[440, .05], [660, .12]], "sine");
+    if (gain) popGain(el, gain, 1);
+    if (pageNow) {
+      SOUND.win();
+      confetti();
+      showPageDone(page);
+    } else {
+      setTimeout(stickNext, 450);
+    }
+  }, 560);
+}
+const box = () => $("album-stick");
+
+function popGain(el, img, n) {
+  const r = el.getBoundingClientRect();
+  const g = document.createElement("div");
+  g.className = "stick-gain";
+  g.innerHTML = `+${n}<img src="${img}" alt="">`;
+  g.style.left = (r.left + r.width / 2) + "px";
+  g.style.top = (r.top + r.height / 3) + "px";
+  document.body.appendChild(g);
+  setTimeout(() => g.remove(), 1400);
+}
+
+function showPageDone(page) {
+  const reward = isPetitMode() ? `+5 <img src="${IMG("seedling")}" alt="graines">` : `+10 <img src="${IMG("star")}" alt="étoiles">`;
+  box().innerHTML = `<div class="stick-page"><p>Page « ${page.name} » complète !</p><p class="stick-page-gain">${reward}</p>
+    <button class="btn btn-green">Super !</button></div>`;
+  box().hidden = false;
+  if (isPetitMode()) window.Petit?.speak("Bravo, tu as rempli une page entière !");
+  box().querySelector(".btn").addEventListener("click", () => { SOUND.tap(); stickNext(); }, { once: true });
+}
+
+/* =========================================================
+   OUVRIR UNE POCHETTE : on trace un trait en haut pour la déchirer
    ========================================================= */
 let reveal = null;
+const TEAR = 17; // hauteur de la ligne de découpe, en % de la pochette
+
+// Bords dentelés (soudure de la pochette) et ligne de déchirure, en clip-path
+function zigzag(y, from, to, teeth, depth, down) {
+  const pts = [];
+  for (let i = 0; i <= teeth * 2; i++) {
+    const x = from + (to - from) * i / (teeth * 2);
+    pts.push(`${x}% ${i % 2 ? y + (down ? depth : -depth) : y}%`);
+  }
+  return pts;
+}
+const CAP_CLIP = `polygon(${[...zigzag(1.6, 0, 100, 14, 1.6, false), ...zigzag(TEAR, 100, 0, 22, 0.9, true)].join(",")})`;
+const BODY_CLIP = `polygon(${[...zigzag(TEAR, 0, 100, 22, 0.9, true), ...zigzag(98.4, 100, 0, 14, 1.6, true)].join(",")})`;
+
+function packFace(page, hero) {
+  return `<div class="pk-face" style="--c:${page.color}">
+      <div class="pk-crimp top"></div>
+      <div class="pk-brand"><span>Mon album</span><b>Animaux<br>du monde</b></div>
+      <div class="pk-hero"><img src="${PHOTO(hero)}" alt="" onerror="this.remove()"></div>
+      <div class="pk-ribbon">${PER_PACK} autocollants</div>
+      <div class="pk-crimp bottom"></div>
+    </div>`;
+}
 
 function packHtml() {
+  // Sur la pochette : un animal vedette, et la couleur de sa page
+  const hero = pick(["lion", "panda", "tigre", "renard", "koala", "ours-polaire", "girafe", "panda-roux", "guepard", "dauphin", "jaguar", "orque"]);
+  const page = PAGES[STICKERS[hero].page];
+  const face = packFace(page, hero);
   return `<div class="pack">
-      <div class="pack-top"></div>
-      <div class="pack-body">
-        <img src="${IMG("paw_prints")}" alt="">
-        <span class="pack-title">Animaux<br>du monde</span>
-        <span class="pack-sub">${PER_PACK} autocollants</span>
-      </div>
+      <div class="pk-part pk-body" style="clip-path:${BODY_CLIP}">${face}</div>
+      <div class="pk-part pk-cap" style="clip-path:${CAP_CLIP}">${face}</div>
+      <svg class="pk-cut" viewBox="0 0 100 10" preserveAspectRatio="none" style="top:calc(${TEAR}% - 5px)">
+        <line class="pk-guide" x1="3" y1="5" x2="97" y2="5"/>
+        <line class="pk-trace" x1="0" y1="5" x2="0" y2="5"/>
+      </svg>
+      <div class="pk-finger" style="top:${TEAR}%"></div>
     </div>`;
 }
 
 function openPack() {
   const a = data();
-  if (a.packs <= 0 || reveal) return;
+  if (a.packs <= 0 || reveal || sticking) return;
   SOUND.tap();
   const ids = draw();
   // L'ordre : les plus rares à la fin, pour le suspense
@@ -263,27 +401,74 @@ function openPack() {
   a.packs--;
   a.opened++;
   // On compte tout de suite : fermer l'appli pendant l'ouverture ne fait rien perdre
-  const result = ids.map(id => ({ id, double: !!a.have[id] }));
-  for (const id of ids) a.have[id] = (a.have[id] || 0) + 1;
+  const result = [];
+  for (const id of ids) {
+    result.push({ id, double: !!a.have[id] });
+    a.have[id] = (a.have[id] || 0) + 1;
+  }
+  a.pending.push(...result);
   save();
-  reveal = { result, flipped: 0, torn: false };
+  renderButtons();
+  reveal = { result, flipped: 0 };
 
   const box = $("pack-open");
   box.innerHTML = `<div class="po-stage">
       <div class="po-pack">${packHtml()}</div>
-      <p class="po-hint">${isPetitMode() ? "" : "Touche la pochette pour l'ouvrir !"}</p>
+      <p class="po-hint">${isPetitMode() ? "" : "Trace un trait en haut pour ouvrir la pochette !"}</p>
       <div class="po-cards"></div>
       <div class="po-end" hidden></div>
     </div>`;
   box.hidden = false;
-  if (isPetitMode()) window.Petit?.speak("Touche la pochette pour l'ouvrir !");
-  box.querySelector(".po-pack").addEventListener("click", tear, { once: true });
+  if (isPetitMode()) window.Petit?.speak("Glisse ton doigt en haut de la pochette pour l'ouvrir !");
+  cutGesture(box.querySelector(".pack"));
 }
 
-function tear() {
+// Le doigt glisse le long de la ligne : le trait suit, et la pochette s'ouvre aux trois quarts
+function cutGesture(pack) {
+  const trace = pack.querySelector(".pk-trace");
+  let drag = null, done = false, lastTick = 0;
+  const rel = e => {
+    const r = pack.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 };
+  };
+  pack.addEventListener("pointerdown", e => {
+    if (done) return;
+    const p = rel(e);
+    if (p.y > TEAR + 22) { nudge(pack); return; } // trop bas : on montre où couper
+    drag = { min: p.x, max: p.x };
+    pack.setPointerCapture?.(e.pointerId);
+    pack.classList.add("cutting");
+  });
+  pack.addEventListener("pointermove", e => {
+    if (!drag || done) return;
+    const p = rel(e);
+    const x = Math.max(0, Math.min(100, p.x));
+    drag.min = Math.min(drag.min, x);
+    drag.max = Math.max(drag.max, x);
+    trace.setAttribute("x1", drag.min);
+    trace.setAttribute("x2", drag.max);
+    const now = performance.now();
+    if (now - lastTick > 60) { lastTick = now; beep([[900 + drag.max * 4, .03]], "square"); }
+    if (drag.max - drag.min >= 72) { done = true; tear(pack); }
+  });
+  const end = () => {
+    if (!drag || done) return;
+    drag = null;
+    pack.classList.remove("cutting");
+    trace.setAttribute("x1", 0); trace.setAttribute("x2", 0); // trop court : on recommence
+  };
+  pack.addEventListener("pointerup", end);
+  pack.addEventListener("pointercancel", end);
+}
+function nudge(pack) {
+  SOUND.tap();
+  pack.classList.remove("nudge"); void pack.offsetWidth; pack.classList.add("nudge");
+}
+
+function tear(pack) {
   const box = $("pack-open");
-  const pack = box.querySelector(".po-pack");
-  reveal.torn = true;
+  pack.querySelector(".pk-trace").setAttribute("x1", 0);
+  pack.querySelector(".pk-trace").setAttribute("x2", 100);
   beep([[300, .05], [500, .05], [800, .08]], "sawtooth");
   pack.classList.add("torn");
   box.querySelector(".po-hint").textContent = isPetitMode() ? "" : "Retourne les autocollants !";
@@ -301,7 +486,7 @@ function tear() {
     el.addEventListener("click", () => flip(el, r), { once: true });
     cards.appendChild(el);
   });
-  setTimeout(() => pack.remove(), 700);
+  setTimeout(() => box.querySelector(".po-pack")?.remove(), 900);
 }
 
 function flip(el, r) {
@@ -316,40 +501,19 @@ function flip(el, r) {
 }
 
 function endReveal() {
-  const a = data();
-  const doubles = reveal.result.filter(r => r.double).length;
-  const fresh = reveal.result.filter(r => !r.double).map(r => r.id);
-  a.fresh = [...new Set([...a.fresh, ...fresh])];
-  // Les doubles rapportent : une étoile (grand village) ou une graine (Petit village)
-  let bonus = "";
-  if (doubles) {
-    if (isPetitMode()) { window.Petit?.data && (Petit.data().seeds += doubles); bonus = `+${doubles} <img src="${IMG("seedling")}" alt="graines">`; }
-    else { state.stars += doubles; bonus = `+${doubles} <img src="${IMG("star")}" alt="étoiles">`; }
-  }
-  // Une page complète : grosse récompense
-  const done = PAGES.map((p, i) => i).filter(i => hasPage(i) && !a.pagesDone.includes(PAGES[i].id));
-  let pageMsg = "";
-  for (const i of done) {
-    a.pagesDone.push(PAGES[i].id);
-    if (isPetitMode()) { if (window.Petit?.data) Petit.data().seeds += 5; }
-    else state.stars += 10;
-    pageMsg += `<p class="po-page">Page « ${PAGES[i].name} » complète !<br>+${isPetitMode() ? `5 <img src="${IMG("seedling")}" alt="graines">` : `10 <img src="${IMG("star")}" alt="étoiles">`}</p>`;
-  }
-  if (done.length) { pageIndex = done[0]; SOUND.win(); confetti(); }
-  else pageIndex = STICKERS[fresh[0] || reveal.result[0].id].page;
-  save();
-
+  const fresh = reveal.result.filter(r => !r.double).length;
+  const doubles = reveal.result.length - fresh;
   const end = $("pack-open").querySelector(".po-end");
-  end.innerHTML = `${doubles ? `<p class="po-bonus">${doubles} double${doubles > 1 ? "s" : ""} : ${bonus}</p>` : ""}${pageMsg}
+  end.innerHTML = `<p class="po-bonus">${fresh} nouveau${fresh > 1 ? "x" : ""}${doubles ? `, ${doubles} double${doubles > 1 ? "s" : ""}` : ""}</p>
     <button class="btn btn-green" id="po-stick">Coller dans l'album</button>`;
   end.hidden = false;
   $("pack-open").querySelector(".po-hint").textContent = "";
-  if (isPetitMode()) window.Petit?.speak(done.length ? "Bravo, tu as rempli une page entière !" : "Touche le bouton vert pour coller tes autocollants.");
+  if (isPetitMode()) window.Petit?.speak("Touche le bouton vert pour coller tes autocollants.");
   $("po-stick").addEventListener("click", () => {
-    SOUND.build();
+    SOUND.tap();
     reveal = null;
     $("pack-open").hidden = true;
-    if ($("screen-album").hidden) open(afterClose); else renderAlbum();
+    if ($("screen-album").hidden) open(afterClose); else stickNext();
   });
 }
 
@@ -357,12 +521,13 @@ function endReveal() {
    BOUTONS D'ACCÈS (village et Petit village)
    ========================================================= */
 function renderButtons() {
-  const n = data().packs;
+  const a = data();
+  const n = a.packs + (a.pending.length ? 1 : 0);
   for (const id of ["btn-album", "petit-album"]) {
     const b = $(id);
     if (!b) continue;
     const badge = b.querySelector(".badge");
-    badge.textContent = n;
+    badge.textContent = a.packs || "!";
     badge.hidden = n <= 0;
     b.classList.toggle("has", n > 0);
   }
