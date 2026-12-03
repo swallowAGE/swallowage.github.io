@@ -5,7 +5,16 @@
    pour les usagers qui ne savent pas précisément quoi chercher.
    ========================================================= */
 
+/* Le flou derrière l'accueil peut ramer sur les petits téléphones :
+   peu de mémoire (≤ 2 Go) ou de cœurs (≤ 2) → version simple, sans flou. */
+function accueilVerreSimple() {
+    const memoire = navigator.deviceMemory, coeurs = navigator.hardwareConcurrency;
+    return (memoire && memoire <= 2) || (coeurs && coeurs <= 2);
+}
+
 function construireEcranAccueil(map) {
+    if (accueilVerreSimple()) document.getElementById("hero").classList.add("hero-verre-simple");
+
     const conteneur = document.getElementById("hero-tiles");
     conteneur.innerHTML = "";
 

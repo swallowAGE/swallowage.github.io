@@ -30,7 +30,9 @@ function construireRaccourcis(map) {
         bouton.type = "button";
         bouton.className = "hero-tile";
         bouton.innerHTML = `
-            <span class="hero-tile-icon" style="background:${couleur}"><i class="${raccourci.icon}"></i></span>
+            ${raccourci.illustration && raccourci.accueil
+                ? `<span class="hero-tile-illu illu-${raccourci.illustration}" style="--teinte:${couleur}"><img src="img/accueil/${raccourci.illustration}.svg" alt=""></span>`
+                : `<span class="hero-tile-icon" style="background:${couleur}"><i class="${raccourci.icon}"></i></span>`}
             <span class="hero-tile-label">${raccourci.label}</span>
         `;
         bouton.addEventListener("click", () => lancerRechercheProximite(map, raccourci));
