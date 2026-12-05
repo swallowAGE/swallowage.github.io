@@ -1785,16 +1785,23 @@ img.perso-head { object-position: 50% 50%; border-radius: 50%; }
 .screen.petit, .screen.petit-jeu { max-width: none; padding: 0; position: relative; overflow: hidden; z-index: 1; isolation: isolate; }
 
 /* la ferme */
-.petit-field { position: absolute; inset: 0; overflow: hidden; }
-.petit-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 60%; pointer-events: none; }
+.petit-field { position: absolute; inset: 0; overflow: hidden; isolation: isolate; z-index: 0; touch-action: none; }
+.petit-field.dragging { cursor: grabbing; }
+/* la grande carte : taille et déplacement fixés en JS ; --pu = 1 unité de la carte */
+.petit-map { position: absolute; top: 0; left: 0; will-change: transform; --pu: 1px; }
+.petit-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.petit-zoom {
+  position: absolute; z-index: 300; right: 10px; display: flex; flex-direction: column; gap: 10px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 112px);
+}
 .pf-flower {
-  position: absolute; width: 14vmin; max-width: 80px; transform: translate(-50%, -85%);
+  position: absolute; width: calc(var(--pu) * 80); transform: translate(-50%, -85%);
   pointer-events: none; filter: drop-shadow(0 4px 2px rgba(40, 70, 20, .25));
 }
 .pf-flower.fresh { animation: pf-grow .5s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pf-grow { from { transform: translate(-50%, -85%) scale(0); } }
 .pf-animal {
-  position: absolute; width: calc(24vmin * var(--s, 1)); max-width: calc(140px * var(--s, 1));
+  position: absolute; width: calc(var(--pu) * 135 * var(--s, 1));
   transform: translate(-50%, -85%);
   transition: left 2.4s ease-in-out, top 2.4s ease-in-out;
 }

@@ -5,7 +5,7 @@
    images sont mises en cache dès l'installation. La sauvegarde
    du monde est dans localStorage, elle n'est jamais touchée ici.
    ========================================================= */
-const CACHE = "petit-monde-v33";
+const CACHE = "petit-monde-v34";
 const FILES = [
   "./", "index.html", "style.css", "personnage.js", "app.js", "maternelle.js", "album.js", "album-credits.js", "fonts/andika-400.woff2", "fonts/andika-700.woff2", "fonts/cursive-fr.woff2", "manifest.json", "icons/icon-192.png",
   "img/baby_chick.png", "img/bank.png", "img/bear.png", "img/blossom.png",
@@ -16,8 +16,7 @@ const FILES = [
   "img/chipmunk.png", "img/circus_tent.png", "img/convenience_store.png", "img/cow.png",
   "img/crown.png", "img/deciduous_tree.png", "img/crop_empty.png", "img/crop_seed.png", "img/dog.png", "img/droplet.png", "img/duck.png", "img/ear_of_corn.png",
   "img/evergreen_tree.png", "img/ewe.png", "img/ferris_wheel.png", "img/fountain.png",
-  "img/four_leaf_clover.png", "img/fond-carte.webp", "img/fox.png", "img/gear.png",
-  ,
+  "img/four_leaf_clover.png", "img/grande-carte.webp", "img/fox.png", "img/gear.png",
   "img/glowing_star.png", "img/goat.png",
   "img/hammer.png", "img/hedgehog.png", "img/herb.png",
   "img/hibiscus.png", "img/honeybee.png", "img/horse.png", "img/hospital.png", "img/hotel.png",

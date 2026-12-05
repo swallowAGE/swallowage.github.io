@@ -114,7 +114,7 @@
 
   <div class="map-area" id="map-area">
     <div class="map" id="map">
-      <img class="map-bg" src="img/fond-carte.webp" alt="" draggable="false">
+      <img class="map-bg" src="img/grande-carte.webp" alt="" draggable="false">
       <div class="layer" id="layer"></div>
       <div class="sparkles" id="sparkles"></div>
       <div class="daylight" id="daylight"></div>
@@ -124,7 +124,7 @@
 
     <div class="map-tools">
       <button class="tool-btn" id="zoom-in" aria-label="Zoom avant">+</button>
-      <button class="tool-btn" id="zoom-out" aria-label="Zoom arrière" disabled>−</button>
+      <button class="tool-btn" id="zoom-out" aria-label="Zoom arrière">−</button>
       <button class="tool-btn" id="btn-move" aria-label="Déplacer"><svg class="ico-tool" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v6M14 10V5a1.5 1.5 0 0 1 3 0v7M17 11V8a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1c-3 0-4.5-1.5-6-4l-2.5-4a1.6 1.6 0 0 1 2.7-1.7L8 13" fill="#FFE2B8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
     </div>
 
@@ -193,7 +193,13 @@
 <!-- ============ PETIT VILLAGE (maternelle) : la ferme ============ -->
 <main id="screen-petit" class="screen petit">
   <div class="petit-field" id="petit-field">
-    <img class="petit-bg" src="img/fond-carte.webp" alt="" draggable="false">
+    <div class="petit-map" id="petit-map">
+      <img class="petit-bg" src="img/grande-carte.webp" alt="" draggable="false">
+    </div>
+  </div>
+  <div class="petit-zoom">
+    <button class="tool-btn" id="petit-zoom-in" aria-label="Zoom avant">+</button>
+    <button class="tool-btn" id="petit-zoom-out" aria-label="Zoom arrière">−</button>
   </div>
   <header class="petit-top">
     <button class="petit-round who" id="petit-who" aria-label="Qui joue ?"><span class="mini-avatar" data-avatar="head"></span></button>
