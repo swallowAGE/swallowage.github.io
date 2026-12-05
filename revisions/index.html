@@ -481,6 +481,13 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 .step .num svg { width: 16px; height: 16px; }
 .step.done .num { background: var(--good); color: #fff; }
 .step .tile-title { font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.story { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-m); background: var(--glass-strong); border: 1px solid var(--glass-edge); text-decoration: none; color: inherit; transition: background .15s; }
+.story:active { background: var(--hairline); }
+.story:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.story .num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--t); background: color-mix(in srgb, var(--t) 16%, transparent); }
+.story .num svg { width: 16px; height: 16px; }
+.story .tile-title { font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.story-sub { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
 .essentiel { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16.5px; line-height: 1.5; }
 .essentiel b { font-weight: 700; }
 @media (hover: hover) and (pointer: fine) {
@@ -1572,6 +1579,8 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 
   /* ---------- Les bases ---------- */
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var HISTOIRES = { sante: { url: "histoires/m-martin.html", titre: "Lire l'histoire : le séjour de M.\u00a0Martin", sous: "Les notions du cours racontées en 5 minutes" } };
+  var BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>';
   function renderBases() {
     var box = $("bases-list");
     box.innerHTML = "";
@@ -1595,6 +1604,15 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
         list.appendChild(b);
       });
       card.appendChild(list);
+      // Une histoire à lire avant les étapes, quand le domaine en a une
+      var h = HISTOIRES[d.id];
+      if (h) {
+        var a = document.createElement("a");
+        a.className = "story";
+        a.href = h.url;
+        a.innerHTML = '<span class="num">' + BOOK + '</span><span class="tile-body"><span class="tile-title" style="display:block">' + esc(h.titre) + '</span><span class="story-sub">' + esc(h.sous) + '</span></span>' + CHEV;
+        card.appendChild(a);
+      }
       box.appendChild(card);
     });
   }
