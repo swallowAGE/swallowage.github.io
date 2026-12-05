@@ -277,15 +277,18 @@ const ANIMALS = {
   horse:    { name: "Cheval",   img: "horse",      cost: 60, level: 6 },
   llama:    { name: "Lama",     img: "llama",      cost: 70, level: 7 },
 };
-const MAX_ANIMALS = 14;
+const MAX_ANIMALS = 30;
 
 // Niveaux du monde (selon la valeur de tout ce qui est construit)
 const LEVELS = [0, 25, 70, 150, 270, 440, 680, 1000];
 
-/* ---------- la carte (unités = pixels de l'image de fond, 1448 × 1086) ---------- */
-// La carte est plus large que l'écran : on la fait glisser du doigt.
-const MAP_W = 1448, MAP_H = 1086;
-const START_X = 760; // point de la carte au centre de l'écran au démarrage
+/* ---------- la carte (unités = pixels de l'image de fond, 2664 × 2246) ---------- */
+// La carte est bien plus grande que l'écran : on la fait glisser du doigt et on zoome.
+// Elle prolonge l'ancienne (1448 × 1086) : le coin en haut à gauche (rivière, pont) est
+// le même, donc les anciennes sauvegardes gardent leurs coordonnées.
+const MAP_W = 2664, MAP_H = 2246;
+const VIEW_W = 1448, VIEW_H = 1086; // zoom 1 = ce morceau de carte remplit l'écran (comme avant)
+const START_X = 760, START_Y = 600; // point de la carte au centre de l'écran au démarrage
 // Anciens emplacements fixes : servent seulement à migrer les anciennes sauvegardes
 const LEGACY_PLOTS = [
   { x: 612, y: 560 }, { x: 968, y: 772 }, { x: 855, y: 262 }, { x: 765, y: 925 },
@@ -293,11 +296,22 @@ const LEGACY_PLOTS = [
   { x: 480, y: 380 }, { x: 1140, y: 690 },
 ];
 // Combien de constructions le monde peut accueillir (augmente avec le niveau)
-const buildingCapacity = level => Math.min(12, 3 + level);
+const buildingCapacity = level => Math.min(30, 2 + 3 * level);
 // Tailles des objets sur la carte (même unité)
 const SIZE = { house: 150, building: 150, production: 140, deco: 58, tree: 84, animal: 90, villager: 100 };
 // La prairie : on y pose les décorations et les animaux s'y promènent
 const MEADOW = [
+  [2476, 1183], [2446, 1280], [2338, 1360], [2412, 1472], [2383, 1565], [2345, 1655], [2295, 1739], [2253, 1828], [2193, 1905],
+  [2118, 1969], [2047, 2035], [1927, 2033], [1723, 1860], [1662, 1892], [1599, 1918], [1534, 1938], [1480, 2020], [1411, 2086],
+  [1332, 2089], [1253, 2086], [1184, 2020], [1130, 1936], [1065, 1916], [1002, 1890], [942, 1858], [734, 2037], [616, 2036],
+  [503, 2012], [459, 1916], [398, 1837], [367, 1740], [311, 1659], [274, 1568], [304, 1458], [284, 1368], [262, 1277],
+  [258, 1183], [272, 1090], [274, 997], [246, 892], [276, 799], [263, 684], [286, 579], [342, 490], [407, 407],
+  [488, 339], [577, 284], [729, 321], [834, 320], [930, 320], [1013, 305], [1099, 314], [1176, 297], [1254, 286],
+  [1332, 283], [1412, 265], [1495, 261], [1574, 279], [1652, 303], [1732, 326], [1844, 296], [1979, 259], [2066, 308],
+  [2144, 371], [2211, 445], [2310, 498], [2366, 586], [2345, 711], [2383, 801], [2439, 886], [2303, 1012], [2314, 1097],
+];
+// La prairie de l'ancienne carte : ce qui y était posé reste à sa place
+const OLD_MEADOW = [
   [300, 300], [430, 245], [560, 215], [800, 210], [910, 225], [980, 260], [1080, 300],
   [1210, 330], [1300, 390], [1320, 520], [1250, 600], [1240, 700], [1200, 800], [1110, 880],
   [980, 950], [800, 975], [620, 960], [440, 880], [300, 830], [190, 780], [160, 620],
@@ -315,7 +329,7 @@ function inPolygon(x, y, poly) {
   return inside;
 }
 const inWater = (x, y) => inPolygon(x, y, WATER);
-const onGrass = (x, y) => inPolygon(x, y, MEADOW);
+const onGrass = (x, y) => inPolygon(x, y, MEADOW) || inPolygon(x, y, OLD_MEADOW);
 
 /* =========================================================
    SAUVEGARDE
@@ -394,7 +408,7 @@ function load() {
         saved.decos = (saved.decos || []).map(d => {
           let x = Math.round(250 + (d.x - 36) / 328 * 1000);
           let y = Math.round(260 + (d.y - 118) / 522 * 700);
-          if (!onGrass(x, y)) ({ x, y } = randomSpot());
+          if (!onGrass(x, y)) ({ x, y } = randomSpot({}));
           return { ...d, x, y };
         });
       }
@@ -623,14 +637,15 @@ function cancelEditing() {
 
 // La carte couvre tout l'écran ; les boutons flottent par-dessus.
 // On la fait glisser dans tous les sens, et on zoome (pincer, molette, boutons).
-const START_Y = 600;
 const ZOOM_MAX = 2; // au-delà, l'image de fond devient floue
 let panX = null, panY = null;
 let zoom = 1;       // 1 = la carte remplit l'écran ; 2 = deux fois plus grande
 let zoomAnim = 0;
 let zoomTarget = null; // zoom visé pendant une animation : des clics rapides s'additionnent
 
-const baseScale = area => Math.max(area.clientWidth / MAP_W, area.clientHeight / MAP_H);
+const baseScale = area => Math.max(area.clientWidth / VIEW_W, area.clientHeight / VIEW_H);
+// On peut reculer jusqu'à voir toute la carte (elle couvre toujours l'écran)
+const zoomMin = area => Math.max(area.clientWidth / MAP_W, area.clientHeight / MAP_H) / baseScale(area);
 
 function sizeMap() {
   const area = $("map-area");
@@ -642,12 +657,14 @@ function sizeMap() {
   const w = MAP_W * scale, h = MAP_H * scale;
   map.style.width = w + "px";
   map.style.height = h + "px";
-  map.style.setProperty("--u", h / 660 + "px");
+  map.style.setProperty("--u", scale * VIEW_H / 660 + "px");
   if (panX === null) {
     panX = START_X * scale - vw / 2;
     panY = START_Y * scale - vh / 2;
   }
   setPan(panX, panY);
+  $("zoom-in").disabled = zoom >= ZOOM_MAX - 0.01;
+  $("zoom-out").disabled = zoom <= zoomMin(area) + 0.01;
 }
 
 function setPan(x, y = panY, smooth = false) {
@@ -668,12 +685,10 @@ function setZoomAt(z, fx, fy) {
   const base = baseScale(area);
   const before = base * zoom;
   const mx = (panX + fx) / before, my = (panY + fy) / before; // point de la carte sous (fx, fy)
-  zoom = Math.min(ZOOM_MAX, Math.max(1, z));
+  zoom = Math.min(ZOOM_MAX, Math.max(zoomMin(area), z));
   sizeMap();
   const after = base * zoom;
   setPan(mx * after - fx, my * after - fy);
-  $("zoom-in").disabled = zoom >= ZOOM_MAX - 0.01;
-  $("zoom-out").disabled = zoom <= 1.01;
 }
 
 function stopZoomAnim() {
@@ -683,7 +698,7 @@ function stopZoomAnim() {
 
 function animateZoom(target, fx, fy) {
   cancelAnimationFrame(zoomAnim);
-  target = Math.min(ZOOM_MAX, Math.max(1, target));
+  target = Math.min(ZOOM_MAX, Math.max(zoomMin($("map-area")), target));
   zoomTarget = target;
   const from = zoom, t0 = performance.now();
   const step = now => {
@@ -1416,8 +1431,8 @@ function initLiving() {
     sp.appendChild(el);
   }
   const ff = $("fireflies");
-  for (let i = 0, n = 0; n < 22 && i < 400; i++) {
-    const x = rnd(160, 1320), y = rnd(210, 975);
+  for (let i = 0, n = 0; n < 60 && i < 1000; i++) {
+    const x = rnd(160, MAP_W - 160), y = rnd(210, MAP_H - 160);
     if (!onGrass(x, y)) continue;
     n++;
     const el = document.createElement("i");
@@ -1663,12 +1678,16 @@ function syncAnimals() {
   });
 }
 
-function randomSpot() {
-  for (let i = 0; i < 40; i++) {
-    const x = rand(160, 1320), y = rand(210, 975);
+// Un coin d'herbe au hasard, pas trop loin du village (la carte est grande)
+function randomSpot(plots = state.plots) {
+  const built = Object.values(plots).filter(p => p.x !== undefined);
+  const cx = built.length ? built.reduce((a, p) => a + p.x, 0) / built.length : START_X;
+  const cy = built.length ? built.reduce((a, p) => a + p.y, 0) / built.length : START_Y;
+  for (let i = 0; i < 60; i++) {
+    const x = cx + rand(-650, 650), y = cy + rand(-480, 480);
     if (onGrass(x, y)) return { x, y };
   }
-  return { x: 760, y: 600 };
+  return { x: START_X, y: START_Y };
 }
 
 // Toutes les secondes, certains animaux partent se promener

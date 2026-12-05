@@ -16,7 +16,7 @@ window.Petit = (() => {
 
 const QUESTIONS = 5;         // questions par partie
 const LEVEL_UP = 8;          // bonnes réponses du premier coup pour passer au niveau suivant
-const MAX_FLOWERS = 40;
+const MAX_FLOWERS = 150;     // la ferme est grande : de la place pour beaucoup de fleurs
 
 /* ---------- la voix ---------- */
 let voice = null;
@@ -125,6 +125,11 @@ function data() {
   p.total = p.total || 0;
   p.section = p.section || "ms";
   p.script = p.script || "caps";
+  // Ferme agrandie (5/12) : les fleurs étaient en % de l'écran, elles passent en unités de la carte
+  if (!p.farm2) {
+    p.flowers = p.flowers.map(oldFlowerToMap);
+    p.farm2 = true;
+  }
   // 5 cœurs, comme le grand village (Claire, 5/12). Les profils montés à 10 par défaut y reviennent une fois.
   if (p.energy10 && !p.energy5) {
     p.energy5 = true;
@@ -138,7 +143,161 @@ function data() {
 
 /* =========================================================
    LA FERME
+   La même grande carte que le grand village (unités = pixels de l'image,
+   MAP_W × MAP_H, voir app.js) : on la fait glisser du doigt, on pince pour
+   zoomer (ou la molette, ou les boutons + et −).
    ========================================================= */
+const FARM_X = 796, FARM_Y = 600; // centre de l'ancienne ferme : on y arrive
+const FARM_ZOOM_MAX = 2;
+const FLOWER_W = 80, ANIMAL_W = 135; // tailles sur la carte
+
+// Ancienne ferme : l'image remplissait l'écran (object-fit: cover, object-position 55% 60%)
+function oldFlowerToMap(f) {
+  if (f.x > 100 || f.y > 100) return f; // déjà en unités de la carte
+  const vw = window.innerWidth || 400, vh = window.innerHeight || 800;
+  const s0 = Math.max(vw / VIEW_W, vh / VIEW_H);
+  const ox = (vw - VIEW_W * s0) * 0.55, oy = (vh - VIEW_H * s0) * 0.6;
+  return { ...f, x: Math.round((f.x / 100 * vw - ox) / s0), y: Math.round((f.y / 100 * vh - oy) / s0) };
+}
+
+const farm = { zoom: 1, x: null, y: null, anim: 0 };
+const farmBase = f => Math.max(f.clientWidth / VIEW_W, f.clientHeight / VIEW_H);
+const farmZoomMin = f => Math.max(f.clientWidth / MAP_W, f.clientHeight / MAP_H) / farmBase(f);
+
+function sizeFarm() {
+  const f = $("petit-field"), m = $("petit-map");
+  if (!f.clientHeight) return;
+  const s = farmBase(f) * farm.zoom;
+  m.style.width = MAP_W * s + "px";
+  m.style.height = MAP_H * s + "px";
+  m.style.setProperty("--pu", s + "px");
+  if (farm.x === null) {
+    farm.x = FARM_X * s - f.clientWidth / 2;
+    farm.y = FARM_Y * s - f.clientHeight / 2;
+  }
+  panFarm(farm.x, farm.y);
+  $("petit-zoom-in").disabled = farm.zoom >= FARM_ZOOM_MAX - 0.01;
+  $("petit-zoom-out").disabled = farm.zoom <= farmZoomMin(f) + 0.01;
+}
+
+function panFarm(x, y) {
+  const f = $("petit-field"), m = $("petit-map");
+  farm.x = Math.min(Math.max(0, m.offsetWidth - f.clientWidth), Math.max(0, x));
+  farm.y = Math.min(Math.max(0, m.offsetHeight - f.clientHeight), Math.max(0, y));
+  m.style.transform = `translate(${-farm.x}px, ${-farm.y}px)`;
+}
+
+// Zoome en gardant fixe le point (fx, fy) de l'écran
+function zoomFarmAt(z, fx, fy) {
+  const f = $("petit-field");
+  if (!f.clientHeight) return;
+  const base = farmBase(f), before = base * farm.zoom;
+  const mx = (farm.x + fx) / before, my = (farm.y + fy) / before;
+  farm.zoom = Math.min(FARM_ZOOM_MAX, Math.max(farmZoomMin(f), z));
+  const after = base * farm.zoom;
+  farm.x = mx * after - fx;
+  farm.y = my * after - fy;
+  sizeFarm();
+}
+
+function animateFarmZoom(factor) {
+  const f = $("petit-field");
+  cancelAnimationFrame(farm.anim);
+  const from = farm.zoom, to = Math.min(FARM_ZOOM_MAX, Math.max(farmZoomMin(f), from * factor));
+  const fx = f.clientWidth / 2, fy = f.clientHeight / 2, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 220);
+    zoomFarmAt(from + (to - from) * (1 - (1 - k) ** 3), fx, fy);
+    if (k < 1) farm.anim = requestAnimationFrame(step);
+  };
+  farm.anim = requestAnimationFrame(step);
+}
+
+// Point de la carte sous le doigt
+function farmPoint(e) {
+  const r = $("petit-map").getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * MAP_W, y: (e.clientY - r.top) / r.height * MAP_H };
+}
+
+// Glisser pour se déplacer, pincer pour zoomer ; un glissement ne plante pas de fleur
+function initFarmGestures() {
+  const field = $("petit-field");
+  const pointers = new Map();
+  let drag = null, pinch = null, dragged = false, dragEnd = 0;
+  const rel = e => { const r = field.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const pair = () => {
+    const [a, b] = [...pointers.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+  };
+  field.addEventListener("pointerdown", e => {
+    cancelAnimationFrame(farm.anim);
+    pointers.set(e.pointerId, rel(e));
+    if (pointers.size === 1) {
+      dragged = false;
+      const p = rel(e);
+      drag = { id: e.pointerId, x: p.x, y: p.y, fx: farm.x, fy: farm.y };
+    } else if (pointers.size === 2) {
+      pinch = { d: pair().d, zoom: farm.zoom };
+      drag = null;
+      dragged = true;
+    }
+  });
+  field.addEventListener("pointermove", e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, rel(e));
+    if (pinch && pointers.size === 2) {
+      const m = pair();
+      zoomFarmAt(pinch.zoom * m.d / pinch.d, m.x, m.y);
+      return;
+    }
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = rel(e), dx = p.x - drag.x, dy = p.y - drag.y;
+    if (!dragged && Math.hypot(dx, dy) > 10) {
+      dragged = true;
+      field.classList.add("dragging");
+      try { field.setPointerCapture(drag.id); } catch (err) { /* ignoré */ }
+    }
+    if (dragged) panFarm(drag.fx - dx, drag.fy - dy);
+  });
+  const end = e => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (dragged) dragEnd = Date.now();
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1) {
+      const [[id, p]] = pointers;
+      drag = { id, x: p.x, y: p.y, fx: farm.x, fy: farm.y };
+      dragged = true;
+    } else if (!pointers.size) {
+      drag = null;
+      dragged = false;
+      field.classList.remove("dragging");
+    }
+  };
+  field.addEventListener("pointerup", end);
+  field.addEventListener("pointercancel", end);
+  field.addEventListener("click", e => {
+    if (Date.now() - dragEnd < 350) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  field.addEventListener("wheel", e => {
+    e.preventDefault();
+    cancelAnimationFrame(farm.anim);
+    const p = rel(e);
+    zoomFarmAt(farm.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p.x, p.y);
+  }, { passive: false });
+  $("petit-zoom-in").addEventListener("click", () => { SOUND.tap(); animateFarmZoom(1.5); });
+  $("petit-zoom-out").addEventListener("click", () => { SOUND.tap(); animateFarmZoom(1 / 1.5); });
+  window.addEventListener("resize", () => { if ($("screen-petit").classList.contains("active")) sizeFarm(); });
+}
+
+// Un coin d'herbe près de (x, y)
+function grassNear(x, y, dx, dy) {
+  for (let i = 0; i < 30; i++) {
+    const tx = x + (Math.random() - 0.5) * 2 * dx, ty = y + (Math.random() - 0.5) * 2 * dy;
+    if (onGrass(tx, ty)) return { x: tx, y: ty };
+  }
+  return { x: FARM_X, y: FARM_Y };
+}
+
 const FLOWERS = ["tulip", "rose", "sunflower", "hibiscus", "blossom", "cherry_blossom"];
 let wanderTimer = null;
 let greeted = false;
@@ -181,10 +340,11 @@ function renderFarm() {
   renderHearts();
   renderSeeds();
   renderAvatars();
-  const field = $("petit-field");
-  field.querySelectorAll(".pf-flower, .pf-animal").forEach(el => el.remove());
-  for (const f of p.flowers) field.appendChild(flowerEl(f));
-  p.animals.forEach((id, i) => field.appendChild(animalEl(id, i)));
+  sizeFarm();
+  const map = $("petit-map");
+  map.querySelectorAll(".pf-flower, .pf-animal").forEach(el => el.remove());
+  for (const f of p.flowers) map.appendChild(flowerEl(f));
+  p.animals.forEach((id, i) => map.appendChild(animalEl(id, i)));
   clearInterval(wanderTimer);
   wanderTimer = setInterval(wander, 2500);
   setTimeout(wander, 300);
@@ -195,10 +355,16 @@ function flowerEl(f, fresh = false) {
   el.className = "pf-flower" + (fresh ? " fresh" : "");
   el.src = IMG(f.img);
   el.alt = "";
-  el.style.left = f.x + "%";
-  el.style.top = f.y + "%";
-  el.style.zIndex = Math.round(f.y);
+  placeFarm(el, f.x, f.y);
   return el;
+}
+
+function placeFarm(el, x, y) {
+  el._x = x;
+  el._y = y;
+  el.style.left = (x / MAP_W) * 100 + "%";
+  el.style.top = (y / MAP_H) * 100 + "%";
+  el.style.zIndex = Math.round(y);
 }
 
 function animalEl(id, i) {
@@ -208,10 +374,10 @@ function animalEl(id, i) {
   el.dataset.id = id;
   el.setAttribute("aria-label", a.name);
   el.style.setProperty("--s", a.size || 1);
-  const x = 20 + ((i * 37) % 60), y = 45 + ((i * 23) % 40);
-  el.style.left = x + "%";
-  el.style.top = y + "%";
-  el.style.zIndex = Math.round(y);
+  // autour de la ferme, chacun à sa place
+  const x = FARM_X - 240 + ((i * 137) % 480), y = FARM_Y - 120 + ((i * 89) % 330);
+  const spot = onGrass(x, y) ? { x, y } : grassNear(FARM_X, FARM_Y, 250, 180);
+  placeFarm(el, spot.x, spot.y);
   el.innerHTML = `<img src="${IMG(a.img)}" alt="" draggable="false">`;
   el.addEventListener("click", e => { e.stopPropagation(); pet(el, id); });
   return el;
@@ -222,13 +388,12 @@ function wander() {
   if (!$("screen-petit").classList.contains("active")) return;
   document.querySelectorAll("#petit-field .pf-animal").forEach(el => {
     if (Math.random() < 0.55 || el.classList.contains("petted")) return;
-    const x0 = parseFloat(el.style.left), y0 = parseFloat(el.style.top);
-    const x = Math.min(88, Math.max(10, x0 + (Math.random() - 0.5) * 30));
-    const y = Math.min(88, Math.max(38, y0 + (Math.random() - 0.5) * 20));
+    const x0 = el._x, y0 = el._y;
+    // un petit pas ; trop loin de la ferme, il revient vers elle
+    const far = Math.hypot(x0 - FARM_X, y0 - FARM_Y) > 600;
+    const { x, y } = grassNear(far ? (x0 + FARM_X) / 2 : x0, far ? (y0 + FARM_Y) / 2 : y0, 160, 110);
     el.classList.toggle("flip", x > x0); // les animaux peints regardent à gauche
-    el.style.left = x + "%";
-    el.style.top = y + "%";
-    el.style.zIndex = Math.round(y);
+    placeFarm(el, x, y);
   });
 }
 
@@ -252,11 +417,9 @@ function pet(el, id) {
 // Toucher l'herbe plante une fleur, s'il reste des graines
 let lastNoSeed = 0;
 function plant(e) {
-  const field = $("petit-field");
-  const r = field.getBoundingClientRect();
-  const x = ((e.clientX - r.left) / r.width) * 100;
-  const y = ((e.clientY - r.top) / r.height) * 100;
-  if (y < 30 || x < 4 || x > 96 || y > 96) return;
+  const map = $("petit-map");
+  const { x, y } = farmPoint(e);
+  if (!onGrass(x, y)) return;
   const p = data();
   if (p.seeds <= 0) {
     if (Date.now() - lastNoSeed > 4000) {
@@ -267,15 +430,15 @@ function plant(e) {
     return;
   }
   p.seeds--;
-  const f = { img: pick(FLOWERS), x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  const f = { img: pick(FLOWERS), x: Math.round(x), y: Math.round(y) };
   p.flowers.push(f);
   if (p.flowers.length > MAX_FLOWERS) {
     p.flowers.shift();
-    field.querySelector(".pf-flower")?.remove();
+    map.querySelector(".pf-flower")?.remove();
   }
   save();
   const el = flowerEl(f, true);
-  field.appendChild(el);
+  map.appendChild(el);
   SOUND.pop();
   puff(el);
   renderSeeds();
@@ -511,6 +674,7 @@ function reward() {
 /* ---------- branchements ---------- */
 function init() {
   $("petit-field").addEventListener("click", plant);
+  initFarmGestures();
   document.querySelectorAll("[data-petit-game]").forEach(b => b.addEventListener("click", () => start(b.dataset.petitGame)));
   $("pj-repeat").addEventListener("click", repeat);
   $("pj-home").addEventListener("click", () => { SOUND.tap(); quit(); });
