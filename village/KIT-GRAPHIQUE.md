@@ -53,11 +53,12 @@ Avec ces images, l'allure du jeu change déjà beaucoup.
 
 ### Le fond de la carte — ✅ fait
 
-`img/fond-carte.webp` (1448 × 1086, paysage) : la carte prend toute la hauteur de
-l'écran et on la fait glisser du doigt. Les emplacements sont posés sur les plaques
-de terre de l'image. Pour le remplacer par une version plus grande (plus nette),
-garder **exactement la même image** agrandie (« upscale ») : sinon les emplacements
-et la prairie ne tomberaient plus au bon endroit.
+`img/grande-carte.webp` (2664 × 2246) : la grande carte des deux villages (grand et
+Petit village), qu'on fait glisser et qu'on zoome. Elle est assemblée à partir de
+l'ancien fond peint (1448 × 1086) : coin en haut à gauche identique (rivière, pont),
+bords de forêt repris de la peinture, prairie du milieu recomposée avec des morceaux
+de la prairie peinte. Les anciennes sauvegardes gardent donc leurs coordonnées.
+La prairie autorisée est le polygone `MEADOW` d'app.js (plus l'ancienne, `OLD_MEADOW`).
 
 > Le jeu zoome jusqu'à 2×. Au-delà, le fond devient flou : pour un zoom plus profond, il faut
 > une version agrandie (« upscale » ×2 ou ×4) **de la même image**, au même cadrage.
