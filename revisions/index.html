@@ -449,6 +449,49 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   .case-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
   .case-grid > .col:last-child { position: sticky; top: 24px; }
 }
+
+/* ---------- Tes progrès (accueil) et réussites du bilan : seulement du positif ---------- */
+.wins { border-radius: var(--r-l); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.wins h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.win-rows { display: flex; flex-direction: column; gap: 12px; }
+.win-row { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.win-row .badge { width: 40px; height: 40px; border-radius: 12px; }
+.win-row .badge svg { width: 21px; height: 21px; }
+.win-row .tile-title { font-size: 15.5px; }
+.win-row .tile-meta { margin-top: 5px; }
+.wins-list { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wins-list li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px; background: var(--good-bg); color: var(--good); font-weight: 650; font-size: 14.5px; line-height: 1.3; text-align: left; }
+.wins-list li svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- Les bases : une porte d'entrée douce ---------- */
+.bases { border-radius: var(--r-l); padding: 18px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.bases::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, color-mix(in srgb, var(--t) 22%, transparent), transparent 65%); }
+.bases > * { position: relative; }
+.bases-head { display: flex; align-items: center; gap: 12px; }
+.bases-head .badge { width: 46px; height: 46px; border-radius: 14px; }
+.bases-head .badge svg { width: 24px; height: 24px; }
+.bases-title { font-family: var(--font-round); font-size: 21px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.bases-sub { color: var(--ink-2); font-size: 14px; }
+.steps { display: flex; flex-direction: column; border-radius: var(--r-m); background: var(--glass-strong); border: 1px solid var(--glass-edge); padding: 4px; }
+.step { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; text-align: left; transition: background .15s; }
+.step + .step { border-top: 1px solid var(--hairline); }
+.step:active { background: var(--hairline); }
+.step:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.step .num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--t); background: color-mix(in srgb, var(--t) 16%, transparent); font-variant-numeric: tabular-nums; }
+.step .num svg { width: 16px; height: 16px; }
+.step.done .num { background: var(--good); color: #fff; }
+.step .tile-title { font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.essentiel { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 16.5px; line-height: 1.5; }
+.essentiel b { font-weight: 700; }
+@media (hover: hover) and (pointer: fine) {
+  .step:hover { background: var(--hairline); }
+}
+@media (min-width: 900px) {
+  .win-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 24px; }
+  .bases { padding: 24px; }
+  #v-base { max-width: 780px; margin: 0 auto; width: 100%; }
+  .essentiel { font-size: 17px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .flash { transition: none; }
   .blob, .view, .explain, .opt.bad.just { animation: none !important; }
@@ -471,6 +514,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 
     <div class="panel glass sync" id="sync-box" hidden aria-live="polite"></div>
 
+    <div class="wins glass" id="wins" hidden>
+      <h3>Tes progrès</h3>
+      <div class="win-rows" id="win-rows"></div>
+    </div>
+
     <div class="home-grid">
     <div class="col col-main">
     <div class="express glass" id="express">
@@ -480,6 +528,8 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
       </div>
       <div class="go-grid" id="express-list"></div>
     </div>
+
+    <div id="bases-list" class="stack"></div>
 
     <div class="section-title">Quiz détaillé</div>
     <div class="stack" id="domain-list"></div>
@@ -563,10 +613,11 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
           <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"/>
           <circle class="val" id="r-ring" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
         </svg>
-        <div class="num"><strong id="r-note"></strong><span>sur 20</span></div>
+        <div class="num"><strong id="r-note"></strong><span id="r-on">sur 20</span></div>
       </div>
       <h2 id="r-title"></h2>
       <p id="r-text"></p>
+      <ul class="wins-list" id="r-wins" hidden></ul>
     </div>
     <div class="stack result-actions">
       <button class="btn primary" type="button" id="btn-redo-miss">Refaire mes erreurs</button>
@@ -576,7 +627,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     </div>
 
     <div class="col col-side">
-    <div class="section-title">Par chapitre</div>
+    <div class="section-title" id="r-chapters-title">Par chapitre</div>
     <div class="chapters glass" id="r-chapters"></div>
 
     <div class="section-title" id="r-miss-title">À revoir</div>
@@ -669,6 +720,23 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     </div>
   </section>
 
+  <!-- LES BASES : UNE ÉTAPE -->
+  <section class="view" id="v-base" hidden>
+    <div class="topbar">
+      <button class="icon-btn glass" type="button" data-go="home" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2 id="b-title"></h2>
+    </div>
+    <div class="panel glass">
+      <span class="qtag" id="b-tag"></span>
+      <h3>L'essentiel, en clair</h3>
+      <ul class="essentiel" id="b-list"></ul>
+    </div>
+    <div class="stack">
+      <button class="btn primary" type="button" id="b-start"></button>
+      <button class="btn soft glass" type="button" id="b-next" hidden></button>
+    </div>
+  </section>
+
   <!-- POINTS FAIBLES -->
   <section class="view" id="v-weak" hidden>
     <div class="topbar">
@@ -686,6 +754,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
 
 <script src="domaines.js"></script>
 <script src="revisions.js"></script>
+<script src="bases.js"></script>
 <script type="module">
   // La synchro est facultative : si elle ne charge pas (hors ligne), le quiz marche quand même.
   import("./sync.js").then(function (m) { m.mount(window.quizApp); }).catch(function () {});
@@ -696,7 +765,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   var DOMAINES = window.DOMAINES || [];
   var MIX = { id: "tout", nom: "Tous les domaines", sousTitre: "Questions mélangées de tous tes cours", teinte: "#ff8a5c", mix: true };
   var WEAK = { id: "faibles", nom: "Mes points faibles", teinte: "#7a6cf0", mix: true };
-  var CARTES = window.CARTES || {}, CAS = window.CAS || {};
+  var CARTES = window.CARTES || {}, CAS = window.CAS || {}, BASES = window.BASES || {};
 
   /* ---------- Données ---------- */
   var ALL = [];           // toutes les questions, avec id stable
@@ -710,13 +779,29 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     });
   });
 
+  // Les bases : des étapes (une par chapitre) avec l'essentiel et des questions simples.
+  // Leurs questions restent à part : elles ne comptent ni dans les quiz, ni dans les points faibles.
+  var STEPS = {};         // "sante" -> [étapes]
+  DOMAINES.forEach(function (d) {
+    (BASES[d.id] || []).forEach(function (st, i) {
+      if (!CHAP[d.id + ":" + st.c]) return;
+      var step = { key: d.id + ":" + st.c, dom: d, i: i, titre: st.titre, essentiel: st.essentiel || [], items: [] };
+      st.questions.forEach(function (q, k) {
+        step.items.push({ id: d.id + ":b:" + st.c + ":" + (k + 1), dom: d, chap: step.key, base: true, raw: q });
+      });
+      (STEPS[d.id] || (STEPS[d.id] = [])).push(step);
+    });
+  });
+
   /* ---------- Mémoire (dans ce navigateur, et dans le compte si on est connecté) ---------- */
   var KEY = "quiz-chloe-v1"; // nom d'origine gardé : la progression déjà enregistrée reste
   // missed : questions ratées · last : dernier score par domaine · stats : réussite par chapitre
   // drafts : brouillons des cas pratiques · cases : points de grille obtenus
+  // hist : notes des quiz par domaine (une entrée par quiz) · fixed : erreurs corrigées (question -> date)
+  //   Ces deux-là ne font que s'ajouter : la fusion de deux appareils garde les entrées des deux.
   // t : date du dernier changement de chaque entrée (« missed:eco:aff:3 » -> horodatage),
   //     pour fusionner deux appareils sans perdre ni ressusciter une erreur corrigée.
-  var SECTIONS = ["missed", "last", "stats", "drafts", "cases"];
+  var SECTIONS = ["missed", "last", "stats", "drafts", "cases", "hist", "fixed"];
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -781,11 +866,18 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     touch("stats", chap);
     if (st.n >= 30) { st.n = 15; st.ok = Math.round(st.ok / 2); } // les réponses récentes comptent plus
   }
+  // Les questions des bases ont leurs propres stats, pour ne pas fausser celles des chapitres
+  function statKey(item) { return item.base ? "b:" + item.chap : item.chap; }
+  // Une erreur passée qui devient juste : on la compte comme corrigée
+  function markRight(item) {
+    if (store.missed[item.id]) { store.fixed[item.id] = Date.now(); if (run) run.fixed++; }
+    delete store.missed[item.id];
+  }
   function missedIn(list) { return list.filter(function (q) { return store.missed[q.id]; }); }
   function poolOf(dom) { return dom.id === "tout" ? ALL : ALL.filter(function (q) { return q.dom === dom; }); }
 
   /* ---------- Navigation ---------- */
-  var views = ["home", "setup", "quiz", "result", "pick", "cards", "cases", "case", "weak"];
+  var views = ["home", "setup", "quiz", "result", "pick", "cards", "cases", "case", "weak", "base"];
   function show(name) {
     views.forEach(function (v) { $("v-" + v).hidden = v !== name; });
     var a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); // le focus ne reste pas sur un bouton caché
@@ -835,7 +927,9 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   }
   function startExpress(dom) { start(shuffle(poolOf(dom)).slice(0, 20), dom, false, true); }
   function renderHome() {
+    renderWins();
     renderExpress();
+    renderBases();
     var list = $("domain-list");
     list.innerHTML = "";
     DOMAINES.concat(DOMAINES.length > 1 ? [MIX] : []).forEach(function (dom) {
@@ -936,7 +1030,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     if (!list.length) return;
     stopTimer();
     mode = mode || (errorsOnly ? "errors" : express ? "express" : "quiz");
-    run = { list: list, i: 0, good: 0, answers: [], dom: dom, mode: mode, errorsOnly: mode === "errors" || mode === "weak", express: mode === "express", exam: mode === "exam", picks: [], preps: [] };
+    run = { list: list, i: 0, good: 0, answers: [], dom: dom, mode: mode, errorsOnly: mode === "errors" || mode === "weak", express: mode === "express", exam: mode === "exam", picks: [], preps: [], fixed: 0, mastered0: masteredKeys() };
     if (run.exam) {
       run.minutes = list.length;
       run.t0 = Date.now();
@@ -1054,9 +1148,9 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   }
   function reveal(item, ok, p) {
     touch("missed", item.id);
-    if (ok) { run.good++; delete store.missed[item.id]; }
+    if (ok) { run.good++; markRight(item); }
     else { store.missed[item.id] = 1; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
-    bump(item.chap, ok);
+    bump(statKey(item), ok);
     save();
     run.answers.push({ item: item, ok: ok, goodText: goodText(p) });
     var ex = $("q-explain");
@@ -1097,7 +1191,7 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
   function quit() {
     if (run && run.exam) { if (run.picks.some(function (x) { return x != null; })) finishExam(); else { stopTimer(); show("pick"); } return; }
     if (run && run.answers.length) finish();
-    else show(run && run.mode === "weak" ? "weak" : run && run.express ? "home" : "setup");
+    else show(run && run.mode === "weak" ? "weak" : run && run.step ? "base" : run && run.express ? "home" : "setup");
   }
   $("btn-quit").addEventListener("click", quit);
   window.addEventListener("popstate", function () {
@@ -1115,9 +1209,9 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     run.answers = run.list.map(function (item, k) {
       var p = run.preps[k] || prep(item), pick = run.picks[k];
       var blank = pick == null || (p.kind === "multi" && !pick.length), ok = !blank && isRight(p, pick);
-      if (ok) delete store.missed[item.id]; else store.missed[item.id] = 1;
+      if (ok) markRight(item); else store.missed[item.id] = 1;
       touch("missed", item.id);
-      if (!blank || k < run.i) bump(item.chap, ok);
+      if (!blank || k < run.i) bump(statKey(item), ok);
       return { item: item, ok: ok, blank: blank, goodText: goodText(p), pickText: blank ? "" : p.kind === "multi" ? pick.slice().sort().map(function (k) { return p.opts[k]; }).join(" · ") : p.opts[pick] };
     });
     save();
@@ -1129,9 +1223,13 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     stopTimer();
     var n = run.answers.length, good = run.answers.filter(function (a) { return a.ok; }).length;
     var note = n ? good / n * 20 : 0;
-    var lastKey = run.exam ? "exam:" + run.dom.id : run.mode === "weak" ? null : run.dom.id;
+    var wins = winsOf(note, n);
+    var lastKey = run.exam ? "exam:" + run.dom.id : run.mode === "weak" || run.mode === "bases" ? null : run.dom.id;
     if (!run.errorsOnly && lastKey) { store.last[lastKey] = { note: Math.round(note * 10) / 10, date: Date.now() }; touch("last", lastKey); save(); }
-    $("r-note").textContent = fr(note);
+    // Les bases : on compte les bonnes réponses (« 4 sur 6 ») plutôt qu'une note sur 20
+    var bases = run.mode === "bases" || !!run.step;
+    $("r-note").textContent = bases ? good : fr(note);
+    $("r-on").textContent = "sur " + (bases ? n : 20);
     var ring = $("r-ring");
     ring.style.strokeDashoffset = 326.7;
     requestAnimationFrame(function () { requestAnimationFrame(function () { ring.style.strokeDashoffset = 326.7 * (1 - note / 20); }); });
@@ -1141,6 +1239,10 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     else if (note >= 12) { t = "Bonne base"; txt = "Il reste quelques points à consolider. Relis les explications ci-dessous, puis refais tes erreurs."; }
     else if (note >= 8) { t = "Les bases sont là"; txt = "Les erreurs ci-dessous sont exactement ce qu'il faut revoir. Refais-les jusqu'à ce qu'elles passent au vert."; }
     else { t = "On reprend tranquillement"; txt = "Chaque erreur faite ici est une erreur de moins à l'examen. Lis les explications, ouvre la fiche du chapitre, puis refais tes erreurs."; }
+    if (run.mode === "bases") {
+      if (good / n >= 0.8) { t = "Étape acquise"; txt = run.step.i + 1 < STEPS[run.step.dom.id].length ? "Tu peux passer à l'étape suivante." : "Tu as fait le tour des bases. Essaie un quiz express pour voir ce que ça donne sur les questions du cours."; }
+      else { t = "C'est en route"; txt = "Relis l'essentiel de l'étape et les explications ci-dessous, puis refais les questions ratées : elles passent vite au vert."; }
+    }
     if (run.exam) {
       var blanks = run.answers.filter(function (a) { return a.blank; }).length;
       var sec = Math.round(run.used / 1000), m = Math.floor(sec / 60);
@@ -1149,12 +1251,15 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     }
     $("r-title").textContent = good + " bonne" + (good > 1 ? "s" : "") + " réponse" + (good > 1 ? "s" : "") + " sur " + n + " · " + t;
     $("r-text").textContent = txt;
+    $("r-wins").innerHTML = wins.map(function (w) { return "<li>" + STAR + "<span>" + esc(w) + "</span></li>"; }).join("");
+    $("r-wins").hidden = !wins.length;
 
     var by = {}, order = [];
     run.answers.forEach(function (a) {
       if (!by[a.item.chap]) { by[a.item.chap] = { ok: 0, n: 0 }; order.push(a.item.chap); }
       by[a.item.chap].n++; if (a.ok) by[a.item.chap].ok++;
     });
+    $("r-chapters-title").hidden = $("r-chapters").hidden = bases; // une seule étape : rien à comparer
     $("r-chapters").innerHTML = order.map(function (k) {
       var c = by[k], pct = c.ok / c.n, ch = CHAP[k];
       var col = pct >= 0.75 ? "var(--good)" : pct >= 0.5 ? "#e7a43a" : "var(--bad)";
@@ -1172,14 +1277,16 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
         '<div class="body">' + mine + '<span class="ans">' + nb(esc(a.goodText)) + '</span><span>' + nb(a.item.raw.e) + '</span></div></details>';
     }).join("");
     run.missList = miss.map(function (a) { return a.item; });
-    $("btn-again").textContent = run.express ? "Encore 20 questions" : run.exam ? "Nouvel examen blanc" : run.mode === "weak" ? "Encore mes points faibles" : "Nouveau quiz";
+    $("btn-again").textContent = run.express ? "Encore 20 questions" : run.exam ? "Nouvel examen blanc" : run.mode === "weak" ? "Encore mes points faibles" : run.mode === "bases" ? (nextStep(run.step) && good / n >= 0.8 ? "Étape suivante" : "Revoir l'essentiel de l'étape") : run.step ? "Revoir l'essentiel de l'étape" : "Nouveau quiz";
     show("result");
   }
-  $("btn-redo-miss").addEventListener("click", function () { start(shuffle(run.missList), run.dom, true); });
+  $("btn-redo-miss").addEventListener("click", function () { var st = run.step; start(shuffle(run.missList), run.dom, true); if (run && st) run.step = st; });
   $("btn-again").addEventListener("click", function () {
     if (run.express) startExpress(run.dom);
     else if (run.exam) startExam(run.dom);
     else if (run.mode === "weak") startWeak();
+    else if (run.step && run.mode !== "bases") openStep(run.step);
+    else if (run.mode === "bases") openStep(nextStep(run.step) && run.good / run.answers.length >= 0.8 ? nextStep(run.step) : run.step);
     else openSetup(run.dom);
   });
 
@@ -1388,6 +1495,129 @@ textarea.draft:focus { outline: 3px solid color-mix(in srgb, var(--accent) 50%, 
     touch("drafts", curCase.key);
     save();
   });
+
+
+  /* ---------- Tes progrès : on ne montre que ce qui va bien ---------- */
+  // Rien ne s'affiche tant qu'il n'y a pas de progrès réel : pas de score qui baisse, pas de « 0 ».
+  var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+  function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
+  function histOf(domId) {
+    return Object.keys(store.hist).map(function (k) { return store.hist[k]; })
+      .filter(function (h) { return h && h.d === domId; })
+      .sort(function (a, b) { return a.at - b.at; });
+  }
+  function avg(list) { return list.reduce(function (s, h) { return s + h.n; }, 0) / list.length; }
+  // Chapitre maîtrisé : au moins 5 réponses et 80 % de réussite
+  function masteredKeys(domId) {
+    return Object.keys(CHAP).filter(function (k) {
+      var s = store.stats[k];
+      return (!domId || CHAP[k].dom.id === domId) && s && s.n >= 5 && s.ok / s.n >= 0.8;
+    });
+  }
+  function fixedCount(domId) {
+    return Object.keys(store.fixed).filter(function (k) { return k.indexOf(domId + ":") === 0; }).length;
+  }
+  function stepDone(step) { var b = store.last["base:" + step.key]; return !!(b && b.best >= 0.8); }
+  function nextStep(step) { return STEPS[step.dom.id][step.i + 1] || null; }
+  function domainOf(id) { for (var i = 0; i < DOMAINES.length; i++) if (DOMAINES[i].id === id) return DOMAINES[i]; return null; }
+
+  // Réussites du quiz qui vient de se terminer (et mise à jour de l'historique)
+  function winsOf(note, n) {
+    var wins = [], dom = domainOf(run.dom.id);
+    if (run.mode === "bases" && n === run.list.length) {
+      var key = "base:" + run.step.key, prev = store.last[key], ratio = run.good / n;
+      if (ratio >= 0.8 && !(prev && prev.best >= 0.8)) wins.push("Étape acquise : " + run.step.titre);
+      if (!prev || ratio > prev.best) { store.last[key] = { best: ratio, date: Date.now() }; touch("last", key); }
+    }
+    if (dom && !run.errorsOnly && n >= 10) {
+      var prior = histOf(dom.id);
+      var best = prior.reduce(function (m, h) { return Math.max(m, h.n); }, 0);
+      if (prior.length >= 2 && note > best) wins.push("Ton meilleur score en " + dom.nom.charAt(0).toLowerCase() + dom.nom.slice(1));
+      if (prior.length >= 3) {
+        var gain = note - avg(prior.slice(0, 2));
+        if (gain >= 2) wins.push("+" + fr(gain) + " points par rapport à tes débuts");
+      }
+      store.hist[Date.now().toString(36) + Math.random().toString(36).slice(2, 5)] = { d: dom.id, n: Math.round(note * 10) / 10, at: Date.now() };
+    }
+    if (run.fixed) wins.push(run.fixed > 1 ? run.fixed + " anciennes erreurs corrigées" : "Une ancienne erreur corrigée");
+    masteredKeys().filter(function (k) { return run.mastered0.indexOf(k) < 0; }).slice(0, 2)
+      .forEach(function (k) { wins.push("Chapitre maîtrisé : " + CHAP[k].nom); });
+    save();
+    return wins.slice(0, 3);
+  }
+
+  // Accueil : une ligne par domaine qui progresse, les domaines avec des bases (les plus difficiles) d'abord
+  function renderWins() {
+    var doms = DOMAINES.slice().sort(function (a, b) { return (STEPS[b.id] ? 1 : 0) - (STEPS[a.id] ? 1 : 0); });
+    var rows = [];
+    doms.forEach(function (d) {
+      var chips = [], h = histOf(d.id);
+      if (h.length >= 4) {
+        var first = avg(h.slice(0, 2)), recent = avg(h.slice(-3));
+        if (recent - first >= 1) chips.push("Moyenne passée de " + fr(first) + " à " + fr(recent) + "/20");
+      }
+      var fx = fixedCount(d.id);
+      if (fx >= 3) chips.push(plural(fx, "erreur corrigée", "erreurs corrigées"));
+      var m = masteredKeys(d.id).length;
+      if (m) chips.push(plural(m, "chapitre maîtrisé", "chapitres maîtrisés"));
+      var st = (STEPS[d.id] || []).filter(stepDone).length;
+      if (st) chips.push(st === STEPS[d.id].length ? "Toutes les bases acquises" : plural(st, "étape des bases acquise", "étapes des bases acquises"));
+      if (chips.length) rows.push('<div class="win-row"><span class="badge" style="--t:' + d.teinte + '">' + (ICON[d.id] || ICON.def) + '</span>' +
+        '<span class="tile-body"><span class="tile-title" style="display:block">' + esc(d.nom) + '</span><span class="tile-meta">' +
+        chips.map(function (c) { return '<span class="pill ok">' + esc(c) + '</span>'; }).join("") + '</span></span></div>');
+    });
+    $("win-rows").innerHTML = rows.slice(0, 3).join("");
+    $("wins").hidden = !rows.length;
+  }
+
+  /* ---------- Les bases ---------- */
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function renderBases() {
+    var box = $("bases-list");
+    box.innerHTML = "";
+    DOMAINES.forEach(function (d) {
+      var steps = STEPS[d.id];
+      if (!steps) return;
+      var card = document.createElement("div");
+      card.className = "bases glass";
+      card.style.setProperty("--t", d.teinte);
+      card.innerHTML = '<div class="bases-head"><span class="badge" style="--t:' + d.teinte + '">' + (ICON[d.id] || ICON.def) + '</span>' +
+        '<div><div class="bases-title">Les bases · ' + esc(d.nom) + '</div><div class="bases-sub">Reprendre depuis le début : l\'essentiel en clair, puis ' + steps[0].items.length + ' questions simples par étape</div></div></div>';
+      var list = document.createElement("div");
+      list.className = "steps";
+      steps.forEach(function (st) {
+        var b = document.createElement("button");
+        var done = stepDone(st);
+        b.type = "button"; b.className = "step" + (done ? " done" : "");
+        b.innerHTML = '<span class="num">' + (done ? CHECK : st.i + 1) + '</span><span class="tile-body"><span class="tile-title" style="display:block">' + esc(st.titre) + '</span></span>' + CHEV;
+        b.setAttribute("aria-label", "Étape " + (st.i + 1) + " : " + st.titre + (done ? ", acquise" : ""));
+        b.addEventListener("click", function () { openStep(st); });
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+      box.appendChild(card);
+    });
+  }
+  var curStep = null;
+  function openStep(st) {
+    curStep = st;
+    $("b-title").textContent = "Étape " + (st.i + 1) + " · " + st.titre;
+    var tag = $("b-tag");
+    tag.style.setProperty("--t", st.dom.teinte);
+    tag.textContent = "Les bases · " + st.dom.nom;
+    $("b-list").innerHTML = st.essentiel.map(function (x) { return "<li>" + nb(x) + "</li>"; }).join("");
+    $("b-start").textContent = "Je m'entraîne : " + st.items.length + " questions simples";
+    var nx = nextStep(st);
+    $("b-next").hidden = !(nx && stepDone(st));
+    $("b-next").textContent = nx ? "Étape suivante : " + nx.titre : "";
+    enter("base");
+  }
+  $("b-start").addEventListener("click", function () { startStep(curStep); });
+  $("b-next").addEventListener("click", function () { var nx = nextStep(curStep); if (nx) openStep(nx); });
+  function startStep(st) {
+    start(shuffle(st.items), { id: "bases:" + st.dom.id, nom: "Les bases", teinte: st.dom.teinte }, false, false, "bases");
+    if (run) run.step = st;
+  }
 
   /* ---------- Mes points faibles ---------- */
   // Un chapitre est fragile quand on y a répondu au moins 3 fois avec moins de 80 % de réussite.
