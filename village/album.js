@@ -9,7 +9,7 @@
    ========================================================= */
 window.Album = (() => {
 
-// c = commun, r = rare, l = légendaire. Une page par région du monde.
+// c = commun, r = rare, l = légendaire. Une page par région du monde, 20 animaux par page.
 const PAGES = [
   { id: "afrique", name: "Afrique", color: "#E9A23B", list: [
     ["lion", "Lion", "c", "Son rugissement s'entend à 8 kilomètres !"],
@@ -22,6 +22,16 @@ const PAGES = [
     ["gorille", "Gorille", "r", "Il construit chaque soir un nid de feuilles pour dormir."],
     ["rhinoceros", "Rhinocéros", "r", "Sa corne est faite de la même matière que nos ongles."],
     ["okapi", "Okapi", "l", "Il ressemble à un zèbre, mais c'est un cousin de la girafe !"],
+    ["autruche", "Autruche", "c", "Le plus grand oiseau du monde : son œuf pèse autant que 24 œufs de poule."],
+    ["crocodile", "Crocodile du Nil", "c", "Il peut rester une heure sous l'eau sans respirer."],
+    ["flamant-rose", "Flamant rose", "c", "Il est rose parce qu'il mange de petites crevettes roses."],
+    ["babouin", "Babouin", "c", "Les babouins vivent en grandes troupes de plus de 50."],
+    ["gnou", "Gnou", "c", "Chaque année, plus d'un million de gnous traversent la savane ensemble."],
+    ["phacochere", "Phacochère", "c", "Il s'agenouille sur ses pattes avant pour brouter l'herbe."],
+    ["hyene", "Hyène tachetée", "r", "Son cri ressemble à un fou rire."],
+    ["lemurien", "Maki catta", "r", "Ce lémurien de Madagascar prend des bains de soleil, bras écartés."],
+    ["chimpanze", "Chimpanzé", "r", "Il utilise des bâtons pour attraper des termites."],
+    ["pangolin", "Pangolin", "l", "Couvert d'écailles, il se roule en boule comme un artichaut."],
   ]},
   { id: "asie", name: "Asie", color: "#E0614F", list: [
     ["tigre", "Tigre", "c", "Le plus grand des félins, et il adore nager."],
@@ -34,6 +44,16 @@ const PAGES = [
     ["leopard-des-neiges", "Panthère des neiges", "r", "Elle s'enroule dans sa longue queue comme dans une écharpe."],
     ["tarsier", "Tarsier", "r", "Chacun de ses yeux est aussi gros que son cerveau."],
     ["panda-roux", "Panda roux", "l", "Il dort roulé en boule dans les arbres, la queue sur le nez."],
+    ["elephant-asie", "Éléphant d'Asie", "c", "Ses oreilles sont plus petites que celles de son cousin d'Afrique."],
+    ["buffle", "Buffle d'eau", "c", "Il adore se rouler dans la boue pour se rafraîchir."],
+    ["gibbon", "Gibbon", "c", "Il se balance de branche en branche plus vite qu'on ne court."],
+    ["grue", "Grue du Japon", "c", "Les couples dansent ensemble en sautant et en battant des ailes."],
+    ["cobra", "Cobra royal", "c", "Quand il a peur, il se dresse et déploie son capuchon."],
+    ["faisan", "Faisan doré", "c", "Ses plumes brillent de rouge, de jaune et d'orange."],
+    ["loris", "Loris lent", "r", "Il se déplace tout doucement la nuit, avec ses grands yeux ronds."],
+    ["tapir", "Tapir malais", "r", "Son petit a un pelage rayé et tacheté, comme une pastèque !"],
+    ["binturong", "Binturong", "r", "On dit qu'il sent le pop-corn !"],
+    ["komodo", "Dragon de Komodo", "l", "C'est le plus grand lézard du monde : 3 mètres de long."],
   ]},
   { id: "europe", name: "Europe", color: "#5DBB3A", list: [
     ["renard", "Renard roux", "c", "Il entend une souris gratter sous la neige."],
@@ -46,6 +66,16 @@ const PAGES = [
     ["chouette", "Chouette effraie", "r", "Elle vole sans faire aucun bruit."],
     ["bouquetin", "Bouquetin", "r", "Il grimpe sur des falaises presque à pic."],
     ["lynx", "Lynx", "l", "On le reconnaît aux petites touffes de poils sur ses oreilles."],
+    ["blaireau", "Blaireau", "c", "Il creuse des terriers avec plein de chambres et de couloirs."],
+    ["lapin", "Lapin de garenne", "c", "Il tape le sol avec ses pattes arrière pour prévenir d'un danger."],
+    ["chamois", "Chamois", "c", "Il saute de rocher en rocher dans la montagne."],
+    ["marmotte", "Marmotte", "c", "Elle dort tout l'hiver, jusqu'à six mois d'affilée."],
+    ["martin-pecheur", "Martin-pêcheur", "c", "Il plonge comme une flèche pour attraper un poisson."],
+    ["rainette", "Rainette verte", "c", "Ses doigts collants lui permettent de grimper aux feuilles."],
+    ["loutre", "Loutre d'Europe", "r", "Elle joue souvent à glisser sur la berge."],
+    ["aigle", "Aigle royal", "r", "Il voit un lapin à plus de 2 kilomètres."],
+    ["castor", "Castor", "r", "Il construit des barrages avec des branches qu'il coupe avec ses dents."],
+    ["ours-brun", "Ours brun", "l", "Il peut sentir de la nourriture à plusieurs kilomètres."],
   ]},
   { id: "ameriques", name: "Amériques", color: "#4B92CC", list: [
     ["bison", "Bison", "c", "Malgré sa taille, il peut courir aussi vite qu'un cheval."],
@@ -58,6 +88,16 @@ const PAGES = [
     ["pygargue", "Pygargue à tête blanche", "r", "Son nid peut peser autant qu'une voiture."],
     ["fourmilier", "Fourmilier géant", "r", "Il avale des milliers de fourmis par jour avec sa longue langue."],
     ["jaguar", "Jaguar", "l", "Contrairement à la plupart des chats, il adore l'eau."],
+    ["alligator", "Alligator", "c", "Il a environ 80 dents qui repoussent quand elles tombent."],
+    ["colibri", "Colibri", "c", "Le plus petit oiseau du monde : ses ailes battent 50 fois par seconde."],
+    ["mouffette", "Mouffette", "c", "Quand elle a peur, elle lance un jet qui sent très mauvais."],
+    ["capybara", "Capybara", "c", "Le plus gros rongeur du monde, et il nage très bien."],
+    ["tatou", "Tatou", "c", "Sa carapace est faite de plaques, comme une armure."],
+    ["pelican", "Pélican brun", "c", "Il pêche avec la grande poche sous son bec."],
+    ["puma", "Puma", "r", "Il saute plus haut qu'une maison d'un étage."],
+    ["loup-a-criniere", "Loup à crinière", "r", "Il a de très longues pattes, comme s'il marchait sur des échasses."],
+    ["dendrobate", "Grenouille dendrobate", "r", "Ses couleurs vives préviennent : « Ne me mange pas ! »"],
+    ["condor", "Condor des Andes", "l", "Ses ailes ouvertes mesurent plus de 3 mètres."],
   ]},
   { id: "oceanie", name: "Océanie", color: "#C68548", list: [
     ["kangourou", "Kangourou", "c", "Son bébé grandit bien au chaud dans sa poche."],
@@ -70,6 +110,16 @@ const PAGES = [
     ["diable", "Diable de Tasmanie", "r", "Il pousse des cris effrayants la nuit."],
     ["casoar", "Casoar", "r", "Il porte un grand casque sur la tête."],
     ["ornithorynque", "Ornithorynque", "l", "Il a un bec de canard et il pond des œufs !"],
+    ["dingo", "Dingo", "c", "Ce chien sauvage d'Australie ne sait pas aboyer, il hurle."],
+    ["wallaby", "Wallaby", "c", "C'est un petit cousin du kangourou."],
+    ["loriquet", "Loriquet arc-en-ciel", "c", "Ce perroquet a toutes les couleurs de l'arc-en-ciel."],
+    ["dragon-barbu", "Dragon barbu", "c", "Il gonfle sa « barbe » épineuse pour impressionner."],
+    ["phalanger", "Phalanger-renard", "c", "Il vit la nuit et dort le jour dans un trou d'arbre."],
+    ["roussette", "Roussette", "c", "Cette grande chauve-souris mange des fruits."],
+    ["echidne", "Échidné", "r", "Comme l'ornithorynque, il pond des œufs !"],
+    ["kea", "Kéa", "r", "Ce perroquet des montagnes est très curieux et très malin."],
+    ["oiseau-lyre", "Oiseau-lyre", "r", "Il imite tous les sons qu'il entend, même un appareil photo !"],
+    ["quokka", "Quokka", "l", "On l'appelle l'animal le plus souriant du monde."],
   ]},
   { id: "oceans", name: "Océans et pôles", color: "#2E86AB", list: [
     ["dauphin", "Dauphin", "c", "Chaque dauphin a son propre sifflement, comme un prénom."],
@@ -82,6 +132,16 @@ const PAGES = [
     ["morse", "Morse", "r", "Il se sert de ses défenses pour sortir de l'eau."],
     ["baleine", "Baleine à bosse", "r", "Elle chante des chansons qui durent des heures."],
     ["ours-polaire", "Ours polaire", "l", "Sous sa fourrure blanche, sa peau est noire."],
+    ["meduse", "Méduse", "c", "Elle n'a ni cerveau ni cœur, et elle existe depuis plus longtemps que les dinosaures."],
+    ["etoile-de-mer", "Étoile de mer", "c", "Si elle perd un bras, il repousse."],
+    ["crabe", "Crabe", "c", "Il marche de côté sur ses huit pattes."],
+    ["otarie", "Otarie", "c", "Contrairement au phoque, elle a de petites oreilles et marche sur ses nageoires."],
+    ["macareux", "Macareux moine", "c", "On l'appelle le perroquet de mer à cause de son bec coloré."],
+    ["beluga", "Béluga", "r", "Cette baleine blanche siffle et chante, on l'appelle le canari des mers."],
+    ["hippocampe", "Hippocampe", "r", "Chez lui, c'est le papa qui porte les bébés."],
+    ["raie-manta", "Raie manta", "r", "Elle « vole » sous l'eau avec ses grandes nageoires."],
+    ["requin-baleine", "Requin-baleine", "r", "Le plus gros poisson du monde, mais il ne mange que du plancton."],
+    ["narval", "Narval", "l", "Sa longue corne torsadée est en fait une dent !"],
   ]},
 ];
 const RARITY = {
@@ -91,7 +151,7 @@ const RARITY = {
 };
 const STICKERS = {};
 PAGES.forEach((page, pi) => page.list.forEach(([id, name, rarity, fact], i) => {
-  STICKERS[id] = { id, name, rarity, fact, page: pi, num: pi * 10 + i + 1 };
+  STICKERS[id] = { id, name, rarity, fact, page: pi, num: pi * 20 + i + 1 };
 }));
 const ALL = Object.values(STICKERS);
 const TOTAL = ALL.length;
@@ -199,7 +259,7 @@ function renderAlbum() {
     b.className = "album-tab" + (i === pageIndex ? " active" : "") + (hasPage(i) ? " done" : "");
     b.style.setProperty("--c", p.color);
     const n = p.list.filter(([id]) => isStuck(id)).length;
-    b.innerHTML = `<span>${p.name}</span><small>${n}/10</small>`;
+    b.innerHTML = `<span>${p.name}</span><small>${n}/${p.list.length}</small>`;
     b.addEventListener("click", () => { if (sticking) return; SOUND.tap(); pageIndex = i; renderAlbum(); });
     tabs.appendChild(b);
   });
@@ -303,9 +363,10 @@ function stickOne(card, item) {
     }
     // Une page complète : grosse récompense
     const pi = s.page, page = PAGES[pi];
-    const pageNow = !item.double && hasPage(pi) && !a.pagesDone.includes(page.id);
+    const key = `${page.id}-${page.list.length}`;
+    const pageNow = !item.double && hasPage(pi) && !a.pagesDone.includes(key);
     if (pageNow) {
-      a.pagesDone.push(page.id);
+      a.pagesDone.push(key);
       if (isPetitMode()) { if (window.Petit?.data) Petit.data().seeds += 5; }
       else state.stars += 10;
     }

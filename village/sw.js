@@ -5,7 +5,7 @@
    images sont mises en cache dès l'installation. La sauvegarde
    du monde est dans localStorage, elle n'est jamais touchée ici.
    ========================================================= */
-const CACHE = "petit-monde-v33";
+const CACHE = "petit-monde-v34";
 const FILES = [
   "./", "index.html", "style.css", "personnage.js", "app.js", "maternelle.js", "album.js", "album-credits.js", "fonts/andika-400.woff2", "fonts/andika-700.woff2", "fonts/cursive-fr.woff2", "manifest.json", "icons/icon-192.png",
   "img/baby_chick.png", "img/bank.png", "img/bear.png", "img/blossom.png",
