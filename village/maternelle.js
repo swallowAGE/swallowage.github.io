@@ -125,12 +125,12 @@ function data() {
   p.total = p.total || 0;
   p.section = p.section || "ms";
   p.script = p.script || "caps";
-  // Les petits font des parties courtes : 10 cœurs par défaut au lieu de 5 (réglable par les parents)
-  if (!p.energy10) {
-    p.energy10 = true;
-    if (state.settings.energyMax <= 5) {
-      state.energy.value = Math.min(10, state.energy.value + 10 - state.settings.energyMax);
-      state.settings.energyMax = 10;
+  // 5 cœurs, comme le grand village (Claire, 5/12). Les profils montés à 10 par défaut y reviennent une fois.
+  if (p.energy10 && !p.energy5) {
+    p.energy5 = true;
+    if (state.settings.energyMax === 10) {
+      state.settings.energyMax = 5;
+      state.energy.value = Math.min(5, state.energy.value);
     }
   }
   return p;
