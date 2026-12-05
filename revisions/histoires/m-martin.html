@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le séjour de M. Martin · Révisions Cadre de santé</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="L'économie de la santé racontée en une histoire de cinq minutes.">
+<meta name="theme-color" content="#eef0ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121426" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+/* Même univers que le quiz : verre dépoli, couleurs douces, police système. */
+:root {
+  --bg: #eef0fb;
+  --ink: #1b1d2e;
+  --ink-2: #4c5069;
+  --ink-3: #8a8ea6;
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.82);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --hairline: rgba(27, 29, 46, 0.08);
+  --shadow: 0 10px 34px rgba(60, 64, 120, 0.14);
+  --accent: #5b5bf0;
+  --mark: rgba(91, 91, 240, 0.12);
+  --blob-1: #a9b8ff;
+  --blob-2: #f6b6d8;
+  --blob-3: #9ee3dc;
+  --blob-4: #ffd7a8;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-read: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101223;
+    --ink: #f1f2fb;
+    --ink-2: #c3c6de;
+    --ink-3: #8a8fb0;
+    --glass: rgba(40, 43, 72, 0.55);
+    --glass-strong: rgba(48, 51, 84, 0.85);
+    --glass-edge: rgba(255, 255, 255, 0.12);
+    --hairline: rgba(255, 255, 255, 0.08);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+    --accent: #9d9dff;
+    --mark: rgba(157, 157, 255, 0.16);
+    --blob-1: #3a3fb0;
+    --blob-2: #8a2f6f;
+    --blob-3: #1d6f72;
+    --blob-4: #7a4a1c;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+
+.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(70px); opacity: 0.7; }
+.b1 { background: var(--blob-1); top: -22vmax; left: -18vmax; animation: d1 26s ease-in-out infinite alternate; }
+.b2 { background: var(--blob-2); top: 8vmax; right: -26vmax; animation: d2 30s ease-in-out infinite alternate; }
+.b3 { background: var(--blob-3); bottom: -28vmax; left: -10vmax; animation: d3 34s ease-in-out infinite alternate; }
+.b4 { background: var(--blob-4); bottom: -20vmax; right: -14vmax; width: 44vmax; height: 44vmax; opacity: 0.5; animation: d1 38s ease-in-out infinite alternate-reverse; }
+@keyframes d1 { to { transform: translate(8vmax, 6vmax) scale(1.08); } }
+@keyframes d2 { to { transform: translate(-10vmax, 8vmax) scale(0.94); } }
+@keyframes d3 { to { transform: translate(7vmax, -8vmax) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .blob { animation: none; } html { scroll-behavior: auto; } }
+
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--glass-strong); }
+}
+
+/* Barre de progression de lecture */
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 5; transition: width .1s linear; }
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 680px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 40px) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+.back {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink-2);
+}
+.back:hover { color: var(--ink); }
+
+.hero { border-radius: 28px; padding: 26px 22px 22px; }
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-round); font-size: clamp(28px, 7vw, 40px); line-height: 1.1; margin: 8px 0 12px; letter-spacing: -.01em; }
+.lead { font-family: var(--font-read); font-size: 18px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pill { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--mark); color: var(--ink-2); }
+
+/* Sommaire : défile horizontalement sur téléphone */
+.toc { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.toc::-webkit-scrollbar { display: none; }
+.toc a { flex: none; font-size: 14px; font-weight: 600; padding: 9px 14px; border-radius: 999px; text-decoration: none; color: var(--ink-2); white-space: nowrap; }
+.toc a:hover { color: var(--ink); }
+.toc a.glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-strong); box-shadow: none; border-color: var(--hairline); }
+
+.chapter { border-radius: 24px; padding: 22px 22px 8px; scroll-margin-top: 16px; }
+.num { font-family: var(--font-round); font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+h2 { font-family: var(--font-round); font-size: 23px; line-height: 1.2; margin: 4px 0 12px; }
+.chapter p, .chapter li { font-family: var(--font-read); font-size: 18.5px; line-height: 1.65; }
+.chapter p { margin: 0 0 14px; }
+.chapter ul { margin: 0 0 14px; padding-left: 20px; }
+.chapter li { margin-bottom: 8px; }
+b { font-family: var(--font); font-weight: 650; font-size: .92em; background: var(--mark); padding: 1px 5px; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.recap { border-radius: 24px; padding: 22px; }
+.recap h2 { margin-bottom: 4px; }
+.recap .sub { color: var(--ink-3); font-size: 14px; margin: 0 0 14px; }
+.notions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 620px) { .notions { grid-template-columns: 1fr 1fr; } }
+.notion { border-radius: 16px; padding: 14px 15px; background: var(--glass-strong); border: 1px solid var(--hairline); }
+.notion .t { font-weight: 700; font-size: 15.5px; }
+.notion .d { font-size: 15px; line-height: 1.45; color: var(--ink-2); margin-top: 4px; }
+.notion .s { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-top: 8px; text-transform: uppercase; letter-spacing: .05em; }
+
+.end { text-align: center; font-size: 13px; color: var(--ink-3); padding: 8px 12px 0; line-height: 1.5; }
+
+@media (min-width: 760px) {
+  .page { padding-top: 40px; gap: 18px; }
+  .hero { padding: 36px 36px 30px; }
+  .chapter, .recap { padding: 28px 34px 14px; }
+  .recap { padding-bottom: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="sky" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<main class="page">
+  <a class="back glass" href="/revisions/">‹ Révisions</a>
+
+  <header class="hero glass">
+    <div class="kicker">Économie de la santé · cours raconté</div>
+    <h1>Le séjour de M.&nbsp;Martin</h1>
+    <p class="lead">Cinq minutes de lecture, pas une formule à apprendre. On suit un monsieur ordinaire depuis son cabinet médical jusqu'à son retour à la maison, et à chaque étape on regarde qui décide et qui paie. Les mots du cours sont <b>surlignés</b>, au moment où l'histoire en a besoin.</p>
+    <div class="meta"><span class="pill">≈ 5 min</span><span class="pill">7 chapitres</span><span class="pill">Séances 1 à 4</span></div>
+  </header>
+
+  <nav class="toc" aria-label="Chapitres">
+    <a class="glass" href="#c1">1. La hanche</a>
+    <a class="glass" href="#c2">2. Le chirurgien</a>
+    <a class="glass" href="#c3">3. Qui paie ?</a>
+    <a class="glass" href="#c4">4. Le code</a>
+    <a class="glass" href="#c5">5. L'enveloppe</a>
+    <a class="glass" href="#c6">6. La mutuelle</a>
+    <a class="glass" href="#c7">7. Le jardin</a>
+    <a class="glass" href="#recap">À retenir</a>
+  </nav>
+
+  <section class="chapter glass" id="c1">
+    <div class="num">Chapitre 1</div>
+    <h2>La hanche qui grince</h2>
+    <p>M. Martin a 72 ans. Retraité, jardinier du dimanche, il boite depuis des mois. Un mardi, il finit par aller voir son médecin traitant.</p>
+    <p>Avant même d'entrer, il fait déjà partie des statistiques du cours : la consommation de soins grimpe avec l'<b>âge</b>, et elle accélère vers 60 ans à l'hôpital, vers 70 ans en ville. Mais le facteur le plus fort, ce n'est pas l'âge, c'est l'<b>état de santé</b>. Une hanche usée, ça coûte plus cher qu'un anniversaire.</p>
+    <p>À la sortie, il paie sa consultation. La Sécu lui en rembourse la plus grande partie, mais pas tout : les 30 % qui restent, c'est le <b>ticket modérateur</b>. On y reviendra, il a une bonne raison d'exister.</p>
+  </section>
+
+  <section class="chapter glass" id="c2">
+    <div class="num">Chapitre 2</div>
+    <h2>« Vous savez mieux que moi, docteur »</h2>
+    <p>Le médecin l'envoie chez un chirurgien. Verdict : prothèse de hanche. M. Martin dit oui. Il n'a pas comparé les prix, il n'a pas demandé trois devis. Il ne saurait même pas dire si l'opération est vraiment nécessaire.</p>
+    <p>C'est exactement ce que dit <b>Arrow (1963)</b> : le marché des soins n'est pas un marché comme les autres.</p>
+    <ul>
+      <li>Le chirurgien en sait beaucoup plus que lui : c'est l'<b>asymétrie d'information</b>.</li>
+      <li>M. Martin ne choisit pas seul la quantité de soins : c'est l'offreur qui la décide en partie. <b>Evans (1974)</b> appelle ça la <b>demande induite</b>.</li>
+      <li>Une opération est un <b>bien de confiance</b> : même après, il ne saura jamais vraiment si elle s'imposait. Rien à voir avec des lunettes qu'on compare en vitrine.</li>
+    </ul>
+    <p>Comme le patient ne peut pas jouer le rôle de l'acheteur malin, le marché tout seul ne marche pas. L'État intervient, et un troisième personnage entre en scène : le <b>financeur</b>. Le marché des soins se joue à trois : le patient, celui qui soigne, et celui qui paie.</p>
+  </section>
+
+  <section class="chapter glass" id="c3">
+    <div class="num">Chapitre 3</div>
+    <h2>Qui paie ? Tout le monde, un peu</h2>
+    <p>Ce financeur, pour M. Martin, c'est d'abord la <b>Sécurité sociale</b>, née de l'ordonnance du 4 octobre 1945. Plus précisément sa <b>branche maladie</b>, gérée par la <b>CNAM</b>.</p>
+    <p>D'où vient l'argent ? De ceux qui travaillent, par leurs <b>cotisations</b>, et de plus en plus de l'impôt, surtout la <b>CSG</b> (créée en 1991). En 1981, les cotisations faisaient 77 % des ressources de la protection sociale ; en 2022, 54 %.</p>
+    <p>C'est pour ça que la France est dite <b>mixte</b> : au départ <b>bismarckienne</b> (on est couvert parce qu'on a cotisé), elle se rapproche de <b>Beveridge</b> (tout le monde couvert, financé par l'impôt).</p>
+    <p>Quand la voisine de 35 ans, en pleine forme, cotise pour la hanche de M. Martin, c'est de la <b>redistribution horizontale</b> : des bien-portants vers les malades, quel que soit le revenu. Pas verticale : ce n'est pas une affaire de riches et de pauvres.</p>
+  </section>
+
+  <section class="chapter glass" id="c4">
+    <div class="num">Chapitre 4</div>
+    <h2>Le séjour devient un code</h2>
+    <p>M. Martin est opéré. Pendant qu'il se repose, quelqu'un travaille sur son dossier : son séjour est <b>codé dans le PMSI</b> (le diagnostic en CIM-10, l'opération en CCAM), puis <b>groupé en GHM</b>, un groupe de séjours qui se ressemblent médicalement et coûtent à peu près pareil.</p>
+    <p>Ce GHM correspond à un tarif, le <b>GHS</b>. C'est ce que l'Assurance maladie verse à l'hôpital pour le séjour de M. Martin, qu'il reste un jour de plus ou de moins. C'est ça, la <b>T2A</b> (tarification à l'activité, depuis 2004) : on paie le séjour, selon ce qu'on a soigné.</p>
+    <p>Avant, c'était différent. Jusqu'en 1983, le <b>prix de journée</b> payait chaque jour passé à l'hôpital : de quoi pousser à garder les patients plus longtemps. Puis la <b>dotation globale</b> donnait une enveloppe fixe, sans lien avec l'activité. Chaque mode de paiement envoie un signal ; la T2A, elle, pousse à faire du volume.</p>
+    <p>Et si M. Martin avait eu une complication et était resté bien plus longtemps que prévu ? Au-delà d'une <b>borne haute</b>, l'hôpital touche un supplément par journée. Le forfait ne couvre pas tout.</p>
+  </section>
+
+  <section class="chapter glass" id="c5">
+    <div class="num">Chapitre 5</div>
+    <h2>L'enveloppe votée à Paris</h2>
+    <p>Mais d'où sort le montant du GHS ? D'une grande enveloppe, l'<b>ONDAM</b> (objectif national de dépenses d'assurance maladie), votée chaque année par le Parlement depuis les <b>ordonnances Juppé de 1996</b>. C'est un <b>objectif, pas un plafond</b>.</p>
+    <p>Pourquoi une enveloppe ? Parce que les dépenses de santé augmentent plus vite que la richesse du pays : progrès technique, vieillissement, prix des soins… Avant, on remboursait ce qui était demandé. Depuis 1996, on raisonne en <b>logique d'enveloppe</b>.</p>
+    <p>Petit piège : si tous les hôpitaux opèrent plus de hanches, l'enveloppe ne grossit pas pour autant. L'année suivante, les tarifs baissent pour tout le monde. C'est l'<b>effet hamster</b> : faire plus d'activité est gagnant pour un hôpital seul, perdant pour tous.</p>
+    <p>L'hôpital, c'est le premier poste de la <b>CSBM</b> (consommation de soins et biens médicaux) : près de la moitié.</p>
+  </section>
+
+  <section class="chapter glass" id="c6">
+    <div class="num">Chapitre 6</div>
+    <h2>Ce qui reste, et la mutuelle</h2>
+    <p>La Sécu ne paie pas absolument tout. Il reste à M. Martin une somme par jour passé à l'hôpital, le <b>forfait journalier</b>. C'est là qu'intervient sa <b>mutuelle</b>, ce que le cours appelle une <b>OCAM</b> (organisme complémentaire d'assurance maladie).</p>
+    <p>Son contrat est <b>responsable et solidaire</b> : il doit prendre en charge le ticket modérateur et le forfait journalier, et il ne lui a posé aucune question sur sa santé avant de l'assurer. En échange, la mutuelle paie moins de taxes.</p>
+    <p>Comme il est retraité, M. Martin a un <b>contrat individuel</b> : sa prime dépend de son âge. Sa fille, salariée, a un <b>contrat collectif</b> par son employeur, qui en paie une partie (58 % en moyenne). Pourquoi l'employeur ? Parce qu'un groupe de salariés est en moyenne en bonne santé : on évite l'<b>anti-sélection</b>, ce risque d'une mutuelle qui n'attirerait que les gens déjà malades.</p>
+    <p>Et le ticket modérateur du chapitre 1 ? Il lutte contre l'<b>aléa moral</b> : quand on est très bien assuré, on a tendance à consommer plus. Faire payer un peu le patient (ticket modérateur, franchise, co-paiement) le responsabilise. Avec une limite : ça pèse surtout sur les plus pauvres.</p>
+  </section>
+
+  <section class="chapter glass" id="c7">
+    <div class="num">Chapitre 7</div>
+    <h2>Retour au jardin</h2>
+    <p>Trois mois plus tard, M. Martin taille ses rosiers. Sa hanche a coûté cher, mais presque pas à lui. En France, la Sécu finance près de 80 % de la CSBM, les mutuelles autour de 12 %, et le <b>reste à charge</b> des ménages tombe à 6,5 % en 2020 : le plus faible d'Europe.</p>
+    <p>Au fond, toute l'histoire tient en une phrase de <b>Robbins (1932)</b> : l'économie, c'est faire des choix quand les moyens sont rares. Chaque acteur que M. Martin a croisé, du chirurgien au Parlement, fait ce choix à sa façon.</p>
+  </section>
+
+  <section class="recap glass" id="recap">
+    <h2>Les notions croisées en route</h2>
+    <p class="sub">Une phrase chacune, dans l'ordre de l'histoire.</p>
+    <div class="notions">
+      <div class="notion"><div class="t">Ticket modérateur</div><div class="d">La part du coût laissée au patient, par exemple 30 % d'une consultation.</div><div class="s">Séance 4</div></div>
+      <div class="notion"><div class="t">Asymétrie d'information, demande induite</div><div class="d">Le médecin en sait plus et décide en partie de la quantité de soins (Evans, 1974).</div><div class="s">Séance 2</div></div>
+      <div class="notion"><div class="t">Bien de confiance</div><div class="d">Un soin dont on ne connaît jamais vraiment la qualité, même après.</div><div class="s">Séance 2</div></div>
+      <div class="notion"><div class="t">Arrow (1963), marché à 3 acteurs</div><div class="d">Le marché des soins est défaillant, donc l'État intervient : patient, soignant, financeur.</div><div class="s">Séance 2</div></div>
+      <div class="notion"><div class="t">Bismarck et Beveridge</div><div class="d">Cotisations et assurance d'un côté, impôt et couverture de tous de l'autre ; la France est mixte.</div><div class="s">Séance 3</div></div>
+      <div class="notion"><div class="t">CSG</div><div class="d">Impôt créé en 1991 qui remplace peu à peu les cotisations.</div><div class="s">Séance 3</div></div>
+      <div class="notion"><div class="t">Redistribution horizontale</div><div class="d">Des bien-portants vers les malades, quel que soit le revenu.</div><div class="s">Séance 3</div></div>
+      <div class="notion"><div class="t">PMSI, GHM, GHS, T2A</div><div class="d">Le séjour est codé, rangé dans un groupe, et payé au tarif de ce groupe.</div><div class="s">Compta analytique S2</div></div>
+      <div class="notion"><div class="t">ONDAM</div><div class="d">Objectif de dépenses voté chaque année depuis 1996 : un objectif, pas un plafond.</div><div class="s">Séance 3 et compta S2</div></div>
+      <div class="notion"><div class="t">Effet hamster</div><div class="d">Plus d'activité partout fait baisser les tarifs de tous l'année suivante.</div><div class="s">Compta analytique S2</div></div>
+      <div class="notion"><div class="t">Contrat responsable et solidaire</div><div class="d">Il couvre le ticket modérateur et le forfait journalier, sans questionnaire de santé.</div><div class="s">Séance 4</div></div>
+      <div class="notion"><div class="t">Anti-sélection</div><div class="d">Avant le contrat : seuls les gens à risque s'assurent. Réponse : les contrats collectifs.</div><div class="s">Séance 4</div></div>
+      <div class="notion"><div class="t">Aléa moral</div><div class="d">Après le contrat : bien assuré, on consomme plus. Réponse : faire participer le patient.</div><div class="s">Séance 4</div></div>
+      <div class="notion"><div class="t">Reste à charge</div><div class="d">Ce que paient les ménages : 6,5 % de la CSBM en 2020, le plus faible d'Europe.</div><div class="s">Séance 3</div></div>
+    </div>
+  </section>
+
+  <a class="back glass" href="/revisions/" style="align-self:center">‹ Retour aux révisions</a>
+  <p class="end">Tout vient des supports de cours. M. Martin, lui, est inventé.</p>
+</main>
+
+<script>
+(function () {
+  var bar = document.getElementById('progress');
+  function update() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
