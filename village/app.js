@@ -358,12 +358,29 @@ function loadProfiles() {
 const profiles = loadProfiles();
 const saveProfiles = () => { try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (e) { /* ignoré */ } };
 const SAVE_KEY = profileKey(profiles.current);
+
+/* Code secret d'un profil (4 chiffres, choisi par les parents dans Paramètres).
+   Gardé seulement sur l'appareil, dans la liste des profils.
+   Un profil avec code reste ouvert pour l'onglet tant qu'on ne change pas de joueur
+   et que le jeu n'est pas resté fermé plus de 5 minutes. */
+const pinOf = id => profiles.pins?.[id] || "";
+function openIds() { try { return JSON.parse(sessionStorage.getItem("profils-ouverts")) || []; } catch (e) { return []; } }
+function setOpen(id, on) {
+  try {
+    const ids = openIds().filter(x => x !== id);
+    if (on) ids.push(id);
+    sessionStorage.setItem("profils-ouverts", JSON.stringify(ids));
+  } catch (e) { /* ignoré */ }
+}
+const isLocked = id => !!pinOf(id) && !openIds().includes(id);
 // Nom et personnage d'un profil, lus dans sa sauvegarde
 function profileLook(id) {
   try { const a = JSON.parse(localStorage.getItem(profileKey(id)))?.avatar; if (a) return a; } catch (e) { /* ignoré */ }
   return { name: "", kid: 0 };
 }
-function switchProfile(id, fresh = false, play = false) {
+function switchProfile(id, fresh = false, play = false, unlock = true) {
+  setOpen(profiles.current, false);   // on referme le profil qu'on quitte
+  if (unlock) setOpen(id, true);      // le nouveau a déjà donné son code (ou n'en a pas)
   profiles.current = id;
   saveProfiles();
   try {
@@ -2079,8 +2096,12 @@ function openProfile(draft = null) {
         const other = profileLook(id);
         const chip = document.createElement("button");
         chip.className = "profile-chip";
-        chip.innerHTML = `<span class="face">${Perso.svg(other, "head")}</span><span class="pname">${other.name || "Sans nom"}</span>`;
-        chip.addEventListener("click", () => { SOUND.tap(); switchProfile(id, false, true); });
+        chip.innerHTML = `<span class="face">${Perso.svg(other, "head")}</span><span class="pname">${pinOf(id) ? "🔒 " : ""}${other.name || "Sans nom"}</span>`;
+        chip.addEventListener("click", async () => {
+          SOUND.tap();
+          if (isLocked(id)) { onModalClose = null; closeModal(); if (!(await checkCode(id, other))) return; }
+          switchProfile(id, false, true);
+        });
         row.appendChild(chip);
       }
       wrap.appendChild(row);
@@ -2093,16 +2114,21 @@ function openProfile(draft = null) {
       del.addEventListener("click", async () => {
         onModalClose = null;
         closeModal();
+        // Réservé aux parents, et au propriétaire du code s'il y en a un
+        if (!(await parentGate("Supprimer un profil est réservé aux grands."))) return;
+        if (pinOf(profiles.current) && !(await checkCode(profiles.current, av, true))) return;
         const ok = await ask({
           title: "Supprimer ce profil ?",
           portrait: Perso.svg(av, "head"),
-          name: `Le village de ${av.name || "ce profil"} sera effacé.`,
+          name: `Le village de ${av.name || "ce profil"} ira dans la corbeille.`,
+          sub: "Les parents pourront le remettre depuis Paramètres.",
           buttons: [{ label: "Non", cls: "btn-grey", value: false }, { label: "Supprimer", cls: "btn-red", value: true }],
         });
         if (!ok) return;
-        try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignoré */ }
+        // La sauvegarde est gardée : le profil part seulement dans la corbeille
+        trashProfile(profiles.current, av);
         profiles.list = profiles.list.filter(id => id !== profiles.current);
-        switchProfile(profiles.list[0]);
+        switchProfile(profiles.list[0], false, false, false); // pas sans son code
       });
       wrap.appendChild(del);
     }
@@ -2215,11 +2241,76 @@ function openSettings() {
         <tr><td>Calculs réussis</td><td></td><td>${state.counters.correct}</td></tr>
         ${weak.length ? `<tr><td colspan="3">À revoir : ${weak.join(", ")}</td></tr>` : ""}</table></div>`);
 
+    // Code du profil et corbeille : réservés aux parents
+    wrap.insertAdjacentHTML("beforeend", `<div class="energy-title"><b>Profils</b> <small>(réglé par les parents)</small></div>`);
+    const codeBtn = document.createElement("button");
+    codeBtn.className = "btn btn-cream btn-sm";
+    codeBtn.textContent = pinOf(profiles.current) ? "Changer" : "Ajouter";
+    codeBtn.addEventListener("click", async () => {
+      SOUND.tap();
+      closeModal();
+      if (await parentGate("Le code d'un profil est choisi par les grands.")) await chooseCode();
+      openSettings();
+    });
+    const codeRow = row(pinOf(profiles.current) ? "Code du profil 🔒" : "Code du profil", codeBtn);
+    if (pinOf(profiles.current)) {
+      const off = document.createElement("button");
+      off.className = "btn btn-grey btn-sm";
+      off.textContent = "Enlever";
+      off.addEventListener("click", async () => {
+        SOUND.tap();
+        closeModal();
+        if (await parentGate("Le code d'un profil est choisi par les grands.")) {
+          delete profiles.pins[profiles.current];
+          saveProfiles(); renderProfiles();
+          toast("Code enlevé");
+        }
+        openSettings();
+      });
+      codeRow.appendChild(off);
+    }
+    wrap.appendChild(codeRow);
+    // Cadeau des parents : des étoiles et des pochettes (par exemple après une partie perdue)
+    const gift = document.createElement("span");
+    gift.className = "gift-row";
+    for (const [label, give] of [
+      ["+100 ⭐", () => { state.stars += 100; }],
+      ["+5 pochettes", () => { window.Album?.data(); state.album.packs += 5; window.Album?.renderButtons(); }],
+    ]) {
+      const g = document.createElement("button");
+      g.className = "btn btn-cream btn-sm";
+      g.textContent = label;
+      g.addEventListener("click", async () => {
+        SOUND.tap();
+        closeModal();
+        if (await parentGate("Les cadeaux des parents sont réservés aux grands.")) {
+          give(); save(); SOUND.good(); renderWorld();
+          toast("Cadeau donné : " + label);
+        }
+        openSettings();
+      });
+      gift.appendChild(g);
+    }
+    wrap.appendChild(row(`Cadeau des parents <small>(${state.stars} ⭐, ${state.album?.packs ?? 2} pochettes)</small>`, gift));
+    for (const t of profiles.trash || []) {
+      const back = document.createElement("button");
+      back.className = "btn btn-green btn-sm";
+      back.textContent = "Remettre";
+      back.addEventListener("click", async () => {
+        SOUND.tap();
+        closeModal();
+        if (await parentGate("Remettre un profil est réservé aux grands.")) restoreProfile(t.id);
+        else openSettings();
+      });
+      wrap.appendChild(row(`Corbeille : ${(t.name || "Sans nom").replace(/[<>&"]/g, "")} <small>(${new Date(t.at).toLocaleDateString("fr-FR")})</small>`, back));
+    }
+
     const reset = document.createElement("button");
     reset.className = "btn btn-red btn-sm";
     reset.textContent = "Recommencer un nouveau monde";
     reset.addEventListener("click", async () => {
       closeModal();
+      if (!(await parentGate("Tout effacer est réservé aux grands."))) return;
       const ok = await ask({
         title: "Tout effacer ?",
         img: "house",
@@ -2277,11 +2368,102 @@ function renderEnergy() {
 }
 setInterval(() => { if (energyOn() && isActive("world")) renderEnergy(); }, 15000);
 
+/* ---------- Code secret et corbeille des profils ---------- */
+// Pavé de 4 chiffres. check(code) renvoie true si c'est bon ; renvoie le code tapé, ou null si on annule.
+let codeFails = 0, codeLockedUntil = 0;
+function askCode({ title, portrait, name, sub = "", check = null }) {
+  return new Promise(resolve => {
+    let typed = "";
+    $("confirm-title").textContent = title;
+    $("confirm-portrait").innerHTML = portrait || "";
+    $("confirm-portrait").hidden = !portrait;
+    $("confirm-img").hidden = !!portrait;
+    if (!portrait) $("confirm-img").src = IMG("locked");
+    $("confirm-sub").textContent = sub;
+    $("confirm-cost").innerHTML = "";
+    const dots = () => { $("confirm-name").textContent = name + "  " + "●".repeat(typed.length) + "○".repeat(4 - typed.length); };
+    const done = value => { $("confirm").hidden = true; $("confirm").onclick = null; resolve(value); };
+    const box = $("confirm-actions");
+    box.innerHTML = "";
+    const pad = document.createElement("div");
+    pad.className = "code-pad";
+    for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "x", "0", "<"]) {
+      const b = document.createElement("button");
+      b.className = "btn " + (k === "x" ? "btn-grey" : "btn-cream");
+      b.textContent = k === "x" ? "Annuler" : k === "<" ? "⌫" : k;
+      b.addEventListener("click", () => {
+        SOUND.tap();
+        if (k === "x") return done(null);
+        if (k === "<") { typed = typed.slice(0, -1); return dots(); }
+        if (typed.length >= 4) return;
+        typed += k;
+        dots();
+        if (typed.length < 4) return;
+        if (!check) return setTimeout(() => done(typed), 150);
+        if (Date.now() < codeLockedUntil) { typed = ""; dots(); $("confirm-sub").textContent = "Trop d'essais : attends une minute."; return; }
+        if (check(typed)) { codeFails = 0; return setTimeout(() => done(typed), 150); }
+        codeFails++;
+        if (codeFails >= 5) { codeFails = 0; codeLockedUntil = Date.now() + 60000; }
+        SOUND.bad?.();
+        typed = "";
+        setTimeout(() => { dots(); $("confirm-sub").textContent = "Ce n'est pas le bon code."; }, 150);
+      });
+      pad.appendChild(b);
+    }
+    box.appendChild(pad);
+    $("confirm").onclick = e => { if (e.target.id === "confirm") done(null); };
+    dots();
+    $("confirm").hidden = false;
+  });
+}
+// Demande le code d'un profil. Bon code : le profil reste ouvert (sauf pour une simple vérification).
+async function checkCode(id, look, justCheck = false) {
+  const code = await askCode({
+    title: "Code secret",
+    portrait: Perso.svg(look, "head"),
+    name: look.name || "Ce profil",
+    sub: "Tape le code de ce profil.",
+    check: c => c === pinOf(id),
+  });
+  if (code === null) return false;
+  if (!justCheck) setOpen(id, true);
+  return true;
+}
+// Les parents choisissent le code du profil en cours (tapé deux fois)
+async function chooseCode() {
+  const look = state.avatar;
+  const first = await askCode({ title: "Nouveau code", portrait: Perso.svg(look, "head"), name: look.name || "Ce profil", sub: "Choisis 4 chiffres." });
+  if (first === null) return;
+  const again = await askCode({ title: "Nouveau code", portrait: Perso.svg(look, "head"), name: look.name || "Ce profil", sub: "Tape-le encore une fois." });
+  if (again === null) return;
+  if (again !== first) { toast("Les deux codes sont différents.<br>Recommence."); return; }
+  profiles.pins = { ...(profiles.pins || {}), [profiles.current]: first };
+  setOpen(profiles.current, true);
+  saveProfiles(); renderProfiles();
+  toast("Code enregistré 🔒");
+}
+// Supprimer = mettre dans la corbeille (au plus 6 profils, les plus anciens sont effacés pour de bon)
+function trashProfile(id, look) {
+  const trash = (profiles.trash || []).filter(t => t.id !== id);
+  trash.unshift({ id, name: look.name || "", at: Date.now() });
+  for (const old of trash.splice(6)) {
+    try { localStorage.removeItem(profileKey(old.id)); } catch (e) { /* ignoré */ }
+    if (profiles.pins) delete profiles.pins[old.id];
+  }
+  profiles.trash = trash;
+}
+function restoreProfile(id) {
+  if (profiles.list.length >= 6) { toast("Il y a déjà 6 profils.<br>Supprimes-en un d'abord."); return; }
+  profiles.trash = (profiles.trash || []).filter(t => t.id !== id);
+  profiles.list.push(id);
+  switchProfile(id);
+}
+
 // Question pour les parents (multiplication à deux chiffres) avant de changer les réglages d'énergie.
 // Réussie : les réglages restent ouverts 5 minutes. Ratée : on attend une minute.
 let parentUntil = 0, parentLockedUntil = 0;
 const parentUnlocked = () => Date.now() < parentUntil;
-async function parentGate() {
+async function parentGate(why = "Les réglages du temps de jeu sont réservés aux grands.") {
   if (parentUnlocked()) return true;
   if (Date.now() < parentLockedUntil) {
     await ask({ title: "Pour les parents", img: "locked", name: "Réessaie dans une minute.", buttons: [{ label: "D'accord", cls: "btn-green", value: false }] });
@@ -2293,7 +2475,7 @@ async function parentGate() {
     title: "Pour les parents",
     img: "locked",
     name: `Combien font ${a} × ${b} ?`,
-    sub: "Les réglages du temps de jeu sont réservés aux grands.",
+    sub: why,
     buttons: [{ label: "Annuler", cls: "btn-grey", value: null }, ...choices.map(c => ({ label: String(c), cls: "btn-cream", value: c }))],
   });
   if (pickd === r) { parentUntil = Date.now() + 5 * 60000; return true; }
@@ -2759,7 +2941,19 @@ $("btn-play").addEventListener("click", () => {
 });
 // Jouer : le « Petit village » (maternelle, maternelle.js) ou le grand village
 const isPetit = () => state.mode === "petit" && window.Petit;
-$("btn-start").addEventListener("click", () => { SOUND.good(); if (isPetit()) Petit.open(); else show("world"); });
+$("btn-start").addEventListener("click", async () => {
+  if (isLocked(profiles.current) && !(await checkCode(profiles.current, state.avatar))) return;
+  SOUND.good();
+  if (isPetit()) Petit.open(); else show("world");
+});
+// Profil avec code : resté fermé plus de 5 minutes, on le referme et on revient à « Qui joue ? »
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (!pinOf(profiles.current) || Date.now() - hiddenAt < 5 * 60000) return;
+  setOpen(profiles.current, false);
+  if (!isActive("title")) Village.home(); else renderProfiles();
+});
 // Pour revenir à « Qui joue ? » depuis un autre écran (bouton maison du Petit village)
 window.Village = { home() { closeModal(); show("title"); renderProfiles(); } };
 // Bouton/geste « retour » du téléphone (appli Android) : ferme ce qui est ouvert,
@@ -2791,10 +2985,12 @@ function renderProfiles() {
     const look = id === profiles.current ? state.avatar : profileLook(id);
     const b = document.createElement("button");
     b.className = "profile-chip" + (id === profiles.current ? " selected" : "");
-    b.innerHTML = `<span class="face">${Perso.svg(look, "head")}</span><span class="pname">${look.name || "Sans nom"}</span>`;
-    b.addEventListener("click", () => {
+    b.innerHTML = `<span class="face">${Perso.svg(look, "head")}</span><span class="pname">${pinOf(id) ? "🔒 " : ""}${look.name || "Sans nom"}</span>`;
+    b.addEventListener("click", async () => {
       SOUND.tap();
-      if (id !== profiles.current) switchProfile(id);
+      if (id === profiles.current && !isLocked(id)) return;
+      if (isLocked(id) && !(await checkCode(id, look))) return;
+      if (id !== profiles.current) switchProfile(id); else renderProfiles();
     });
     box.appendChild(b);
   }
