@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "source": "Registre SIRENE (Insee), API Recherche d'entreprises",
- "mise_a_jour": "2026-11-06",
+ "mise_a_jour": "2026-12-06",
  "features": [
   {
    "type": "Feature",
@@ -596,8 +596,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     0.47177,
-     47.679013
+     0.471974,
+     47.678613
     ]
    },
    "properties": {
@@ -2683,6 +2683,34 @@
     "com_insee": "72262",
     "com_nom": "Loir en Vallée",
     "creation": "2011",
+    "phone": null,
+    "email": null,
+    "website": null,
+    "opening_hours": null,
+    "note": null,
+    "masquer": null,
+    "verifie": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.701857,
+     47.770916
+    ]
+   },
+   "properties": {
+    "siret": "13109989700012",
+    "nom": "S.R.B. SASU",
+    "categorie": "maconnerie",
+    "ape": "41.20A",
+    "activite": "Construction de maisons individuelles",
+    "adresse": "Pont de Braye 2 Route de Souge",
+    "com_insee": "72262",
+    "com_nom": "Loir en Vallée",
+    "creation": "2026",
     "phone": null,
     "email": null,
     "website": null,
