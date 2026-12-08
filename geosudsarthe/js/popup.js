@@ -2672,6 +2672,78 @@ function construirePopupNumerique(props) {
     </div>`;
 }
 
+/* Internet fixe à une adresse (Arcep, Ma connexion internet) */
+function trimestreLisible(t) {
+    const m = /^(\d{4})_T(\d)$/.exec(t || "");
+    return m ? `fin du ${m[2] === "1" ? "1er" : m[2] + "e"} trimestre ${m[1]}` : "";
+}
+function construirePopupInternetFixe(props) {
+    const t = typeInternetFixe({ properties: props });
+    const ligneOffre = o => `<div class="popup-fiche-jour"><span>${echapperHtml(TECHNOS_FIXE[o.techno] || o.techno)}</span><strong>${echapperHtml(DEBITS_FIXE[o.debit] || o.debit)}</strong></div>
+        <div class="popup-fiche-precision" style="margin:0 0 6px">${echapperHtml((o.operateurs || []).join(", "))}</div>`;
+    const offres = props.offres || [];
+    const fibre = offres.some(o => o.techno === "FO");
+    const titreOffres = fibre ? "Raccordable à la fibre" : offres.length ? "Pas de fibre à cette adresse" : "Ni fibre ni autre accès fixe déclaré";
+    const sat = props.satellite;
+    const date = trimestreLisible(props.trimestre);
+    const precision = `Débits maximaux possibles selon la technologie (pas un débit garanti), opérateurs qui la proposent. Source : Arcep, Ma connexion internet${date ? `, données à la ${date}` : ""}.`;
+    return `<div class="popup-fiche">
+        ${entetePopup(t.color, "fa-solid fa-wifi", "Internet à cette adresse", props.adresse || "Adresse sans nom", [props.commune, props.locaux > 1 ? `${props.locaux} logements ou locaux` : ""].filter(Boolean).join(" · "))}
+        <div class="popup-fiche-section"><div class="popup-fiche-section-titre">${titreOffres}</div>${offres.map(ligneOffre).join("")}</div>
+        ${sat ? `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">Partout sur le territoire</div>${ligneOffre(sat)}</div>` : ""}
+        <div class="popup-fiche-section"><a href="https://maconnexioninternet.arcep.fr/" target="_blank" rel="noopener">Vérifier une adresse sur le site de l'Arcep <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">${echapperHtml(precision)}</div></div>
+    </div>`;
+}
+
+/* Couverture 4G à l'endroit touché (Arcep, Mon réseau mobile) : niveau de chaque opérateur. */
+function pointDansPolygoneAvecTrous(pt, geom) {
+    const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];
+    const dans = (anneau) => {
+        let d = false;
+        for (let i = 0, j = anneau.length - 1; i < anneau.length; j = i++) {
+            const [xi, yi] = anneau[i], [xj, yj] = anneau[j];
+            if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) d = !d;
+        }
+        return d;
+    };
+    return polys.some(p => dans(p[0]) && !p.slice(1).some(dans));
+}
+function construirePopupAuPoint(layerConf, latlng) {
+    const pt = [latlng.lng, latlng.lat];
+    const features = donneesBrutes[layerConf.id] || [];
+    const lignes = OPERATEURS_MOBILES.map(op => {
+        const f = features.find(x => x.properties.code === op.id && pointDansPolygoneAvecTrous(pt, x.geometry));
+        const n = f ? NIVEAUX_COUVERTURE[f.properties.niveau] : null;
+        const actif = op.id === layerConf.choixActif;
+        return `<div class="popup-fiche-jour"${actif ? ` style="background:var(--raised);font-weight:700"` : ""}><span><i class="fa-solid fa-signal" style="color:${op.color}"></i> ${echapperHtml(op.label)}</span><strong>${n ? n.label : "Pas de 4G"}</strong></div>`;
+    }).join("");
+    const date = (features[0] && features[0].properties.date) || "";
+    const dateTxt = date ? ` au ${new Date(date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : "";
+    const actif = OPERATEURS_MOBILES.find(o => o.id === layerConf.choixActif) || OPERATEURS_MOBILES[0];
+    return `<div class="popup-fiche">
+        ${entetePopup(actif.color, "fa-solid fa-signal", "Internet mobile", "Couverture 4G à cet endroit", "")}
+        <div class="popup-fiche-section">${lignes}</div>
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">${echapperHtml(Object.values(NIVEAUX_COUVERTURE).map(n => `${n.label} : ${n.detail}`).join(" "))}</div></div>
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">${echapperHtml(`Cartes théoriques des opérateurs, vérifiées par l'Arcep (Mon réseau mobile)${dateTxt}. L'Arcep ne publie pas encore de carte de la 5G : voir la couche « Antennes 4G / 5G ».`)}</div></div>
+    </div>`;
+}
+
+/* Antenne (site mobile) : opérateurs présents, 4G, 5G et bandes de la 5G (Arcep) */
+function construirePopupAntenne(props) {
+    const t = typeAntenne({ properties: props });
+    const ops = props.operateurs || [];
+    const ligne = o => {
+        const techno = [o.g4 ? "4G" : "", o.g5 ? `5G${o.bandes5g && o.bandes5g.length ? ` (${o.bandes5g.join(", ")})` : ""}` : ""].filter(Boolean).join(" · ") || "2G / 3G";
+        return `<div class="popup-fiche-jour"><span>${echapperHtml(o.nom)}</span><strong>${echapperHtml(techno)}</strong></div>`;
+    };
+    return `<div class="popup-fiche">
+        ${entetePopup(t.color, t.icon, t.label, ops.length > 1 ? `Antenne partagée (${ops.length} opérateurs)` : `Antenne ${ops.length ? ops[0].nom : ""}`, props.commune || "")}
+        <div class="popup-fiche-section">${ops.map(ligne).join("")}</div>
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">La 5G en 3,5 GHz apporte le plus de débit ; en 700 MHz, 1800 ou 2100 MHz elle va plus loin mais pas beaucoup plus vite que la 4G. Source : Arcep, Mon réseau mobile (sites ouverts au public, mis à jour chaque trimestre).</div></div>
+    </div>`;
+}
+
 /* Espaces naturels sensibles (data.sarthe.fr) */
 function construirePopupEns(props) {
     return `<div class="popup-fiche">
@@ -2737,6 +2809,8 @@ function construirePopup(feature, layerConf) {
     else if (layerConf.id === "parcellesForestieres") html = construirePopupParcelleForestiere(props);
     else if (layerConf.id === "pmi") html = construirePopupPmi(props);
     else if (layerConf.id === "numerique") html = construirePopupNumerique(props);
+    else if (layerConf.id === "internetFixe") html = construirePopupInternetFixe(props);
+    else if (layerConf.id === "antennes") html = construirePopupAntenne(props);
     else if (layerConf.id === "ens") html = construirePopupEns(props);
     else html = construirePopupGenerique(feature, layerConf);
     return injecterItineraire(html, feature);

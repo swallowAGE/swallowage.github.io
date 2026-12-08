@@ -158,10 +158,39 @@ function construirePanneauCouches(map) {
                 checkbox.addEventListener("change", () => { if (!checkbox.checked) etat.hidden = true; });
             }
 
+            /* Couche à choix (layerConf.choix, ex : l'opérateur de la couverture 4G) : une liste
+               sous la case, la carte est redessinée pour le choix fait. */
+            let legendeEchelle = null;
+            if (conf.choix) {
+                const choix = document.createElement("label");
+                choix.className = "layer-periode";
+                choix.innerHTML = `<span>${conf.choix.libelle}</span>`;
+                const select = document.createElement("select");
+                conf.choix.options.forEach(opt => {
+                    const o = document.createElement("option");
+                    o.value = opt.id; o.textContent = opt.label;
+                    if (opt.id === conf.choixActif) o.selected = true;
+                    select.appendChild(o);
+                });
+                select.addEventListener("change", () => {
+                    changerChoixCouche(conf, map, select.value);
+                    /* La légende en dégradé reprend la couleur de l'opérateur choisi. */
+                    if (legendeEchelle) {
+                        const nouvelle = construireLegendeEchelle(conf.legendeEchelle());
+                        nouvelle.open = legendeEchelle.open;
+                        legendeEchelle.replaceWith(nouvelle);
+                        legendeEchelle = nouvelle;
+                    }
+                });
+                choix.appendChild(select);
+                details.appendChild(choix);
+            }
+
             if (conf.legend) {
                 details.appendChild(construireLegende(conf, map));
             } else if (conf.legendeEchelle) {
-                details.appendChild(construireLegendeEchelle(conf.legendeEchelle()));
+                legendeEchelle = construireLegendeEchelle(conf.legendeEchelle());
+                details.appendChild(legendeEchelle);
             }
         });
 

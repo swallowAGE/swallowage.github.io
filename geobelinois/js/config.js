@@ -484,6 +484,111 @@ function motsClesSante(feature) {
 }
 
 /* =========================================================
+   INTERNET FIXE ET RÉSEAU MOBILE (couches/numerique/)
+   Construits par outils/build_numerique.py à partir des données
+   ouvertes de l'Arcep (Licence Ouverte), mises à jour chaque trimestre :
+   « Ma connexion internet » (technologies et débits à chaque adresse) et
+   « Mon réseau mobile » (couverture 4G par opérateur, antennes 4G/5G).
+   ========================================================= */
+const TECHNOS_FIXE = {
+    FO: "Fibre optique",
+    COAX: "Câble",
+    CU: "ADSL / VDSL (ligne téléphonique)",
+    THDR: "Très haut débit radio",
+    "4GF": "4G fixe (box 4G)",
+    HDR: "Haut débit radio",
+    SAT: "Satellite"
+};
+/* Classes de débit descendant de l'Arcep (débit maximal possible, pas le débit garanti). */
+const DEBITS_FIXE = {
+    THD1G: "1 Gbit/s ou plus",
+    THD100: "100 Mbit/s à 1 Gbit/s",
+    THD30: "30 à 100 Mbit/s",
+    BHD8: "8 à 30 Mbit/s",
+    HD3: "3 à 8 Mbit/s",
+    HD05: "moins de 3 Mbit/s"
+};
+/* Légende : meilleure technologie disponible à l'adresse (hors satellite, proposé partout). */
+const TYPES_INTERNET_FIXE = [
+    { id: "FO", label: "Fibre optique", icon: "fa-solid fa-bolt", color: "#3E8E5E" },
+    { id: "autre", label: "Câble, ADSL ou radio (pas de fibre)", icon: "fa-solid fa-ethernet", color: "#2F6F8F" },
+    { id: "4GF", label: "4G fixe seulement (pas de fibre)", icon: "fa-solid fa-tower-cell", color: "#D5A35D" },
+    { id: "SAT", label: "Satellite seulement", icon: "fa-solid fa-satellite-dish", color: "#C2663A" }
+];
+function typeInternetFixe(feature) {
+    const m = (feature.properties || {}).meilleure;
+    const id = m === "FO" || m === "4GF" ? m : (m === "SAT" || m === "aucune" ? "SAT" : "autre");
+    return TYPES_INTERNET_FIXE.find(t => t.id === id);
+}
+/* Petit rond coloré plutôt qu'une icône : il y a un point par maison. */
+function styleInternetFixe(feature) {
+    const c = typeInternetFixe(feature).color;
+    return { radius: 5, color: "#fff", weight: 1, fillColor: c, fillOpacity: 0.9 };
+}
+/* Le fichier liste une fois les offres (technologie, débit, opérateurs) et la
+   date des données : on les remet sur chaque immeuble pour la fiche. */
+function transformInternetFixe(geo) {
+    const offres = geo.offres || [];
+    (geo.features || []).forEach(f => {
+        const p = f.properties || {};
+        p.offres = (p.offres || []).map(i => offres[i]).filter(Boolean);
+        p.satellite = geo.satellite || null;
+        p.trimestre = geo.trimestre || "";
+    });
+    return geo;
+}
+
+/* Couverture 4G : une carte par opérateur (choix dans le panneau), trois niveaux. */
+const OPERATEURS_MOBILES = [
+    { id: "OF", label: "Orange", color: "#E8742A" },
+    { id: "SFR0", label: "SFR", color: "#C62D42" },
+    { id: "BOUY", label: "Bouygues Telecom", color: "#2F6F8F" },
+    { id: "FREE", label: "Free", color: "#7A5C8E" }
+];
+const NIVEAUX_COUVERTURE = {
+    TBC: { label: "Très bonne couverture", detail: "Internet mobile dehors et, dans la plupart des cas, à l'intérieur des bâtiments.", opacite: 0.55 },
+    BC: { label: "Bonne couverture", detail: "Internet mobile dehors dans la plupart des cas, et parfois à l'intérieur.", opacite: 0.32 },
+    CL: { label: "Couverture limitée", detail: "Internet mobile dehors dans la plupart des cas, mais probablement pas à l'intérieur.", opacite: 0.14 }
+};
+function styleCouverture4g(feature) {
+    const p = feature.properties || {};
+    const op = OPERATEURS_MOBILES.find(o => o.id === p.code) || OPERATEURS_MOBILES[0];
+    const n = NIVEAUX_COUVERTURE[p.niveau] || NIVEAUX_COUVERTURE.CL;
+    return { color: op.color, weight: 0, fillColor: op.color, fillOpacity: n.opacite };
+}
+function legendeCouverture4g() {
+    const conf = LAYERS.find(l => l.id === "couverture4g") || {};
+    const op = OPERATEURS_MOBILES.find(o => o.id === conf.choixActif) || OPERATEURS_MOBILES[0];
+    return {
+        titre: `4G ${op.label}`,
+        classes: Object.values(NIVEAUX_COUVERTURE).map(n => ({ label: n.label, color: couleurTransparente(op.color, n.opacite) }))
+            .concat([{ label: "Sans couleur : pas de 4G", color: "#FFFFFF" }])
+    };
+}
+/* Couleur hexadécimale mélangée au blanc, pour montrer dans la légende l'aplat tel qu'il paraît sur la carte. */
+function couleurTransparente(hex, opacite) {
+    const v = parseInt(hex.slice(1), 16);
+    const m = c => Math.round(255 - (255 - c) * opacite);
+    return `rgb(${m(v >> 16)}, ${m((v >> 8) & 255)}, ${m(v & 255)})`;
+}
+
+/* Antennes : la 5G « 3,5 GHz » est celle qui apporte le plus de débit. */
+const TYPES_ANTENNES = [
+    { id: "5g35", label: "5G avec la bande 3,5 GHz (la plus rapide)", icon: "fa-solid fa-tower-broadcast", color: "#7A5C8E" },
+    { id: "5g", label: "5G (autres bandes)", icon: "fa-solid fa-tower-broadcast", color: "#C2677F" },
+    { id: "4g", label: "4G", icon: "fa-solid fa-tower-cell", color: "#2F6F8F" },
+    { id: "2g3g", label: "2G / 3G seulement", icon: "fa-solid fa-tower-cell", color: "#8A7F78" }
+];
+function typeAntenne(feature) {
+    const t = (feature.properties || {}).type;
+    return TYPES_ANTENNES.find(x => x.id === t) || TYPES_ANTENNES[TYPES_ANTENNES.length - 1];
+}
+function iconeAntenne(feature) {
+    const t = typeAntenne(feature);
+    return { icon: t.icon, color: t.color };
+}
+
+/* =========================================================
    ASSOCIATIONS (Répertoire national des associations)
    couches/associations/associations.geojson, reconstruit chaque mois
    par outils/build_associations.py : UN point par commune (son centre),
@@ -1539,37 +1644,6 @@ function fetchObservationsNature(bounds) {
     }));
 }
 
-/* Couleur par opérateur pour les antennes-relais (couches/services/antennes.geojson) :
-   comparaison par mot-clé plutôt que valeur exacte du champ "operator",
-   dont les variantes réelles observées dans ce fichier sont multiples
-   pour un même opérateur (ex. "Orange" et "Orange Services Fixes",
-   "Free Mobile" et "IFW-Free") - vérifié sur les 33 features du fichier
-   avant d'écrire cette liste, pas une supposition. Les opérateurs
-   d'infrastructure (TDF, ATC France, Itas Tim - propriétaires du
-   pylône, pas forcément l'opérateur qui l'exploite) et les antennes
-   sans "operator" renseigné (1/3 du fichier) tombent dans "autres". */
-const OPERATEURS_ANTENNES = [
-    { id: "orange", label: "Orange", icon: "fa-solid fa-tower-cell", motCle: "orange", color: "#FF7900" },
-    { id: "bouygues", label: "Bouygues Telecom", icon: "fa-solid fa-tower-cell", motCle: "bouygues", color: PALETTE.riviere },
-    { id: "sfr", label: "SFR", icon: "fa-solid fa-tower-cell", motCle: "sfr", color: "#D6193C" },
-    { id: "free", label: "Free", icon: "fa-solid fa-tower-cell", motCle: "free", color: PALETTE.ardoise }
-];
-const OPERATEUR_ANTENNE_DEFAUT = { id: "autre", label: "Autre / non renseigné", icon: "fa-solid fa-tower-cell", color: "#B8C0BD" };
-
-function operateurAntenne(feature) {
-    const operateur = (feature.properties.operator || "").toLowerCase();
-    return OPERATEURS_ANTENNES.find(o => operateur.includes(o.motCle)) || OPERATEUR_ANTENNE_DEFAUT;
-}
-/* Point d'extension utilisé par icons.js/layers.js : couleur du marqueur. */
-function iconeAntenne(feature) {
-    const op = operateurAntenne(feature);
-    return { icon: op.icon, color: op.color };
-}
-/* Point d'extension utilisé par layers.js pour la légende du panneau
-   (voir TYPES_COMMERCES/categoriePourFeature, même mécanisme). */
-function categorieAntenne(feature) {
-    return operateurAntenne(feature).id;
-}
 
 /* =========================================================
    COUCHES
@@ -1644,7 +1718,7 @@ const LAYERS = [
     },
     {
         id: "airesJeu", group: "services", label: "Aires de jeux",
-        /* sansPopup : voir fontaines/parkings/antennes plus haut, même
+        /* sansPopup : voir fontaines/parkings plus haut, même
            raison - vérifié sur les 14 features du fichier, aucune n'a de
            "name" renseigné et min_age/max_age/access ne le sont chacun
            que sur 1 seule. */
@@ -1720,21 +1794,6 @@ const LAYERS = [
         lazy: false, searchable: true, cluster: true,
         titleFields: ["name"],
         subtitleFields: ["capacity", "fee"]
-    },
-    {
-        id: "antennes", group: "services", label: "Antennes-relais mobiles",
-        /* Pivot depuis l'idée initiale de couche WMS ARCEP (couverture
-           mobile) - voir le README pour le détail.
-           sansPopup : voir fontaines ci-dessus, l'opérateur est souvent
-           absent des données OSM. */
-        file: "couches/services/antennes.geojson",
-        type: "point", icon: "fa-solid fa-tower-cell", color: PALETTE.ardoise,
-        iconePourFeature: iconeAntenne,
-        legend: OPERATEURS_ANTENNES, legendDefaut: OPERATEUR_ANTENNE_DEFAUT, categoriser: categorieAntenne,
-        sansPopup: true,
-        lazy: false, searchable: true, cluster: true,
-        titleFields: ["operator", "ref"],
-        subtitleFields: ["operator"]
     },
 
     /* ---------- FAMILLE ---------- */
@@ -1917,6 +1976,45 @@ const LAYERS = [
         lazy: true, searchable: true, cluster: true,
         titleFields: ["nom"],
         subtitleFields: ["service", "commune"]
+    },
+    {
+        id: "internetFixe", group: "services", label: "Internet fixe à l'adresse (fibre, 4G fixe…)",
+        /* Une maison ou un immeuble = un rond, coloré selon la meilleure technologie
+           disponible (Arcep, Ma connexion internet). Des milliers de points : visibles
+           seulement en zoomant (zoomMin), dessinés sur un canevas (pointRond). */
+        file: "couches/numerique/internet_fixe.geojson", type: "point",
+        transform: transformInternetFixe, pointRond: true, styleFn: styleInternetFixe,
+        icon: "fa-solid fa-wifi", color: "#3E8E5E",
+        legend: TYPES_INTERNET_FIXE, categoriser: f => typeInternetFixe(f).id,
+        lazy: true, searchable: false, cluster: false, zoomMin: 15,
+        titleFields: ["adresse"]
+    },
+    {
+        id: "couverture4g", group: "services", label: "Couverture 4G par opérateur",
+        /* Cartes de couverture théorique déclarées par les opérateurs et vérifiées par
+           l'Arcep (Mon réseau mobile). Un opérateur à la fois (choix sous la case). La fiche
+           donne, à l'endroit touché, le niveau de chacun des quatre opérateurs. */
+        file: "couches/numerique/couverture_4g.geojson", type: "polygon",
+        styleFn: styleCouverture4g, icon: "fa-solid fa-signal", color: "#E8742A",
+        choix: { libelle: "Opérateur", options: OPERATEURS_MOBILES }, choixActif: "OF",
+        filtreChoix: (f, id) => (f.properties || {}).code === id,
+        legendeEchelle: legendeCouverture4g, popupAuClic: true,
+        lazy: true, searchable: false, cluster: false,
+        titleFields: ["operateur"]
+    },
+    {
+        id: "antennes", group: "services", label: "Antennes 4G / 5G",
+        /* Sites mobiles déclarés à l'Arcep (Mon réseau mobile), avec pour chaque opérateur
+           la 4G, la 5G et ses bandes de fréquences. Remplace l'ancienne couche
+           « Antennes-relais mobiles » tirée d'OpenStreetMap (opérateur souvent absent,
+           pas de fiche) : même identifiant, les liens ?couche=antennes restent bons. */
+        file: "couches/numerique/antennes.geojson", type: "point",
+        icon: "fa-solid fa-tower-broadcast", color: "#7A5C8E",
+        iconePourFeature: iconeAntenne, sousTitrePourFeature: f => [typeAntenne(f).label, f.properties.commune].join(" · "),
+        legend: TYPES_ANTENNES, categoriser: f => typeAntenne(f).id,
+        lazy: false, searchable: true, cluster: true,
+        titleFields: ["nom"],
+        subtitleFields: ["commune"]
     },
 
     /* ---------- SORTIES & ÉVÉNEMENTS ---------- */
