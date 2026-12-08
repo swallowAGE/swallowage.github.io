@@ -2292,6 +2292,24 @@ function openSettings() {
       gift.appendChild(g);
     }
     wrap.appendChild(row(`Cadeau des parents <small>(${state.stars} ⭐, ${state.album?.packs ?? 2} pochettes)</small>`, gift));
+    // Sauvegarde de tous les profils dans un fichier, et retour à une sauvegarde
+    const backup = document.createElement("span");
+    backup.className = "gift-row";
+    const saveFile = document.createElement("button");
+    saveFile.className = "btn btn-green btn-sm";
+    saveFile.textContent = "Sauvegarder";
+    saveFile.addEventListener("click", () => { SOUND.tap(); exportProfiles(); });
+    const loadFile = document.createElement("button");
+    loadFile.className = "btn btn-cream btn-sm";
+    loadFile.textContent = "Remettre";
+    loadFile.addEventListener("click", async () => {
+      SOUND.tap();
+      closeModal();
+      if (await parentGate("Remettre une sauvegarde est réservé aux grands.")) importProfiles();
+      else openSettings();
+    });
+    backup.append(saveFile, loadFile);
+    wrap.appendChild(row("Fichier de sauvegarde <small>(tous les profils)</small>", backup));
     for (const t of profiles.trash || []) {
       const back = document.createElement("button");
       back.className = "btn btn-green btn-sm";
@@ -2457,6 +2475,58 @@ function restoreProfile(id) {
   profiles.trash = (profiles.trash || []).filter(t => t.id !== id);
   profiles.list.push(id);
   switchProfile(id);
+}
+
+/* ---------- Fichier de sauvegarde (tous les profils) ---------- */
+// Dans l'appli Android, le téléphone demande où ranger le fichier (window.AndroidFiles)
+function exportProfiles() {
+  save(); saveProfiles();
+  const ids = [...profiles.list, ...(profiles.trash || []).map(t => t.id)];
+  const saves = {};
+  for (const id of ids) { const raw = localStorage.getItem(profileKey(id)); if (raw) saves[id] = raw; }
+  const text = JSON.stringify({ app: "village-des-maths", version: 1, date: new Date().toISOString(), profiles, saves });
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  const name = `village-sauvegarde-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+  if (window.AndroidFiles) { AndroidFiles.save(name, text); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Sauvegarde enregistrée<br>dans les téléchargements");
+}
+window.__fileSaved = ok => toast(ok ? "Sauvegarde enregistrée 💾" : "La sauvegarde n'a pas pu être enregistrée.");
+function importProfiles() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json,application/json,text/plain,*/*";
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch (e) { data = null; }
+    if (!data || data.app !== "village-des-maths" || !Array.isArray(data.profiles?.list) || !data.saves) {
+      toast("Ce fichier n'est pas une sauvegarde du village."); return;
+    }
+    const names = data.profiles.list.map(id => { try { return JSON.parse(data.saves[id]).avatar.name; } catch (e) { return ""; } }).map(n => n || "Sans nom");
+    const ok = await ask({
+      title: "Remettre la sauvegarde ?",
+      img: "house",
+      name: `Sauvegarde du ${new Date(data.date).toLocaleDateString("fr-FR")} : ${names.join(", ")}.`,
+      sub: "Les profils de cet appareil seront remplacés par ceux du fichier.",
+      buttons: [{ label: "Non", cls: "btn-grey", value: false }, { label: "Remettre", cls: "btn-green", value: true }],
+    });
+    if (!ok) return;
+    // On garde quand même les profils actuels dans la corbeille, au cas où
+    const keep = profiles.list.filter(id => !(id in data.saves));
+    const p = data.profiles;
+    p.trash = [...keep.map(id => ({ id, name: profileLook(id).name || "", at: Date.now() })), ...(p.trash || [])].slice(0, 6);
+    for (const [id, raw] of Object.entries(data.saves)) { try { localStorage.setItem(profileKey(id), raw); } catch (e) { /* ignoré */ } }
+    for (const k of Object.keys(profiles)) delete profiles[k];
+    Object.assign(profiles, p);
+    switchProfile(profiles.list.includes(p.current) ? p.current : profiles.list[0], false, false, false);
+  });
+  input.click();
 }
 
 // Question pour les parents (multiplication à deux chiffres) avant de changer les réglages d'énergie.
