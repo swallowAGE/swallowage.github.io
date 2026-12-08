@@ -146,6 +146,12 @@ function ouvrirPopupIndex(map, item) {
     }
 }
 
+let canevasPartage = null;
+function renduCanevas() {
+    if (!canevasPartage) canevasPartage = L.canvas({ padding: 0.3, tolerance: 4 });
+    return canevasPartage;
+}
+
 function construireCoucheDonnees(data, layerConf) {
 
     function calculerStyle(feature) {
@@ -187,7 +193,12 @@ function construireCoucheDonnees(data, layerConf) {
     let cible = L.geoJSON(null, {
 
         pointToLayer: function (feature, latlng) {
-            const marker = L.marker(latlng, { icon: iconePourCouche(feature, layerConf) });
+            /* layerConf.pointRond : petit rond (style donné par styleFn) plutôt qu'une
+               icône, pour les couches à un point par maison (internet fixe) : des milliers
+               de ronds, dessinés sur un seul canevas plutôt qu'un élément SVG chacun. */
+            const marker = layerConf.pointRond
+                ? L.circleMarker(latlng, { ...calculerStyle(feature), renderer: renduCanevas() })
+                : L.marker(latlng, { icon: iconePourCouche(feature, layerConf) });
             ajouterAuIndex(feature, latlng, layerConf, marker);
             return marker;
         },
@@ -232,7 +243,13 @@ function construireCoucheDonnees(data, layerConf) {
                marqueur reste cliquable normalement pour tout le reste
                (recherche, "près de chez moi", clusters) : seul le
                popup.bindPopup est sauté, pas l'indexation. */
-            if (!layerConf.sansPopup) {
+            /* layerConf.popupAuClic : la fiche dépend de l'endroit touché, pas seulement de
+               l'objet (couverture 4G : niveau de chaque opérateur à cet endroit). Le contenu
+               est écrit au clic, juste avant que Leaflet n'ouvre la popup. */
+            if (layerConf.popupAuClic) {
+                layer.on("click", e => layer.setPopupContent(construirePopupAuPoint(layerConf, e.latlng)));
+                layer.bindPopup("", OPTIONS_POPUP);
+            } else if (!layerConf.sansPopup) {
                 layer.bindPopup(construirePopup(feature, layerConf), OPTIONS_POPUP);
             }
             /* La fiche parcelle a besoin de couches encore en différé
@@ -370,6 +387,8 @@ function chargerCouche(layerConf, onReady, onError) {
                 const sousCouches = construireSousCouches(geo, layerConf);
                 souscouchesLeaflet[layerConf.id] = sousCouches;
                 groupesLeaflet[layerConf.id] = L.layerGroup(Object.values(sousCouches));
+            } else if (layerConf.filtreChoix) {
+                groupesLeaflet[layerConf.id] = construireCoucheDonnees(featuresDuChoix(layerConf), layerConf);
             } else {
                 groupesLeaflet[layerConf.id] = construireCoucheDonnees(geo, layerConf);
             }
@@ -380,6 +399,21 @@ function chargerCouche(layerConf, onReady, onError) {
             console.error("Chargement", layerConf.id, ":", err);
             if (onError) onError(err);
         });
+}
+
+/* Couches à choix (layerConf.choix, ex : couverture 4G, un opérateur à la fois) :
+   seules les features du choix actif sont dessinées. */
+function featuresDuChoix(conf) {
+    return { type: "FeatureCollection", features: (donneesBrutes[conf.id] || []).filter(f => conf.filtreChoix(f, conf.choixActif)) };
+}
+function changerChoixCouche(conf, map, id) {
+    conf.choixActif = id;
+    if (!coucheChargee[conf.id]) return;
+    const ancienne = groupesLeaflet[conf.id];
+    const etaitAffichee = ancienne && map.hasLayer(ancienne);
+    if (etaitAffichee) map.removeLayer(ancienne);
+    groupesLeaflet[conf.id] = construireCoucheDonnees(featuresDuChoix(conf), conf);
+    if (etaitAffichee) groupesLeaflet[conf.id].addTo(map);
 }
 
 /* =========================================================
