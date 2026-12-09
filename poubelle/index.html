@@ -126,6 +126,21 @@
   .chosen button { flex: none; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 10px; padding: 6px 12px; min-height: 40px; font: inherit; font-size: 14px; cursor: pointer; }
   .chosen small { display: block; font-size: 13px; color: var(--soft); }
 
+  .dech { background: var(--field); border: 1px solid var(--rule); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .dech h2 { margin: 0; font-size: 20px; font-weight: 500; }
+  .dech ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .dech li { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; border-bottom: 1px dashed var(--rule); padding-bottom: 8px; }
+  .dech li small { display: block; font-size: 13px; color: var(--soft); }
+  .dech li a { color: var(--soft); white-space: nowrap; }
+  .dech .h { text-align: right; font-weight: 500; white-space: nowrap; }
+  .dech .ferme { color: var(--soft); font-weight: 400; }
+  .dech details { font-size: 14px; color: var(--soft); }
+  .dech summary { cursor: pointer; font-weight: 500; color: var(--ink); min-height: 32px; }
+  .dech-scroll { overflow-x: auto; }
+  .dech table { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 6px; }
+  .dech th, .dech td { padding: 5px 3px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .dech td { color: var(--ink); white-space: nowrap; }
+
   .notes { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--soft); }
   .notes p { margin: 4px 0 0; }
 </style>
@@ -162,14 +177,24 @@
   </button>
   <p class="hint" id="ics-hint"></p>
 
+  <section class="dech" id="dech" hidden>
+    <span class="kicker">// déchèteries du Syndicat du Val de Loir</span>
+    <h2 id="dech-title">Aujourd'hui</h2>
+    <ul id="dech-today"></ul>
+    <details>
+      <summary id="dech-sum">Horaires de la semaine</summary>
+      <div class="dech-scroll"><table id="dech-table"></table></div>
+    </details>
+  </section>
+
   <footer class="notes">
     <div>
       <span class="kicker">// les collectes</span>
-      <p>Dans les communes du SYVALORM, les ordures ménagères et les emballages sont collectés le même jour, une semaine sur deux. Dans celles du Syndicat du Val de Loir, les ordures ménagères passent chaque semaine et les emballages une semaine sur deux, selon le secteur&nbsp;: A les semaines impaires, B les semaines paires. Sortez les bacs la veille au soir. Après un jour férié, les collectes de la semaine sont décalées au lendemain, sauf le jeudi 6 mai 2027 au SYVALORM. Dans les communes d'Orée de Bercé-Bélinois, les ordures ménagères (bac gris) et les emballages (bac jaune) passent une semaine sur deux chacun, à tour de rôle, et le calendrier 2026 tient déjà compte des jours fériés. Au Syndicat du Val de Loir, la collecte passera à une seule tournée tous les 15 jours (ordures ménagères et tri ensemble) à partir du 1er janvier 2027.</p>
+      <p>Dans les communes du SYVALORM, les ordures ménagères et les emballages sont collectés le même jour, une semaine sur deux. Au Syndicat du Val de Loir, depuis le 1er janvier 2027, les ordures ménagères et les emballages sont collectés ensemble, tous les 15 jours, le jour de la couleur de votre commune sur le calendrier 2027 (en 2026, les ordures passaient chaque semaine et les emballages une semaine sur deux selon le secteur). Sortez les bacs la veille au soir. Après un jour férié, les collectes de la semaine sont décalées au lendemain, sauf le jeudi de l'Ascension, 6 mai 2027, où les collectes sont maintenues. Dans les communes d'Orée de Bercé-Bélinois, les ordures ménagères (bac gris) et les emballages (bac jaune) passent une semaine sur deux chacun, à tour de rôle, et le calendrier 2026 tient déjà compte des jours fériés.</p>
     </div>
     <div>
       <span class="kicker">// les sources</span>
-      <p>Calendriers 2026 et 2027 du <a href="https://www.syvalorm.fr" target="_blank" rel="noopener">SYVALORM</a>, calendriers 2026 et cartes des secteurs du <a href="https://www.syndicatvaldeloir.fr" target="_blank" rel="noopener">Syndicat du Val de Loir</a> (02 43 94 86 50), calendrier 2026 des collectes de la <a href="https://www.cc-berce-belinois.fr/la-collecte-selective/" target="_blank" rel="noopener">communauté de communes Orée de Bercé-Bélinois</a>. Les listes de lieux-dits sont relevées sur ces cartes&nbsp;: près d'une limite, la carte et le syndicat font foi.</p>
+      <p>Calendriers 2026 et 2027 du <a href="https://www.syvalorm.fr" target="_blank" rel="noopener">SYVALORM</a>, calendriers 2026, cartes des secteurs 2026 et calendrier papier 2027 (jours de collecte et horaires des déchèteries) du <a href="https://www.syndicatvaldeloir.fr" target="_blank" rel="noopener">Syndicat du Val de Loir</a> (02 43 94 86 50), calendrier 2026 des collectes de la <a href="https://www.cc-berce-belinois.fr/la-collecte-selective/" target="_blank" rel="noopener">communauté de communes Orée de Bercé-Bélinois</a>. Les listes de lieux-dits sont relevées sur ces cartes&nbsp;: près d'une limite, la carte et le syndicat font foi.</p>
     </div>
     <div>
       <span class="kicker">// vie privée</span>
@@ -192,7 +217,7 @@
   var DATA_START = "2026-01-01";
   var SYV = "SYVALORM", SMVL = "Syndicat du Val de Loir";
   var CCOBB_ID = "Orée de Bercé-Bélinois";
-  var END = { SYVALORM: "2027-12-31", "Syndicat du Val de Loir": "2026-12-31", "Orée de Bercé-Bélinois": "2026-12-31" };
+  var END = { SYVALORM: "2027-12-31", "Syndicat du Val de Loir": "2027-12-31", "Orée de Bercé-Bélinois": "2026-12-31" };
   var SITE = { SYVALORM: "https://www.syvalorm.fr", "Syndicat du Val de Loir": "https://www.syndicatvaldeloir.fr", "Orée de Bercé-Bélinois": "https://www.cc-berce-belinois.fr" };
   function always(group, day) { return [{ from: DATA_START, to: END[SYV], group: group, day: day }]; }
 
@@ -200,6 +225,52 @@
   // ISO impaires (secteur A, « odd ») ou paires (secteur B, « even »). Relevé sur les calendriers 2026.
   // Pour les communes à deux secteurs, les lieux-dits sont relevés sur la carte du syndicat ;
   // un « * » final signale un lieu tout près de la limite entre les deux secteurs.
+  // 2027 au Syndicat du Val de Loir : les deux bacs ensemble, tous les 15 jours. Chaque commune a une couleur sur la
+  // carte du calendrier 2027 ; chaque couleur = un jour de la semaine, une semaine sur deux. Semaine « paire » : celle du
+  // lundi 11 janvier 2027 (bleu, rouge, gris, vert, marron), « impaire » : celle du 18 janvier (jaune, orange, noir,
+  // violet, crème). La première semaine (4 au 8 janvier 2027) est détaillée à part au verso du calendrier : voir JAN27.
+  var SMVL27_START = "2027-01-11", SMVL26_END = "2026-12-31", ANCHOR27 = Date.UTC(2027, 0, 11);
+  var SMVL27 = {
+    "Mayet": [1, "odd"], "Sarcé": [1, "odd"],                                                         // jaune
+    "Aubigné-Racan": [1, "even"], "Verneil-le-Chétif": [1, "even"], "Lavernat": [1, "even"],           // bleu clair
+    "Jupilles": [2, "odd"], "Beaumont-Pied-de-Bœuf": [2, "odd"], "Thoiré-sur-Dinan": [2, "odd"], "Flée": [2, "odd"], // orange
+    "Montval-sur-Loir": [2, "even"],                                                                   // rouge
+    "Le Lude": [3, "odd"],                                                                             // noir
+    "Luché-Pringé": [3, "even"], "Coulongé": [3, "even"], "Savigné-sous-le-Lude": [3, "even"],         // gris
+    "Chenu": [4, "odd"], "La Bruère-sur-Loir": [4, "odd"], "Nogent-sur-Loir": [4, "odd"],              // violet
+    "Saint-Pierre-de-Chevillé": [4, "odd"], "Dissay-sous-Courcillon": [4, "odd"],
+    "La Chapelle-aux-Choux": [4, "even"], "Saint-Germain-d'Arcé": [4, "even"], "Vaas": [4, "even"], "Luceau": [4, "even"], // vert
+    "Saint-Jean-de-la-Motte": [5, "odd"], "Mansigné": [5, "odd"], "Château-l'Hermitage": [5, "odd"],   // crème
+    "Yvré-le-Pôlin": [5, "even"], "Requeil": [5, "even"], "Pontvallain": [5, "even"]                   // marron
+  };
+  // Semaine du 4 au 8 janvier 2027 (verso du calendrier) : « tout » = les deux bacs, toute la commune ;
+  // « jaune » = collecte exceptionnelle du bac jaune seulement, pour les foyers dont le tri passait les semaines
+  // paires en 2026 ; absente = pas de collecte (Coulongé, Savigné-sous-le-Lude, Montabon).
+  var JAN27_WEEK = "2027-01-04";
+  var JAN27 = {
+    "Aubigné-Racan": [1, "jaune"], "Lavernat": [1, "jaune"], "Verneil-le-Chétif": [1, "jaune"], "Mayet": [1, "tout"], "Sarcé": [1, "tout"],
+    "Beaumont-Pied-de-Bœuf": [2, "tout"], "Flée": [2, "tout"], "Jupilles": [2, "tout"], "Thoiré-sur-Dinan": [2, "tout"],
+    "Montval-sur-Loir": [2, "jaune"], // Château-du-Loir et Vouvray-sur-Loir ; rien à Montabon
+    "Le Lude": [3, "tout"], "Luché-Pringé": [3, "jaune"],
+    "La Bruère-sur-Loir": [4, "tout"], "Chenu": [4, "tout"], "Dissay-sous-Courcillon": [4, "tout"], "Nogent-sur-Loir": [4, "tout"],
+    "Saint-Pierre-de-Chevillé": [4, "tout"], "La Chapelle-aux-Choux": [4, "jaune"], "Luceau": [4, "jaune"],
+    "Saint-Germain-d'Arcé": [4, "jaune"], "Vaas": [4, "jaune"],
+    "Château-l'Hermitage": [5, "tout"], "Mansigné": [5, "tout"], "Saint-Jean-de-la-Motte": [5, "tout"],
+    "Pontvallain": [5, "jaune"], "Requeil": [5, "jaune"], "Yvré-le-Pôlin": [5, "jaune"]
+  };
+  function jan27Of(c) {
+    var j = c && JAN27[c.name];
+    if (!j) return null;
+    if (c.name === "Montval-sur-Loir" && choice.part === "Montabon") return null;
+    // Secteur A connu (tri les semaines impaires en 2026) : pas concerné par la collecte exceptionnelle.
+    if (j[1] === "jaune" && choice.sector === "A") return null;
+    return { day: j[0], bins: j[1] === "tout" ? [0, 1] : [1], note: j[1] === "jaune"
+      ? "Collecte exceptionnelle du bac jaune, seulement pour les foyers dont le tri passait les semaines paires en 2026" +
+        (c.name === "Montval-sur-Loir" ? ", à Château-du-Loir et Vouvray-sur-Loir" : "") + "." : null };
+  }
+
+  function new27() { return iso(today()) >= "2027-01-01"; }
+
   var SECTEURS = {
     // Communes de la communauté de communes Sud Sarthe : carte des secteurs du syndicat, sans liste de lieux-dits.
     "Aubigné-Racan": { map: "aubigne-racan", day: 1, A: [], B: [] },
@@ -359,7 +430,7 @@
     { name: "Saint-Ouen-en-Belin", syndicat: CCOBB_ID, dates: "saint-ouen-en-belin" },
     { name: "Téloché", syndicat: CCOBB_ID, dates: "teloche" }
   ];
-  // Jours fériés sans décalage des collectes (annoncés par le SYVALORM).
+  // Jours fériés sans décalage des collectes (jeudi de l'Ascension 2027 : SYVALORM et Syndicat du Val de Loir).
   var NO_SHIFT = { "2027-05-06": true };
 
   // ---------- Dates (en UTC pour éviter les surprises d'heure d'été) ----------
@@ -413,12 +484,23 @@
         return hit;
       } };
     }
-    if (sel.smvl) {
-      var day = sel.smvl.day, emb = sel.smvl.emb;
+    if (sel.smvl || sel.smvl27) {
+      var old = sel.smvl, n27 = sel.smvl27;
       return { syndicat: SMVL, end: END[SMVL], week: function (w) {
         if (iso(w) > END[SMVL] || iso(w + 6 * DAY) < DATA_START) return null;
-        var odd = isoWeek(w) % 2 === 1;
-        return { day: day, bins: (emb === "odd") === odd ? [0, 1] : [0] };
+        // 2026 : ordures chaque semaine, emballages une semaine sur deux selon le secteur.
+        if (old && iso(w + (old.day - 1) * DAY) <= SMVL26_END) {
+          var odd = isoWeek(w) % 2 === 1;
+          return { day: old.day, bins: (old.emb === "odd") === odd ? [0, 1] : [0] };
+        }
+        // Première semaine de 2027 : détail à part.
+        if (iso(w) === JAN27_WEEK) return sel.jan27 || null;
+        // 2027 : les deux bacs ensemble, tous les 15 jours.
+        if (n27 && iso(w) >= SMVL27_START) {
+          var even = Math.round((w - ANCHOR27) / (7 * DAY)) % 2 === 0;
+          return (n27.group === "even") === even ? { day: n27.day, bins: [0, 1] } : null;
+        }
+        return null;
       } };
     }
     return null;
@@ -451,10 +533,10 @@
       var cause = null;
       for (var t = w; t <= base; t += DAY) {
         var hn = holidayName(t);
-        if (hn && !(sched.syndicat === SYV && NO_SHIFT[iso(t)])) cause = { name: hn, date: t };
+        if (hn && !NO_SHIFT[iso(t)]) cause = { name: hn, date: t };
       }
       var date = cause ? base + DAY : base;
-      if (date >= from && date <= to && iso(date) <= sched.end) out.push({ date: date, cause: cause, bins: hit.bins });
+      if (date >= from && date <= to && iso(date) <= sched.end) out.push({ date: date, cause: cause, bins: hit.bins, note: hit.note || null });
     }
     return out;
   }
@@ -471,19 +553,25 @@
   }
   // Ce qui permet de calculer, ou null s'il manque une réponse.
   function selection() {
-    var c = currentCommune(), p = partOf(c);
+    var c = currentCommune();
+    var t27 = c && SMVL27[c.name] ? { day: SMVL27[c.name][0], group: SMVL27[c.name][1] } : null;
+    // Dès 2027 au Syndicat du Val de Loir : plus de secteur, un seul jour par commune.
+    if (t27 && new27()) return { smvl27: t27, jan27: jan27Of(c) };
+    var p = partOf(c);
     if (!p) return null;
     if (p.dates) return { dates: p.dates };
     if (p.plan) return { plan: p.plan };
     if (p.smvl && p.smvl.sectors) {
       var s = SECTEURS[p.smvl.sectors];
       if (choice.sector !== "A" && choice.sector !== "B") return null;
-      return { smvl: { day: s.day, emb: choice.sector === "A" ? "odd" : "even" } };
+      return { smvl: { day: s.day, emb: choice.sector === "A" ? "odd" : "even" }, smvl27: t27, jan27: jan27Of(c) };
     }
-    return { smvl: p.smvl };
+    return { smvl: p.smvl, smvl27: t27, jan27: jan27Of(c) };
   }
+  function only27() { var c = currentCommune(); return !!(c && SMVL27[c.name] && new27()); }
   function placeName() {
     var c = currentCommune(), p = partOf(c);
+    if (only27()) return c.name;
     return c.name + (c.parts && p ? " · " + p.name : "") + (p && p.smvl && p.smvl.sectors && choice.sector ? " · secteur " + choice.sector : "");
   }
 
@@ -599,6 +687,7 @@
     var c = currentCommune(), p = partOf(c);
     var body = $("card-body"), title = $("card-title"), pick = $("pick"), chosen = $("chosen");
 
+    renderDech(!!(c && c.syndicat === SMVL));
     // Pas encore de commune choisie : on attend.
     if (!c) {
       chosen.hidden = true; pick.hidden = true; pick.innerHTML = "";
@@ -607,8 +696,8 @@
     }
 
     // Rappel du choix fait, avec « Changer ».
-    var detail = c.parts && p ? p.name : "";
-    if (p && p.smvl && p.smvl.sectors && choice.sector) {
+    var detail = c.parts && p && !only27() ? p.name : "";
+    if (p && p.smvl && p.smvl.sectors && choice.sector && !only27()) {
       detail += (detail ? " · " : "") + "secteur " + choice.sector;
     }
     chosen.hidden = !detail;
@@ -620,8 +709,8 @@
     }
 
     // Une question reste à poser ?
-    if (!p) { partPicker(c); pick.hidden = false; showMain(false); return; }
-    if (p.smvl && p.smvl.sectors && !selection()) {
+    if (!p && !only27()) { partPicker(c); pick.hidden = false; showMain(false); return; }
+    if (p && p.smvl && p.smvl.sectors && !selection()) {
       sectorPicker(p.name, SECTEURS[p.smvl.sectors]);
       pick.hidden = false; showMain(false); return;
     }
@@ -637,7 +726,7 @@
       title.textContent = "// " + placeName();
       body.innerHTML = "<h2>Calendrier à mettre à jour</h2><p>Les collectes ne sont connues que jusqu'à fin " + endLabel(sched.end) +
         '. Consultez <a href="' + SITE[sched.syndicat] + '" target="_blank" rel="noopener">le site du ' + sched.syndicat + "</a>.</p>" +
-        (sched.syndicat === SMVL ? "<p style=\"margin-top: 10px\">À savoir&nbsp;: à partir du 1er janvier 2027, le Syndicat du Val de Loir collectera le bac des ordures ménagères et le bac de tri en même temps, tous les 15 jours. Les calendriers 2027 seront distribués début décembre.</p>" : "");
+        "";
       return;
     }
     $("ics-hint").textContent = "Un rappel la veille à 19 h, jours fériés compris, jusqu'à fin " + endLabel(sched.end) + ".";
@@ -669,13 +758,53 @@
       body.innerHTML = avant + '<div class="bins"><h2>Sortez&nbsp;:</h2>' + hit.bins.map(function (k) { return binHtml(BINS[k]); }).join("") + "</div>" +
         (hit.bins.length === 1 ? '<p style="margin-top: 12px">Pas ' + (hit.bins[0] === 1 ? "les ordures ménagères" : "les emballages") + " cette fois.</p>" : "") +
         "<p style=\"margin-top: 12px\">Collecte " + longDate(hit.date) + ".</p>" +
-        (hit.cause ? '<p class="shift">Décalée d\'un jour à cause du jour férié (' + hit.cause.name + ").</p>" : "");
+        (hit.cause ? '<p class="shift">Décalée d\'un jour à cause du jour férié (' + hit.cause.name + ").</p>" : "") +
+        (hit.note ? '<p class="shift">' + esc(hit.note) + "</p>" : "");
     } else {
       var next = list.filter(function (x) { return x.date - DAY > ev; })[0];
       body.innerHTML = avant + '<div class="none">Rien à sortir</div>' +
         (next ? "<p style=\"margin-top: 8px\">Prochaine sortie&nbsp;: <strong>" + longDate(next.date - DAY) + " au soir</strong>, " + binsText(next.bins) + "." +
-          (next.cause ? " Décalée d'un jour à cause du jour férié (" + next.cause.name + ")." : "") + "</p>" : "");
+          (next.cause ? " Décalée d'un jour à cause du jour férié (" + next.cause.name + ")." : "") + "</p>" +
+          (next.note ? '<p class="shift" style="margin-top: 6px">' + esc(next.note) + "</p>" : "") : "");
     }
+  }
+
+  // ---------- Déchèteries du Syndicat du Val de Loir (calendrier papier 2027) ----------
+  // Par jour, du lundi au samedi : [matin, après-midi], 1 = ouvert, 0 = fermé.
+  var DECH = [
+    { name: "Le Lude", adr: "boulevard des Tourelles", tel: "02 43 94 13 73",
+      hiver: [[1,0],[1,0],[0,1],[1,0],[0,1],[1,1]], ete: [[1,0],[1,0],[0,0],[1,0],[1,1],[1,0]] },
+    { name: "Verneil-le-Chétif", adr: "1 route de l'Hommelas", tel: "02 43 46 73 30",
+      hiver: [[0,1],[0,1],[1,0],[1,0],[1,0],[1,1]], ete: [[1,0],[0,0],[1,0],[1,0],[1,1],[1,0]] },
+    { name: "Montval-sur-Loir", adr: "rue de la Vieille Gare", tel: "02 43 46 72 24",
+      hiver: [[1,1],[1,0],[0,1],[1,0],[1,1],[1,1]], ete: [[1,0],[1,0],[1,0],[1,0],[1,1],[1,0]] },
+    { name: "Oizé", adr: "route de Mansigné", tel: "02 43 77 03 22",
+      hiver: [[1,1],[0,1],[1,0],[1,0],[1,1],[1,1]], ete: [[1,0],[1,0],[1,0],[1,0],[1,1],[1,0]] }
+  ];
+  var HORAIRES = { hiver: ["9h30-12h30", "14h-17h"], ete: ["7h30-12h30", "17h-19h"] };
+  function saison(t) { var m = new Date(t).getUTCMonth(); return m >= 5 && m <= 7 ? "ete" : "hiver"; }
+  function heures(d, s, j) {
+    if (j < 0 || j > 5) return "";
+    var x = d[s][j], h = HORAIRES[s];
+    return [x[0] ? h[0] : "", x[1] ? h[1] : ""].filter(Boolean).join(" et ");
+  }
+  function renderDech(show) {
+    $("dech").hidden = !show;
+    if (!show) return;
+    var t0 = today(), s = saison(t0), j = (dow(t0) + 6) % 7;
+    var ferie = holidayName(t0);
+    $("dech-title").textContent = "Aujourd'hui, " + longDate(t0);
+    $("dech-today").innerHTML = DECH.map(function (d) {
+      var h = heures(d, s, j);
+      return "<li><span>" + esc(d.name) + "<small>" + esc(d.adr) + ' · <a href="tel:' + d.tel.replace(/ /g, "") + '">' + d.tel + "</a></small></span>" +
+        '<span class="h' + (h ? "" : " ferme") + '">' + (h.replace(" et ", "<br>") || "fermée") + "</span></li>";
+    }).join("") + (ferie ? '<li><small>Jour férié (' + esc(ferie) + ")&nbsp;: appelez avant de vous déplacer.</small></li>" : "");
+    $("dech-sum").textContent = "Horaires de la semaine (" + (s === "ete" ? "du 1er juin au 31 août" : "du 1er septembre au 31 mai") + ")";
+    var jours = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+    $("dech-table").innerHTML = "<thead><tr><th></th>" + DECH.map(function (d) { return "<th>" + esc(d.name) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      jours.map(function (jn, k) {
+        return "<tr><th>" + jn + "</th>" + DECH.map(function (d) { return "<td>" + (heures(d, s, k).replace(" et ", "<br>") || "fermée") + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody>";
   }
 
   // ---------- Agenda (.ics) ----------
@@ -692,7 +821,7 @@
       lines.push("BEGIN:VEVENT", "UID:" + ev + "-" + name.normalize("NFD").replace(/[^A-Za-z]/g, "") + "@hirundage.fr", "DTSTAMP:" + stamp,
         "DTSTART:" + ev + "T190000", "DTEND:" + ev + "T191500",
         "SUMMARY:Sortir les poubelles (" + (x.bins.length === 2 ? "ordures ménagères + emballages" : x.bins[0] === 1 ? "emballages" : "ordures ménagères") + ")",
-        "DESCRIPTION:Collecte le " + longDate(x.date) + (x.cause ? ", décalée à cause du jour férié (" + x.cause.name + ")" : "") + ".",
+        "DESCRIPTION:Collecte le " + longDate(x.date) + (x.cause ? ", décalée à cause du jour férié (" + x.cause.name + ")" : "") + "." + (x.note ? " " + x.note : ""),
         "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Sortir les poubelles", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
     });
     lines.push("END:VCALENDAR");
