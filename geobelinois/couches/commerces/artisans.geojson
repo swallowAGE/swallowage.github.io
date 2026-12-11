@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "source": "Registre SIRENE (Insee), API Recherche d'entreprises",
- "mise_a_jour": "2026-11-10",
+ "mise_a_jour": "2026-12-08",
  "features": [
   {
    "type": "Feature",
@@ -22,6 +22,34 @@
     "com_insee": "72155",
     "com_nom": "Laigné-Saint-Gervais",
     "creation": "2021",
+    "phone": null,
+    "email": null,
+    "website": null,
+    "opening_hours": null,
+    "note": null,
+    "masquer": null,
+    "verifie": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.208686,
+     47.862269
+    ]
+   },
+   "properties": {
+    "siret": "13060379800013",
+    "nom": "Als Concept",
+    "categorie": "menuiserie",
+    "ape": "43.32A",
+    "activite": "Menuiserie bois et PVC",
+    "adresse": "136 Rte des Augeraies",
+    "com_insee": "72155",
+    "com_nom": "Laigné-Saint-Gervais",
+    "creation": "2026",
     "phone": null,
     "email": null,
     "website": null,
@@ -484,8 +512,8 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     0.330971,
-     47.800953
+     0.331181,
+     47.800661
     ]
    },
    "properties": {
@@ -1079,9 +1107,9 @@
    "properties": {
     "siret": "10733333800013",
     "nom": "Surget Crea'tp",
-    "categorie": "jardin",
-    "ape": "81.30Z",
-    "activite": "Aménagement paysager",
+    "categorie": "maconnerie",
+    "ape": "43.12A",
+    "activite": "Terrassement",
     "adresse": "2 Lieu Dit la Moise Mare",
     "com_insee": "72187",
     "com_nom": "Marigné-Laillé",
@@ -1142,34 +1170,6 @@
     "com_insee": "72187",
     "com_nom": "Marigné-Laillé",
     "creation": "2015",
-    "phone": null,
-    "email": null,
-    "website": null,
-    "opening_hours": null,
-    "note": null,
-    "masquer": null,
-    "verifie": false
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     0.163607,
-     47.902704
-    ]
-   },
-   "properties": {
-    "siret": "87829409900014",
-    "nom": "Af Usinage",
-    "categorie": "autre",
-    "ape": "25.62B",
-    "activite": "Mécanique industrielle",
-    "adresse": "11 B Boulevard Sirius",
-    "com_insee": "72200",
-    "com_nom": "Moncé-en-Belin",
-    "creation": "2019",
     "phone": null,
     "email": null,
     "website": null,
@@ -3592,20 +3592,20 @@
    "geometry": {
     "type": "Point",
     "coordinates": [
-     0.29348,
-     47.8061
+     0.259296,
+     47.838518
     ]
    },
    "properties": {
-    "siret": "90057795800011",
-    "nom": "Aeb Plomberie",
+    "siret": "90057795800045",
+    "nom": "Andy Bouchet",
     "categorie": "plomberie",
     "ape": "43.22A",
     "activite": "Installation d'eau et de gaz",
-    "adresse": "LD la Mare des Guerinieres",
+    "adresse": "110 Chemin de la Boulaie",
     "com_insee": "72124",
     "com_nom": "Écommoy",
-    "creation": "2021",
+    "creation": "2025",
     "phone": null,
     "email": null,
     "website": null,
