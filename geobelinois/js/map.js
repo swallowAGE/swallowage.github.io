@@ -381,6 +381,12 @@ document.getElementById("recherche-back").addEventListener("click", () => fermer
 /* Bouton "Voir la fiche de la commune" des popups de commune : branché à
    l'ouverture de la popup (le contenu est du HTML, pas des éléments
    déjà attachés). */
+/* Fiche d'arrêt Aléop : prochains départs écrits à l'ouverture (js/popup.js). */
+map.on("popupopen", event => {
+    const element = event.popup._contentNode || event.popup.getElement();
+    const horaires = element && element.querySelector(".horaires-aleop");
+    if (horaires && typeof remplirHorairesAleop === "function") remplirHorairesAleop(horaires);
+});
 map.on("popupopen", event => {
     /* _contentNode plutôt que getElement() : sur mobile, le contenu est
        déplacé dans le panneau du bas (voir fiche-mobile.js), hors de

@@ -493,7 +493,9 @@ function actualiserCoucheViewport(conf, map) {
         return;
     }
 
-    const visibles = featuresDansVue(conf.id, map);
+    const masquees = conf.categoriesMasquees;
+    const visibles = featuresDansVue(conf.id, map)
+        .filter(f => !(conf.categoriser && masquees && masquees.size && masquees.has(conf.categoriser(f))));
     const nouvelle = construireCoucheDonnees({ type: "FeatureCollection", features: visibles }, conf);
 
     if (groupesLeaflet[conf.id] && map.hasLayer(groupesLeaflet[conf.id])) {

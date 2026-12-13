@@ -24,6 +24,9 @@
         fibre: "internetFixe", internet: "internetFixe", adsl: "internetFixe", box: "internetFixe",
         "4g": "couverture4g", reseau: "couverture4g", mobile: "couverture4g", couverture: "couverture4g", operateur: "couverture4g",
         "5g": "antennes", antenne: "antennes", pylone: "antennes", relais5g: "antennes",
+        culture: "cultures", cultures: "cultures", champ: "cultures", champs: "cultures", rpg: "cultures", agriculture: "cultures",
+        poisson: "poissons", poissons: "poissons", peche: "poissons",
+        accident: "accidents", accidents: "accidents", securiteroutiere: "accidents",
         evenement: "evenements", agenda: "evenements", sortie: "evenements", sorties: "evenements", fete: "evenements", fetes: "evenements", manifestation: "evenements"
     };
 

@@ -2020,7 +2020,32 @@ function construirePopupArretBus(props) {
             </div>
         </div>
         ${accessibilite ? `<div class="popup-fiche-section"><div class="popup-fiche-ligne">${echapperHtml(accessibilite)}</div></div>` : ""}
+        ${props.id ? `<div class="popup-fiche-section horaires-aleop" data-arret="${echapperHtml(props.id)}"><div class="popup-fiche-precision">Chargement des horaires…</div></div>` : ""}
     </div>`;
+}
+
+/* Prochains départs d'un arrêt Aléop, écrits dans la fiche à son ouverture (voir js/map.js). */
+const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function remplirHorairesAleop(element) {
+    const arret = element.dataset.arret;
+    chargerHorairesAleop().then(horaires => {
+        const res = prochainsDepartsAleop(horaires, arret);
+        if (!res) {
+            element.innerHTML = `<div class="popup-fiche-precision">Pas d'horaires publiés pour cet arrêt (souvent un arrêt de car scolaire seulement). <a href="https://aleop.paysdelaloire.fr/" target="_blank" rel="noopener">aleop.paysdelaloire.fr</a></div>`;
+            return;
+        }
+        if (!res.departs.length) {
+            element.innerHTML = `<div class="popup-fiche-precision">Aucun car prévu dans les 7 prochains jours (vacances ou fin de service).</div>`;
+            return;
+        }
+        const quand = res.decalage === 0 ? "Prochains départs aujourd'hui" : res.decalage === 1 ? "Prochains départs demain" : `Prochains départs ${JOURS_SEMAINE[res.jour.getDay()]} ${res.jour.getDate()}`;
+        const lignes = res.departs.map(([heure, ligne, direction]) => {
+            const couleur = (horaires.lignes || {})[ligne] || PALETTE.riviere;
+            return `<div class="popup-fiche-jour"><span><b style="display:inline-block;min-width:3.2em;padding:0 6px;margin-right:6px;border-radius:6px;background:${couleur};color:#fff;text-align:center">${echapperHtml(ligne)}</b>vers ${echapperHtml(direction)}</span><strong>${echapperHtml(heure.replace(":", " h "))}</strong></div>`;
+        }).join("");
+        element.innerHTML = `<div class="popup-fiche-section-titre">${quand}</div>${lignes}
+            <div class="popup-fiche-precision">Horaires prévus par la Région (pas le temps réel) : en cas de grève, de neige ou de travaux, vérifiez sur <a href="https://aleop.paysdelaloire.fr/" target="_blank" rel="noopener">aleop.paysdelaloire.fr</a> ou au 09 69 39 14 14.</div>`;
+    });
 }
 
 /* Lignes ALÉOP : couleur reprise de la ligne réelle (route_color, un
@@ -2752,6 +2777,51 @@ function construirePopupEns(props) {
     </div>`;
 }
 
+/* Cultures des champs (RPG anonymisé, IGN) */
+function construirePopupCulture(props) {
+    const t = typeCulture({ properties: props });
+    const infos = [props.ha ? `${String(props.ha).replace(".", ",")} ha` : "", props.bio ? "agriculture biologique" : "", props.prairiePermanente ? "prairie permanente" : ""].filter(Boolean);
+    return `<div class="popup-fiche">
+        ${entetePopup(t.color, t.icon, "Culture déclarée", props.culture || t.label, infos.join(" · "))}
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">Culture principale déclarée par l'agriculteur pour la PAC, la dernière année publiée. Une autre culture peut suivre dans l'année (dérobée). Source : IGN, registre parcellaire graphique anonymisé (aucun nom d'exploitant).</div></div>
+    </div>`;
+}
+
+/* Poissons des rivières (OFB, Hub'eau) */
+function construirePopupPoissons(props) {
+    const e = etatPoissons({ properties: props });
+    const date = props.date ? new Date(props.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const especes = (props.especes || []).map(([nom, n, latin]) =>
+        `<div class="popup-fiche-jour"><span title="${echapperHtml(latin || "")}">${echapperHtml(nom)}</span><strong>${n}</strong></div>`).join("");
+    const etat = props.ipr ? `<div class="popup-fiche-ligne">Indice poissons rivière : <strong style="color:${e.color}">${echapperHtml(props.ipr)}</strong>${props.iprDate && props.iprDate !== props.date ? ` (pêche du ${new Date(props.iprDate).toLocaleDateString("fr-FR")})` : ""}</div>` : "";
+    return `<div class="popup-fiche">
+        ${entetePopup(e.color, "fa-solid fa-fish", "Pêche d'inventaire", props.nom || "Lieu de pêche", props.commune || "")}
+        <div class="popup-fiche-section">
+            <div class="popup-fiche-section-titre">Dernière pêche${date ? ` : ${echapperHtml(date)}` : ""}</div>
+            <div class="popup-fiche-ligne">${props.nbPoissons || 0} poissons de ${props.nbEspeces || 0} espèce${props.nbEspeces > 1 ? "s" : ""}${props.nbPeches > 1 ? ` · ${props.nbPeches} pêches depuis ${props.premiere}` : ""}</div>
+            ${etat}
+        </div>
+        ${especes ? `<div class="popup-fiche-section">${especes}</div>` : ""}
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">Pêche électrique sur un tronçon de rivière : les poissons sont comptés, mesurés puis remis à l'eau. L'indice compare les poissons trouvés à ceux qu'on attendrait dans une rivière en bonne santé. Source : OFB, Hub'eau.</div></div>
+    </div>`;
+}
+
+/* Accidents de la route (BAAC, ministère de l'Intérieur) */
+function construirePopupAccident(props) {
+    const g = graviteAccident({ properties: props });
+    const victimes = [props.tues ? `${props.tues} mort${props.tues > 1 ? "s" : ""}` : "", props.hospitalises ? `${props.hospitalises} blessé${props.hospitalises > 1 ? "s" : ""} hospitalisé${props.hospitalises > 1 ? "s" : ""}` : "", props.blesses ? `${props.blesses} blessé${props.blesses > 1 ? "s" : ""} léger${props.blesses > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+    const route = [props.voie || props.route, props.agglo ? "en agglomération" : "hors agglomération"].filter(Boolean).join(", ");
+    return `<div class="popup-fiche">
+        ${entetePopup(g.color, g.icon, g.label, `Accident, ${titreAccident(props)}`, props.commune || "")}
+        <div class="popup-fiche-section">
+            ${victimes ? `<div class="popup-fiche-ligne">${echapperHtml(victimes)}</div>` : ""}
+            ${route ? `<div class="popup-fiche-ligne">${echapperHtml(route)}${props.moment ? ` · ${echapperHtml(props.moment)}` : ""}</div>` : ""}
+            ${(props.vehicules || []).length ? `<div class="popup-fiche-ligne">Véhicules : ${echapperHtml(props.vehicules.join(", "))}</div>` : ""}
+        </div>
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">Accidents avec au moins un blessé, constatés par la gendarmerie ou la police. Position approximative. Source : ministère de l'Intérieur, fichier national des accidents corporels (BAAC).</div></div>
+    </div>`;
+}
+
 function construirePopup(feature, layerConf) {
     const props = feature.properties || {};
     let html;
@@ -2812,6 +2882,11 @@ function construirePopup(feature, layerConf) {
     else if (layerConf.id === "internetFixe") html = construirePopupInternetFixe(props);
     else if (layerConf.id === "antennes") html = construirePopupAntenne(props);
     else if (layerConf.id === "ens") html = construirePopupEns(props);
+    else if (layerConf.id === "cultures") html = construirePopupCulture(props);
+    else if (layerConf.id === "poissons") html = construirePopupPoissons(props);
+    else if (layerConf.id === "accidents") html = construirePopupAccident(props);
     else html = construirePopupGenerique(feature, layerConf);
+    /* Pas d'itinéraire vers un lieu d'accident ou un champ : ce ne sont pas des destinations. */
+    if (layerConf.id === "accidents" || layerConf.id === "cultures") return html;
     return injecterItineraire(html, feature);
 }
