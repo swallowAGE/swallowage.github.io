@@ -253,9 +253,14 @@ function construireLegende(conf, map) {
         `;
 
         item.querySelector("input").addEventListener("change", function () {
-            if (conf.fetchViewport) {
+            if (conf.fetchViewport || conf.viewportOnly) {
                 conf.categoriesMasquees = conf.categoriesMasquees || new Set();
                 if (this.checked) conf.categoriesMasquees.delete(cat.id); else conf.categoriesMasquees.add(cat.id);
+            }
+            /* Couche dessinée seulement dans la vue (cultures des champs) : redessinée sans la catégorie. */
+            if (conf.viewportOnly) {
+                if (map.hasLayer(groupesLeaflet[conf.id])) actualiserCoucheViewport(conf, map);
+                return;
             }
             const couche = (souscouchesLeaflet[conf.id] || {})[cat.id];
             if (!couche) return;

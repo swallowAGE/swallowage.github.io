@@ -589,6 +589,114 @@ function iconeAntenne(feature) {
 }
 
 /* =========================================================
+   CULTURES DES CHAMPS, POISSONS DES RIVIÈRES, ACCIDENTS DE LA ROUTE
+   - couches/nature/cultures.geojson : registre parcellaire graphique (RPG) anonymisé,
+     IGN / ASP (outils/build_cultures.py) ;
+   - couches/nature/poissons.geojson : pêches d'inventaire de l'OFB, Hub'eau (build_poissons.py) ;
+   - couches/mobilite/accidents.geojson : accidents corporels des 5 dernières années,
+     fichier BAAC du ministère de l'Intérieur (build_accidents.py).
+   ========================================================= */
+const TYPES_CULTURES = [
+    { id: "cereales", label: "Blé, orge et autres céréales", icon: "fa-solid fa-wheat-awn", color: "#D9B94A" },
+    { id: "mais", label: "Maïs", icon: "fa-solid fa-seedling", color: "#E8742A" },
+    { id: "oleagineux", label: "Colza, tournesol", icon: "fa-solid fa-sun", color: "#F2D14B" },
+    { id: "legumineuses", label: "Pois, féveroles, luzerne", icon: "fa-solid fa-leaf", color: "#A8C545" },
+    { id: "fourrage", label: "Prairies temporaires et fourrage", icon: "fa-solid fa-cow", color: "#8DBF6A" },
+    { id: "prairies", label: "Prairies permanentes", icon: "fa-solid fa-cow", color: "#4F8A4F" },
+    { id: "vergers", label: "Vignes et vergers", icon: "fa-solid fa-wine-glass", color: "#8E4458" },
+    { id: "legumes", label: "Légumes et fleurs", icon: "fa-solid fa-carrot", color: "#C2677F" },
+    { id: "autres", label: "Jachères, bordures et autres", icon: "fa-solid fa-square", color: "#B8AFA6" }
+];
+function typeCulture(feature) {
+    const f = (feature.properties || {}).famille;
+    return TYPES_CULTURES.find(t => t.id === f) || TYPES_CULTURES[TYPES_CULTURES.length - 1];
+}
+function styleCulture(feature) {
+    const c = typeCulture(feature).color;
+    return { color: c, weight: 1, opacity: 0.9, fillColor: c, fillOpacity: 0.45 };
+}
+
+/* État des poissons : classe de l'indice poissons rivière (IPR) de la dernière pêche notée. */
+const ETATS_POISSONS = [
+    { id: "Excellent", label: "Peuplement excellent", icon: "fa-solid fa-fish", color: "#2F6F8F" },
+    { id: "Bon", label: "Peuplement en bon état", icon: "fa-solid fa-fish", color: "#5E8C61" },
+    { id: "Moyen", label: "Peuplement moyen", icon: "fa-solid fa-fish", color: "#D5A35D" },
+    { id: "Médiocre", label: "Peuplement médiocre", icon: "fa-solid fa-fish", color: "#E8742A" },
+    { id: "Mauvais", label: "Peuplement mauvais", icon: "fa-solid fa-fish", color: "#B0413E" },
+    { id: "inconnu", label: "État non calculé", icon: "fa-solid fa-fish", color: "#8A7F78" }
+];
+function etatPoissons(feature) {
+    const i = (feature.properties || {}).ipr;
+    const id = i === "Très mauvais" ? "Mauvais" : i;
+    return ETATS_POISSONS.find(e => e.id === id) || ETATS_POISSONS[ETATS_POISSONS.length - 1];
+}
+function iconePoissons(feature) {
+    const e = etatPoissons(feature);
+    return { icon: e.icon, color: e.color };
+}
+
+const GRAVITES_ACCIDENTS = [
+    { id: "mortel", label: "Accident mortel", icon: "fa-solid fa-car-burst", color: "#2B2230" },
+    { id: "grave", label: "Blessé(s) hospitalisé(s)", icon: "fa-solid fa-car-burst", color: "#B0413E" },
+    { id: "leger", label: "Blessé(s) léger(s)", icon: "fa-solid fa-car-burst", color: "#E8A030" }
+];
+function graviteAccident(feature) {
+    const g = (feature.properties || {}).gravite;
+    return GRAVITES_ACCIDENTS.find(x => x.id === g) || GRAVITES_ACCIDENTS[2];
+}
+function iconeAccident(feature) {
+    const g = graviteAccident(feature);
+    return { icon: g.icon, color: g.color };
+}
+const MOIS_COURTS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function titreAccident(p) {
+    return `${MOIS_COURTS[(p.mois || 1) - 1]} ${p.annee}`;
+}
+
+/* =========================================================
+   HORAIRES PRÉVUS DES CARS ALÉOP (couches/mobilite/horaires_aleop.json,
+   outils/build_horaires_aleop.py, GTFS de la Région). Chargés à la première
+   fiche d'arrêt ouverte ; la fiche affiche les prochains départs.
+   ========================================================= */
+let promesseHorairesAleop = null;
+function chargerHorairesAleop() {
+    if (!promesseHorairesAleop) {
+        promesseHorairesAleop = fetch("couches/mobilite/horaires_aleop.json")
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .catch(() => { promesseHorairesAleop = null; return null; });
+    }
+    return promesseHorairesAleop;
+}
+function dateGtfs(d) {
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+}
+function serviceRoule(service, d) {
+    if (!service) return false;
+    const [jours, debut, fin, ajouts, retraits] = service;
+    const j = dateGtfs(d);
+    if (retraits.includes(j)) return false;
+    if (ajouts.includes(j)) return true;
+    return (!debut || j >= debut) && (!fin || j <= fin) && jours[(d.getDay() + 6) % 7] === "1";
+}
+/* Départs du jour d (après l'heure donnée en minutes) à un arrêt. */
+function departsDuJour(horaires, arret, d, apresMinutes) {
+    return (horaires.arrets[arret] || []).filter(([heure, , , service]) => {
+        const [h, m] = heure.split(":").map(Number);
+        return h * 60 + m >= apresMinutes && serviceRoule(horaires.services[service], d);
+    });
+}
+/* Prochains départs : aujourd'hui, sinon le prochain jour avec des cars (dans la semaine). */
+function prochainsDepartsAleop(horaires, arret, maintenant = new Date()) {
+    if (!horaires || !horaires.arrets[arret]) return null;
+    for (let i = 0; i < 8; i++) {
+        const d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + i);
+        const departs = departsDuJour(horaires, arret, d, i === 0 ? maintenant.getHours() * 60 + maintenant.getMinutes() : 0);
+        if (departs.length) return { jour: d, decalage: i, departs: departs.slice(0, 6) };
+    }
+    return { jour: null, decalage: null, departs: [] };
+}
+
+/* =========================================================
    ASSOCIATIONS (Répertoire national des associations)
    couches/associations/associations.geojson, reconstruit chaque mois
    par outils/build_associations.py : UN point par commune (son centre),
@@ -2136,6 +2244,30 @@ const LAYERS = [
         subtitleFields: []
     },
     {
+        id: "poissons", group: "tourisme", label: "Poissons des rivières (pêches d'inventaire)",
+        /* Lieux où l'OFB et les fédérations de pêche comptent les poissons (pêche
+           électrique, poissons remis à l'eau). Couleur : état du peuplement (IPR). */
+        file: "couches/nature/poissons.geojson", type: "point",
+        icon: "fa-solid fa-fish", color: PALETTE.riviere,
+        iconePourFeature: iconePoissons, sousTitrePourFeature: f => [etatPoissons(f).label, f.properties.commune].join(" · "),
+        legend: ETATS_POISSONS, categoriser: f => etatPoissons(f).id,
+        lazy: true, searchable: true, cluster: false,
+        titleFields: ["nom"],
+        subtitleFields: ["commune"]
+    },
+    {
+        id: "cultures", group: "tourisme", label: "Cultures des champs",
+        /* Déclarations PAC (registre parcellaire graphique anonymisé, IGN) : la culture
+           principale de chaque parcelle agricole. Des milliers de parcelles : visibles en
+           zoomant, dessinées seulement dans la vue (viewportOnly). */
+        file: "couches/nature/cultures.geojson", type: "polygon",
+        color: "#D9B94A", styleFn: styleCulture,
+        legend: TYPES_CULTURES, categoriser: f => typeCulture(f).id,
+        zoomMin: 13, viewportOnly: true,
+        lazy: true, searchable: false, cluster: false,
+        titleFields: ["culture"]
+    },
+    {
         id: "lotsChasse", group: "tourisme", territoires: ["geoberce"], label: "Lots de chasse 2026-2027 (forêt de Bercé)",
         /* Les numéros de l'affiche sont des parcelles forestières ONF,
            pas des parcelles cadastrales : la couche cadastre ne
@@ -2341,6 +2473,18 @@ const LAYERS = [
         lazy: true, searchable: false, cluster: false,
         titleFields: ["nature_trvx"],
         subtitleFields: ["loc_txt"]
+    },
+    {
+        id: "accidents", group: "mobilite", label: "Accidents de la route (5 dernières années)",
+        /* Accidents corporels constatés par la gendarmerie ou la police (fichier BAAC,
+           ministère de l'Intérieur). Pour ne pas désigner les victimes : mois et année
+           seulement, pas d'âge ni d'heure. */
+        file: "couches/mobilite/accidents.geojson", type: "point",
+        icon: "fa-solid fa-car-burst", color: "#B0413E",
+        iconePourFeature: iconeAccident, sousTitrePourFeature: f => [graviteAccident(f).label, f.properties.voie || f.properties.route, f.properties.commune].filter(Boolean).join(" · "),
+        legend: GRAVITES_ACCIDENTS, categoriser: f => graviteAccident(f).id,
+        lazy: true, searchable: false, cluster: true,
+        titleFields: ["commune"]
     },
     {
         id: "ppr", group: "risques", label: "Plans de prévention des risques (inondation, mouvements de terrain)",

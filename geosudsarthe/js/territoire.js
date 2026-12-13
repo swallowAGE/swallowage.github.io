@@ -46,6 +46,8 @@ const TERRITOIRE = {
         "couches/mobilite/airecovoiturage.geojson",
         "couches/mobilite/arretsALEOP.geojson",
         "couches/mobilite/reseauALEOP.geojson",
+        "couches/nature/cultures.geojson",
+        "couches/nature/poissons.geojson",
         "couches/numerique/antennes.geojson",
         "couches/numerique/couverture_4g.geojson",
         "couches/numerique/internet_fixe.geojson",
