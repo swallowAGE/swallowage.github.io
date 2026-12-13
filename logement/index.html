@@ -123,6 +123,11 @@
     <div id="frise"></div>
   </div>
 
+  <div class="box" id="renov-box" hidden>
+    <div class="box-head"><b>Qui peut m'aider gratuitement pour les travaux&nbsp;?</b></div>
+    <div id="renov"></div>
+  </div>
+
   <footer class="notes">
     <div>
       <span class="kicker">// les diagnostics</span>
@@ -131,6 +136,10 @@
     <div>
       <span class="kicker">// la règle</span>
       <p>Depuis la loi Climat et résilience (2021), un logement trop énergivore n'est plus « décent » et ne peut plus être proposé à la location pour un nouveau bail, un renouvellement ou une reconduction : G depuis le 1er janvier 2025, F à partir du 1er janvier 2028, E à partir du 1er janvier 2034 (métropole). Un bail en cours n'est pas rompu, mais le locataire peut exiger des travaux. Le calendrier peut être modifié par la loi : vérifiez sur service-public.fr avant de décider.</p>
+    </div>
+    <div>
+      <span class="kicker">// france rénov'</span>
+      <p>Les Espaces Conseil France Rénov' sont le service public de la rénovation de l'habitat : conseils gratuits et neutres, sans condition de revenus, pour l'isolation, le chauffage et les aides (MaPrimeRénov'...). L'espace qui couvre chaque commune vient de l'Anah (liste publiée sur data.gouv.fr, mise à jour chaque mois ici).</p>
     </div>
     <div>
       <span class="kicker">// vie privée</span>
@@ -278,8 +287,29 @@
     choisir(0);
   }
 
+  // Espace Conseil France Rénov' de la commune (Sarthe), d'après france-renov.json (Anah).
+  var renov = null;
+  function conseiller(insee) {
+    if (!insee) { $("renov-box").hidden = true; return; }
+    (renov || (renov = fetch("france-renov.json").then(function (r) { return r.json(); }))).then(function (d) {
+      var e = d.structures[d.communes[insee]];
+      if (!e) { $("renov-box").hidden = true; return; }
+      var site = e.site ? '<a href="' + esc(e.site) + '" target="_blank" rel="noopener">' + esc(e.site.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a>" : "";
+      $("renov").innerHTML =
+        '<p style="margin:8px 0 4px;font-weight:500">' + esc(e.nom) + "</p>" +
+        (e.tel ? '<p style="margin:2px 0"><a href="tel:' + esc(e.tel.replace(/ /g, "")) + '">' + esc(e.tel) + "</a></p>" : "") +
+        (e.email ? '<p style="margin:2px 0"><a href="mailto:' + esc(e.email) + '">' + esc(e.email) + "</a></p>" : "") +
+        (site ? '<p style="margin:2px 0">' + site + "</p>" : "") +
+        (e.adresse ? '<p style="margin:2px 0;color:var(--soft);font-size:14px">' + esc(e.adresse) + "</p>" : "") +
+        (e.horaires && e.horaires.length ? '<p style="margin:6px 0 0;color:var(--soft);font-size:14px">' + e.horaires.map(esc).join("<br>") + "</p>" : "") +
+        '<p style="margin:8px 0 0;font-size:14px;color:var(--soft)">Conseils gratuits et sans condition de revenus : isolation, chauffage, aides (MaPrimeRénov\u2019…).</p>';
+      $("renov-box").hidden = false;
+    }).catch(function () { $("renov-box").hidden = true; });
+  }
+
   function chercher(c) {
     lieuVersUrl(c);
+    conseiller(c.citycode);
     var n = ++asked;
     $("status").textContent = "Recherche des diagnostics à cette adresse…";
     $("dpes").hidden = $("card").hidden = $("frise-box").hidden = true;
