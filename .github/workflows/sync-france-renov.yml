@@ -1,0 +1,61 @@
+name: Sync France Rénov'
+
+# Liste des Espaces Conseil France Rénov' de la Sarthe (Anah, data.gouv.fr), utilisée par
+# hirundage.fr/logement. Vérifiée le 3 de chaque mois : une PR est ouverte seulement si
+# un espace conseil ou une commune a changé.
+on:
+  schedule:
+    - cron: '30 6 3 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build logement/france-renov.json
+        run: python3 logement/build_france_renov.py
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet -- logement/france-renov.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create branch, commit and push
+        if: steps.diff.outputs.changed == 'true'
+        id: commit
+        run: |
+          set -euo pipefail
+          BRANCH="sync-france-renov-$(date +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add logement/france-renov.json
+          git commit -m "Mise à jour des Espaces Conseil France Rénov'"
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/pr-body.md <<'EOF'
+          Mise à jour automatique de `logement/france-renov.json` (Espaces Conseil France Rénov' de la Sarthe) depuis la liste de l'[Anah](https://www.data.gouv.fr/datasets/liste-des-communes-et-espaces-conseil-france-renov-associes-5).
+
+          Ce PR a été généré automatiquement par le workflow `sync-france-renov.yml`.
+          EOF
+          gh pr create \
+            --title "Mise à jour des Espaces Conseil France Rénov'" \
+            --body-file /tmp/pr-body.md \
+            --base main \
+            --head "${{ steps.commit.outputs.branch }}"
