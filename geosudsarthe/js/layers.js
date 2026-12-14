@@ -493,6 +493,24 @@ function actualiserCoucheViewport(conf, map) {
         return;
     }
 
+    /* Fiche ouverte sur un objet de cette couche : sur téléphone, le panneau
+       bas recentre la carte sur l'objet touché (js/fiche-mobile.js), ce qui
+       relance ce rendu ; retirer l'ancienne couche refermerait aussitôt la
+       fiche. On attend donc sa fermeture pour redessiner. */
+    const ancienne = groupesLeaflet[conf.id];
+    const popup = map._popup;
+    if (ancienne && map.hasLayer(ancienne) && popup && map.hasLayer(popup) &&
+        popup._source && ancienne.hasLayer(popup._source)) {
+        if (!conf.rendreApresFiche) {
+            conf.rendreApresFiche = true;
+            map.once("popupclose", () => {
+                conf.rendreApresFiche = false;
+                setTimeout(() => actualiserCoucheViewport(conf, map), 0);
+            });
+        }
+        return;
+    }
+
     const masquees = conf.categoriesMasquees;
     const visibles = featuresDansVue(conf.id, map)
         .filter(f => !(conf.categoriser && masquees && masquees.size && masquees.has(conf.categoriser(f))));
