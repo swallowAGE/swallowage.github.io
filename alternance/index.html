@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où trouver un stage ou une alternance ? – Hirund AGE</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Les entreprises qui recrutent en alternance près de chez vous, les CFA de la Sarthe les plus proches et où chercher un stage de 3e ou de seconde.">
+<link rel="canonical" href="https://hirundage.fr/alternance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hirund·AGE">
+<meta property="og:title" content="Où trouver un stage ou une alternance ? – Hirund AGE">
+<meta property="og:description" content="Les entreprises qui recrutent en alternance près de chez vous, les CFA de la Sarthe les plus proches et où chercher un stage de 3e ou de seconde.">
+<meta property="og:url" content="https://hirundage.fr/alternance/">
+<meta property="og:image" content="https://hirundage.fr/partage.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2B2230; --soft: #6B5F5A; --paper: #FAF6F0; --raised: #F3ECE2; --field: #FFFDF9;
+    --gold: #C9A85C; --gold-ink: #8A6D2B; --gold-hi: #E2C47E; --rose: #8E4458; --green: #5E8C61;
+    --water: #2F6F8F; --on-dark: #E5DCD6; --rule: rgba(43, 34, 48, 0.12); --line: rgba(43, 34, 48, 0.22);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Jost", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--rose); }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .kicker { font-family: var(--mono); font-size: 13px; color: var(--gold-ink); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; }
+  .topbar a { color: var(--ink); text-decoration: none; font-weight: 500; letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+  .topbar a:hover { color: var(--rose); }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+  .intro { margin: 0; color: var(--soft); font-size: 16px; }
+  label, .lbl { display: block; font-size: 13px; font-weight: 500; color: var(--soft); margin: 0 0 6px; }
+  .fld { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; min-width: 0; position: relative; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; list-style: none; margin: 0; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(43, 34, 48, 0.12); }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--raised); }
+  .suggest small { display: block; font-size: 13px; color: var(--soft); }
+  .status { min-height: 1.3em; font-size: 15px; color: var(--soft); margin: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .card { background: var(--ink); color: var(--paper); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card .kicker { color: var(--gold); }
+  .verdict { display: flex; align-items: center; gap: 12px; }
+  .verdict svg { flex: none; }
+  .verdict strong { font-size: clamp(28px, 7vw, 34px); line-height: 1.1; font-weight: 500; color: var(--gold-hi); }
+  .card p { margin: 0; font-size: 15px; font-weight: 300; color: var(--on-dark); }
+  .card .official { font-size: 14px; border-top: 1px dashed rgba(250, 246, 240, 0.25); padding-top: 10px; }
+  .card a { color: var(--gold-hi); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; }
+  .tile .k { font-size: 14px; color: var(--soft); }
+  .tile .v { font-size: 22px; font-weight: 500; line-height: 1.25; margin-top: 4px; }
+  .tile .v small { font-size: 14px; font-weight: 400; }
+  .tile .s { font-size: 12px; color: var(--soft); margin-top: 6px; }
+  .box { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .box-head { display: flex; justify-content: space-between; gap: 8px; }
+  .box-head b { font-size: 15px; font-weight: 500; }
+  .box-head span { font-size: 13px; color: var(--soft); }
+  .box p { margin: 0; font-size: 15px; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .item b { font-weight: 500; font-size: 16px; }
+  .item .meta { font-size: 14px; color: var(--soft); }
+  .item p { margin: 0; font-size: 15px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; margin-right: 4px; background: var(--raised); color: var(--ink); }
+  .pill.red { background: #F4DADF; color: #7A2238; }
+  .pill.amber { background: #F6E8C8; color: #6B4F12; }
+  .pill.green { background: #DCEBDD; color: #2F5A32; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 500; color: var(--paper); background: var(--rose); border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .notes { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--soft); }
+  .notes p { margin: 4px 0 0; }
+  @media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../">← hirund·AGE</a>
+    <span class="kicker">// outil · jeunes</span>
+  </div>
+  <h1>Où trouver un stage ou une alternance&nbsp;?</h1>
+  <p class="intro">Les entreprises qui prennent des apprentis autour de chez vous, les CFA les plus proches et les bons sites pour un stage de 3e ou de seconde.</p>
+  <div class="row">
+    <div>
+      <label for="search">Ma commune</label>
+      <input id="search" class="fld" type="text" placeholder="Ex. Montval-sur-Loir" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <ul id="suggest" class="suggest" role="listbox" aria-label="Communes proposées" hidden></ul>
+    </div>
+    <div style="flex:0 1 150px">
+      <label for="rayon">Jusqu'à</label>
+      <select id="rayon" class="fld"><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option><option value="50">50 km</option></select>
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="card" id="card" aria-live="polite" hidden>
+    <span class="kicker" id="when"></span>
+    <div class="verdict"><strong id="verdict"></strong></div>
+    <p id="verdict-text"></p>
+    <p class="official"><a id="lba" href="https://labonnealternance.apprentissage.beta.gouv.fr/recherche" target="_blank" rel="noopener">Chercher sur La bonne alternance, le site de l'État</a></p>
+  </section>
+
+  <div class="seg" role="group" aria-label="Afficher" id="onglets" hidden>
+    <button type="button" data-o="offres" aria-pressed="true">Offres</button>
+    <button type="button" data-o="entreprises" aria-pressed="false">Entreprises qui recrutent</button>
+  </div>
+  <ul class="list" id="liste" hidden></ul>
+
+  <div class="box" id="cfa-box" hidden>
+    <div class="box-head"><b>Les CFA les plus proches</b><span>centres de formation d'apprentis</span></div>
+    <ul class="list" id="cfa"></ul>
+  </div>
+
+  <div class="box">
+    <div class="box-head"><b>Un stage de 3e ou de seconde</b><span>stage d'observation</span></div>
+    <p>Tous les stages d'observation passent par la plateforme de l'Éducation nationale : l'élève s'y connecte avec son compte ÉduConnect et voit les offres près de chez lui. La seconde générale et technologique a son stage en juin, la 3e en cours d'année selon le collège.</p>
+    <p><a class="btn" href="https://1eleve1stage.education.gouv.fr/" target="_blank" rel="noopener">Ouvrir 1élève1stage</a></p>
+    <p>Il n'existe pas de liste publique des entreprises qui acceptent les stagiaires de 3e.</p>
+    <p id="astuce" hidden>Les entreprises ci-dessus forment déjà des apprentis : elles ont l'habitude des jeunes, ce sont de bonnes portes où frapper avec une lettre courte et un coup de fil.</p>
+  </div>
+
+  <footer class="notes">
+    <div>
+      <span class="kicker">// les offres et les entreprises</span>
+      <p>La bonne alternance (ministère du Travail) réunit les offres de France Travail et des sites partenaires, et repère les entreprises qui ont déjà embauché des apprentis (« candidature spontanée »). Mise à jour chaque semaine : une offre peut déjà être pourvue.</p>
+    </div>
+    <div>
+      <span class="kicker">// les CFA</span>
+      <p>Liste des centres de formation d'apprentis et de leurs sites, publiée par la Région des Pays de la Loire. Les formations proposées sont sur le site de chaque CFA et sur La bonne alternance.</p>
+    </div>
+    <div>
+      <span class="kicker">// vie privée</span>
+      <p>Rien n'est enregistré. Le nom de commune tapé part à l'IGN pour la trouver ; le reste est dans des fichiers de cette page.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function dateLongue(s) { var d = new Date(s); return d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()] + " " + d.getFullYear(); }
+  function dateJour(s) { var d = new Date(s); return JOURS[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function distanceKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Champ de recherche avec suggestions (type : "address" pour une adresse, "municipality" pour une commune).
+  function recherche(input, list, type, onPick) {
+    var found = [], timer = null, q = 0;
+    function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+    function pick(c) { input.value = c.label; close(); onPick(c); }
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var text = input.value.trim();
+      if (text.length < 3) { close(); return; }
+      timer = setTimeout(function () {
+        var n = ++q;
+        var url = "https://data.geopf.fr/geocodage/search?q=" + encodeURIComponent(text) + "&limit=6&lat=47.8&lon=0.45" + (type === "municipality" ? "&type=municipality" : "");
+        fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+          if (n !== q) return;
+          found = (j.features || []).map(function (f) {
+            var p = f.properties;
+            return { label: type === "municipality" ? (p.city || p.label) : p.label, id: p.id, citycode: p.citycode, city: p.city, ctx: p.context || "",
+              lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], kind: p.type };
+          }).filter(function (c) { return c.citycode; });
+          if (!found.length) { close(); return; }
+          list.innerHTML = found.map(function (c, i) { return '<li role="option"><button type="button" data-i="' + i + '">' + esc(c.label) + "<small>" + esc(c.ctx) + "</small></button></li>"; }).join("");
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+        }).catch(close);
+      }, 250);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && !list.hidden) { e.preventDefault(); list.querySelector("button").focus(); }
+      if (e.key === "Enter" && !list.hidden && found.length) { e.preventDefault(); pick(found[0]); }
+      if (e.key === "Escape") close();
+    });
+    list.addEventListener("keydown", function (e) {
+      var btns = Array.prototype.slice.call(list.querySelectorAll("button"));
+      var i = btns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && i < btns.length - 1) { e.preventDefault(); btns[i + 1].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? btns[i - 1] : input).focus(); }
+      if (e.key === "Escape") { close(); input.focus(); }
+    });
+    list.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(found[+b.dataset.i]); });
+    document.addEventListener("click", function (e) { if (e.target !== input && !list.contains(e.target)) close(); });
+  }
+  // Retrouve un lieu à partir des paramètres de l'adresse de la page (?lat=..&lon=..&nom=..&insee=..).
+  function lieuDepuisUrl() {
+    var u = new URLSearchParams(location.search), lat = parseFloat(u.get("lat")), lon = parseFloat(u.get("lon"));
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    return { lat: lat, lon: lon, label: u.get("nom") || "ce lieu", citycode: u.get("insee") || "", id: u.get("ban") || "" };
+  }
+  function lieuVersUrl(c) {
+    var u = new URLSearchParams();
+    u.set("lat", c.lat.toFixed(5)); u.set("lon", c.lon.toFixed(5)); u.set("nom", c.label);
+    if (c.citycode) u.set("insee", c.citycode);
+    if (c.id) u.set("ban", c.id);
+    try { history.replaceState(null, "", "?" + u.toString()); } catch (e) { /* rien */ }
+  }
+
+
+  var nb = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  var cfa = [], offres = null, lieu = null, onglet = "offres";
+  function km(o) { return distanceKm([lieu.lon, lieu.lat], [o.lon, o.lat]); }
+  function proches(liste, r) {
+    return liste.filter(function (o) { return o.lat != null; }).map(function (o) { return { o: o, d: km(o) }; })
+      .filter(function (x) { return x.d <= r; }).sort(function (a, b) { return a.d - b.d; });
+  }
+  function dist(d) { return d < 1 ? "sur place" : "à " + nb.format(d) + " km"; }
+  function lien(u, texte) { return u && /^https?:/.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(texte) + "</a>" : ""; }
+
+  function afficher() {
+    if (!lieu) return;
+    var r = +$("rayon").value;
+    $("when").textContent = "// autour de " + lieu.label + " · " + r + " km";
+    var po = offres ? proches(offres.offres || [], r) : [], pe = offres ? proches(offres.entreprises || [], r) : [];
+    if (offres) {
+      $("verdict").textContent = nb.format(po.length) + " offre" + (po.length > 1 ? "s" : "") + " d'alternance";
+      $("verdict-text").textContent = "et " + nb.format(pe.length) + " entreprise" + (pe.length > 1 ? "s" : "") + " qui forment déjà des apprentis, à moins de " + r + " km. Liste mise à jour le " + dateLongue(offres.maj) + ".";
+    } else {
+      $("verdict").textContent = "Offres d'alternance";
+      $("verdict-text").textContent = "La liste des offres et des entreprises qui recrutent près de chez vous arrive bientôt sur cette page. En attendant, elles sont toutes sur La bonne alternance.";
+    }
+    $("card").hidden = false;
+
+    $("onglets").hidden = !offres;
+    var items = onglet === "offres" ? po : pe;
+    $("liste").innerHTML = !offres ? "" : (items.length ? items.slice(0, 30).map(function (x) {
+      var o = x.o;
+      if (onglet === "offres") {
+        return '<li class="item"><b>' + esc(o.titre || "Offre d'alternance") + '</b><span class="meta">' + esc([o.entreprise, dist(x.d)].filter(Boolean).join(" · ")) + "</span>" +
+          (o.diplome || o.debut ? "<p>" + esc([o.diplome, o.debut ? "début " + dateLongue(o.debut) : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
+          "<p>" + lien(o.lien, "Voir l'offre et postuler") + "</p></li>";
+      }
+      return '<li class="item"><b>' + esc(o.entreprise) + '</b><span class="meta">' + esc([o.activite, dist(x.d)].filter(Boolean).join(" · ")) + "</span>" +
+        (o.adresse ? "<p>" + esc(o.adresse) + "</p>" : "") + "<p>" + lien(o.lien, "Envoyer une candidature spontanée") + "</p></li>";
+    }).join("") + (items.length > 30 ? '<li class="meta">… et ' + (items.length - 30) + " autres sur La bonne alternance.</li>" : "")
+      : '<li class="item"><p>Rien à moins de ' + r + " km pour l'instant. Essayez un rayon plus grand.</p></li>");
+    $("liste").hidden = !offres;
+    $("astuce").hidden = !offres;
+
+    var pc = proches(cfa, 200).slice(0, 8);
+    $("cfa").innerHTML = pc.map(function (x) {
+      var c = x.o;
+      return '<li class="item"><b>' + esc(c.nom) + '</b><span class="meta">' + esc(c.ville) + " · " + dist(x.d) + "</span><p>" + esc([c.adresse, c.cp + " " + c.ville].filter(Boolean).join(", ")) + "</p></li>";
+    }).join("");
+    $("cfa-box").hidden = !pc.length;
+  }
+
+  function choisir(c) {
+    lieu = c;
+    try { history.replaceState(null, "", "?lat=" + c.lat.toFixed(4) + "&lon=" + c.lon.toFixed(4) + "&nom=" + encodeURIComponent(c.label) + "&rayon=" + $("rayon").value); } catch (e) { /* rien */ }
+    afficher();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#onglets button"), function (b) {
+    b.addEventListener("click", function () {
+      onglet = b.dataset.o;
+      Array.prototype.forEach.call(document.querySelectorAll("#onglets button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      afficher();
+    });
+  });
+  $("rayon").addEventListener("change", function () { if (lieu) choisir(lieu); });
+  recherche($("search"), $("suggest"), "municipality", choisir);
+
+  var u = new URLSearchParams(location.search);
+  if (["10", "20", "30", "50"].indexOf(u.get("rayon")) >= 0) $("rayon").value = u.get("rayon");
+  var depart = lieuDepuisUrl() || { lat: 47.696, lon: 0.404, label: "Montval-sur-Loir" };
+  $("search").value = depart.label;
+  $("status").textContent = "Chargement…";
+  Promise.all([
+    fetch("cfa.json").then(function (r) { return r.json(); }),
+    fetch("offres.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  ]).then(function (res) {
+    cfa = res[0].cfa || []; offres = res[1];
+    $("status").textContent = "";
+    choisir(depart);
+  }).catch(function () { $("status").textContent = "Les données n'ont pas pu être chargées. Réessayez plus tard."; });
+
+})();
+</script>
+</body>
+</html>

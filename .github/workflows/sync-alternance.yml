@@ -1,0 +1,40 @@
+name: Sync alternance
+
+# Données de hirundage.fr/alternance, chaque lundi :
+# - alternance/cfa.json : CFA de la Sarthe (Région des Pays de la Loire) ;
+# - alternance/offres.json : offres et entreprises qui recrutent en alternance autour du Sud Sarthe
+#   (API La bonne alternance). Demande le secret LBA_API_KEY (clé gratuite sur
+#   api.apprentissage.beta.gouv.fr) ; sans lui, seul cfa.json est mis à jour.
+# Les offres changent chaque semaine : le fichier est publié directement sur main, sans PR à fusionner.
+on:
+  schedule:
+    - cron: '15 5 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build alternance/*.json
+        env:
+          LBA_API_KEY: ${{ secrets.LBA_API_KEY }}
+        run: python3 alternance/build_alternance.py
+
+      - name: Commit si les données ont changé
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add alternance/cfa.json
+          [ -f alternance/offres.json ] && git add alternance/offres.json
+          if git diff --cached --quiet; then
+            echo "Pas de changement."
+            exit 0
+          fi
+          git commit -m "Mise à jour des offres d'alternance et des CFA"
+          git push origin HEAD:main

@@ -1,0 +1,61 @@
+name: Sync impôts locaux
+
+# Taux d'impôts locaux des communes de la Sarthe (DGFiP, data.economie.gouv.fr), utilisés par
+# hirundage.fr/impots. Vérifiés le 5 de chaque mois (les taux de l'année sont publiés au printemps) :
+# une PR est ouverte seulement si un taux a changé.
+on:
+  schedule:
+    - cron: '45 6 5 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build impots/impots.json
+        run: python3 impots/build_impots.py
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet -- impots/impots.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create branch, commit and push
+        if: steps.diff.outputs.changed == 'true'
+        id: commit
+        run: |
+          set -euo pipefail
+          BRANCH="sync-impots-$(date +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add impots/impots.json
+          git commit -m "Mise à jour des taux d'impôts locaux"
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/pr-body.md <<'EOF'
+          Mise à jour automatique de `impots/impots.json` (taux d'impôts locaux des communes de la Sarthe) depuis [Fiscalité locale des particuliers](https://www.data.gouv.fr/datasets/fiscalite-locale-des-particuliers) (DGFiP).
+
+          Ce PR a été généré automatiquement par le workflow `sync-impots.yml`.
+          EOF
+          gh pr create \
+            --title "Mise à jour des taux d'impôts locaux" \
+            --body-file /tmp/pr-body.md \
+            --base main \
+            --head "${{ steps.commit.outputs.branch }}"
