@@ -1236,6 +1236,49 @@ function legendePpr() {
         { color: COULEURS_PPR["05"], label: "Zone de délocalisation" }] };
 }
 
+/* Bruit des routes (classement sonore, outils/build_bruit.py) : catégorie 1 = la plus
+   bruyante. Bande = secteur affecté par le bruit de part et d'autre de la voie. */
+const CATEGORIES_BRUIT = [
+    { id: "1", label: "Catégorie 1 : très bruyant (bande de 300 m)", color: "#6B1F3A" },
+    { id: "2", label: "Catégorie 2 : bande de 250 m", color: "#B0413E" },
+    { id: "3", label: "Catégorie 3 : bande de 100 m", color: "#E07B39" },
+    { id: "4", label: "Catégorie 4 : bande de 30 m", color: "#E8B04A" },
+    { id: "5", label: "Catégorie 5 : peu bruyant (bande de 10 m)", color: "#C9C27A" }
+];
+function categorieBruit(feature) {
+    const c = String((feature.properties || {}).categorie || "");
+    return CATEGORIES_BRUIT.find(x => x.id === c) || CATEGORIES_BRUIT[4];
+}
+function styleBruit(feature) {
+    const c = categorieBruit(feature).color;
+    return { color: c, weight: 1, opacity: 0.7, fillColor: c, fillOpacity: 0.25 };
+}
+function legendeBruit() {
+    return { titre: "Bruit de la voie", classes: CATEGORIES_BRUIT.map(c => ({ color: c.color, label: c.label })) };
+}
+
+/* Électricité produite par commune (outils/build_electricite.py, registre ODRÉ) :
+   teinte selon les kWh envoyés sur le réseau par habitant et par an. Repère : un
+   habitant consomme environ 2 300 kWh par an chez lui (consommation résidentielle). */
+const CLASSES_ELECTRICITE = [
+    { id: "a", max: 250, label: "Moins de 250 kWh par habitant", color: "#F3EBC8" },
+    { id: "b", max: 1000, label: "250 à 1 000 kWh par habitant", color: "#E9D27A" },
+    { id: "c", max: 2300, label: "1 000 à 2 300 kWh par habitant", color: "#D9A93A" },
+    { id: "d", max: 10000, label: "2 300 à 10 000 kWh : plus que les foyers n'en consomment", color: "#B9772A" },
+    { id: "e", max: Infinity, label: "Plus de 10 000 kWh par habitant", color: "#7A4A1C" }
+];
+function classeElectricite(feature) {
+    const v = Number((feature.properties || {}).kwh_par_habitant) || 0;
+    return CLASSES_ELECTRICITE.find(c => v < c.max) || CLASSES_ELECTRICITE[4];
+}
+function styleElectricite(feature) {
+    const c = classeElectricite(feature).color;
+    return { color: "#7A4A1C", weight: 1, opacity: 0.6, fillColor: c, fillOpacity: 0.55 };
+}
+function legendeElectricite() {
+    return { titre: "Électricité produite en un an", classes: CLASSES_ELECTRICITE.map(c => ({ color: c.color, label: c.label })) };
+}
+
 /* Parcelles forestières ONF : simple contour, le numéro s'affiche au
    centre à partir du zoom 14 (étiquette, voir layers.js). */
 function styleParcelleForestiere() {
@@ -2322,6 +2365,16 @@ const LAYERS = [
         subtitleFields: ["prix_m2_median", "nb_ventes"]
     },
     {
+        id: "electricite", group: "urbanisme", label: "Électricité produite dans ma commune",
+        /* Registre national des installations de production d'électricité (ODRÉ),
+           regroupé par commune par outils/build_electricite.py : solaire, éolien,
+           méthanisation, moulins, et les grosses installations une par une. */
+        file: "couches/urbanisme/electricite.geojson", type: "polygon",
+        color: "#D9A93A", styleFn: styleElectricite, legendeEchelle: legendeElectricite,
+        lazy: true, searchable: false, cluster: false,
+        titleFields: ["commune"]
+    },
+    {
         id: "demographie", group: "urbanisme", label: "Mon territoire en chiffres",
         /* ⚠️ Fichier attendu mais pas encore fourni. Contrairement aux
            autres flux "à vérifier" du site (OLD, catnat, SUP...), il ne
@@ -2495,6 +2548,17 @@ const LAYERS = [
         lazy: true, searchable: false, cluster: false,
         titleFields: ["code_zone"],
         subtitleFields: ["plan"]
+    },
+    {
+        id: "bruit", group: "risques", label: "Bruit des routes (secteurs affectés)",
+        /* Classement sonore des routes (2025) et voies ferrées (2020) de la DDT 72,
+           converti depuis le flux WFS par outils/build_bruit.py : bande de 10 à 300 m
+           de chaque côté de la voie où un logement neuf doit être isolé du bruit. */
+        file: "couches/risques/bruit.geojson", type: "polygon",
+        color: "#B0413E", styleFn: styleBruit, legendeEchelle: legendeBruit,
+        lazy: true, searchable: false, cluster: false,
+        titleFields: ["voie"],
+        subtitleFields: ["communes"]
     },
     {
         id: "old", group: "risques", label: "Obligations légales de débroussaillement",

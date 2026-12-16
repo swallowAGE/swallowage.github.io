@@ -27,6 +27,8 @@
         culture: "cultures", cultures: "cultures", champ: "cultures", champs: "cultures", rpg: "cultures", agriculture: "cultures",
         poisson: "poissons", poissons: "poissons", peche: "poissons",
         accident: "accidents", accidents: "accidents", securiteroutiere: "accidents",
+        bruit: "bruit", sonore: "bruit", classementsonore: "bruit", nuisances: "bruit",
+        electricite: "electricite", solaire: "electricite", photovoltaique: "electricite", eolienne: "electricite", eoliennes: "electricite", energie: "electricite",
         evenement: "evenements", agenda: "evenements", sortie: "evenements", sorties: "evenements", fete: "evenements", fetes: "evenements", manifestation: "evenements"
     };
 
