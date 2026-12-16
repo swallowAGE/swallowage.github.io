@@ -2609,6 +2609,49 @@ function construirePopupPpr(props) {
     </div>`;
 }
 
+/* Bruit des routes (classement sonore, DDT de la Sarthe) */
+function construirePopupBruit(props) {
+    const c = categorieBruit({ properties: props });
+    const fer = props.type_voie === "Voie ferrée";
+    const troncon = props.de && props.a ? `De ${props.de} à ${props.a}` : "";
+    const infos = [
+        ["Communes", props.communes],
+        ["Trafic", props.trafic ? `${props.trafic.toLocaleString("fr-FR")} véhicules par jour` : null],
+        ["Vitesse", props.vitesse ? `${props.vitesse} km/h` : null],
+        ["Gestionnaire", { CD72: "Département de la Sarthe" }[props.gestionnaire] || props.gestionnaire]
+    ];
+    return `<div class="popup-fiche">
+        ${entetePopup(c.color, fer ? "fa-solid fa-train" : "fa-solid fa-volume-high", `Bruit : catégorie ${echapperHtml(props.categorie)} sur 5`, props.voie || "Voie classée", troncon)}
+        <div class="popup-fiche-section"><div class="popup-fiche-ligne"><span>Secteur affecté par le bruit : <strong>${props.largeur || "?"} m</strong> de chaque côté de la ${fer ? "voie" : "route"}</span></div></div>
+        ${lignesInfos(infos)}
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">Catégorie 1 = la plus bruyante, 5 = la moins bruyante. Dans la bande, un logement, une école ou un établissement de santé construit après le classement doit être isolé contre le bruit (à vérifier sur le certificat d'urbanisme). Ce n'est pas une mesure du bruit chez vous. Source : DDT de la Sarthe, classement sonore ${props.arrete || ""}.</div></div>
+    </div>`;
+}
+
+/* Électricité produite dans la commune (registre ODRÉ) */
+function construirePopupElectricite(props) {
+    const c = classeElectricite({ properties: props });
+    const nb = n => Number(n || 0).toLocaleString("fr-FR");
+    const puissance = kw => kw >= 1000 ? `${(kw / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} MW` : `${nb(kw)} kW`;
+    const foyers = Math.round((props.mwh || 0) / 4.5);
+    const icones = { "Solaire": "fa-solar-panel", "Éolien": "fa-wind", "Méthanisation et biomasse": "fa-seedling", "Hydraulique (moulins, barrages)": "fa-water" };
+    const filieres = (props.filieres || []).map(f =>
+        `<div class="popup-fiche-jour"><span><i class="fa-solid ${icones[f.filiere] || "fa-bolt"}"></i> ${echapperHtml(f.filiere)} (${nb(f.installations)})</span><strong>${nb(f.mwh)} MWh</strong></div>`).join("");
+    const grosses = (props.grosses || []).map(g =>
+        `<div class="popup-fiche-jour"><span>${echapperHtml(g.nom || (g.filiere === "Solaire" ? "Centrale solaire" : g.filiere))}${g.depuis ? ` · ${g.depuis}` : ""}</span><strong>${puissance(g.kw)}</strong></div>`).join("");
+    return `<div class="popup-fiche">
+        ${entetePopup(c.color, "fa-solid fa-bolt", "Électricité produite", props.commune || "Commune", props.installations ? `${nb(props.installations)} installation${props.installations > 1 ? "s" : ""} · ${puissance(props.kw)}` : "Aucune installation déclarée")}
+        ${props.mwh ? `<div class="popup-fiche-section">
+            <div class="popup-fiche-ligne"><span><strong>${nb(props.mwh)} MWh</strong> envoyés sur le réseau en un an${props.kwh_par_habitant ? `, soit ${nb(props.kwh_par_habitant)} kWh par habitant` : ""}</span></div>
+            ${foyers >= 1 ? `<div class="popup-fiche-ligne">De quoi alimenter environ ${nb(foyers)} foyer${foyers > 1 ? "s" : ""} (4,5 MWh par an chacun en moyenne)</div>` : ""}
+        </div>` : ""}
+        ${filieres ? `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">Par type</div>${filieres}</div>` : ""}
+        ${grosses ? `<div class="popup-fiche-section"><div class="popup-fiche-section-titre">Grosses installations</div>${grosses}${props.grosses_en_plus ? `<div class="popup-fiche-precision">et ${props.grosses_en_plus} autre${props.grosses_en_plus > 1 ? "s" : ""}</div>` : ""}</div>` : ""}
+        ${props.batteries ? `<div class="popup-fiche-section"><div class="popup-fiche-ligne">${props.batteries} batterie${props.batteries > 1 ? "s" : ""} de stockage raccordée${props.batteries > 1 ? "s" : ""}</div></div>` : ""}
+        <div class="popup-fiche-section"><div class="popup-fiche-precision">Installations raccordées au réseau, y compris les panneaux sur les toits. L'électricité consommée sur place (autoconsommation) n'est pas comptée. Beaucoup de propriétaires ne sont pas nommés (« confidentiel »). Source : registre national des installations de production d'électricité (ODRÉ : RTE, Enedis).</div></div>
+    </div>`;
+}
+
 /* Parcelles forestières publiques (ONF) */
 function construirePopupParcelleForestiere(props) {
     return `<div class="popup-fiche">
@@ -2876,6 +2919,8 @@ function construirePopup(feature, layerConf) {
     else if (layerConf.id === "sante") html = construirePopupSante(feature);
     else if (layerConf.id === "evenements") html = construirePopupEvenement(props);
     else if (layerConf.id === "ppr") html = construirePopupPpr(props);
+    else if (layerConf.id === "bruit") html = construirePopupBruit(props);
+    else if (layerConf.id === "electricite") html = construirePopupElectricite(props);
     else if (layerConf.id === "parcellesForestieres") html = construirePopupParcelleForestiere(props);
     else if (layerConf.id === "pmi") html = construirePopupPmi(props);
     else if (layerConf.id === "numerique") html = construirePopupNumerique(props);
@@ -2887,6 +2932,6 @@ function construirePopup(feature, layerConf) {
     else if (layerConf.id === "accidents") html = construirePopupAccident(props);
     else html = construirePopupGenerique(feature, layerConf);
     /* Pas d'itinéraire vers un lieu d'accident ou un champ : ce ne sont pas des destinations. */
-    if (layerConf.id === "accidents" || layerConf.id === "cultures") return html;
+    if (layerConf.id === "accidents" || layerConf.id === "cultures" || layerConf.id === "bruit" || layerConf.id === "electricite") return html;
     return injecterItineraire(html, feature);
 }
