@@ -431,3 +431,17 @@ footer .motto{
   text-transform:uppercase;
   color:var(--gold);
 }
+
+footer .legal{
+  margin-top:14px;
+  font-size:0.85rem;
+}
+
+footer .legal a{
+  text-decoration:none;
+  color:var(--ink-soft);
+}
+
+footer .legal a:hover{
+  color:var(--rose);
+}
