@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Où acheter bio près de chez moi ? – Hirund AGE</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Les fermes, artisans et magasins bio certifiés autour de chez vous en Sarthe et alentour : légumes, fruits, viande, œufs, fromages, pain, miel, d&#x27;après l&#x27;annuaire officiel de l&#x27;Agence Bio.">
+<link rel="canonical" href="https://hirundage.fr/bio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hirund·AGE">
+<meta property="og:title" content="Où acheter bio près de chez moi ? – Hirund AGE">
+<meta property="og:description" content="Les fermes, artisans et magasins bio certifiés autour de chez vous en Sarthe et alentour : légumes, fruits, viande, œufs, fromages, pain, miel, d&#x27;après l&#x27;annuaire officiel de l&#x27;Agence Bio.">
+<meta property="og:url" content="https://hirundage.fr/bio/">
+<meta property="og:image" content="https://hirundage.fr/partage.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2B2230; --soft: #6B5F5A; --paper: #FAF6F0; --raised: #F3ECE2; --field: #FFFDF9;
+    --gold: #C9A85C; --gold-ink: #8A6D2B; --gold-hi: #E2C47E; --rose: #8E4458; --green: #5E8C61;
+    --water: #2F6F8F; --on-dark: #E5DCD6; --rule: rgba(43, 34, 48, 0.12); --line: rgba(43, 34, 48, 0.22);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Jost", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--rose); }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .kicker { font-family: var(--mono); font-size: 13px; color: var(--gold-ink); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; }
+  .topbar a { color: var(--ink); text-decoration: none; font-weight: 500; letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+  .topbar a:hover { color: var(--rose); }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+  .intro { margin: 0; color: var(--soft); font-size: 16px; }
+  label, .lbl { display: block; font-size: 13px; font-weight: 500; color: var(--soft); margin: 0 0 6px; }
+  .fld { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; min-width: 0; position: relative; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; list-style: none; margin: 0; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(43, 34, 48, 0.12); }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--raised); }
+  .suggest small { display: block; font-size: 13px; color: var(--soft); }
+  .status { min-height: 1.3em; font-size: 15px; color: var(--soft); margin: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .card { background: var(--ink); color: var(--paper); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card .kicker { color: var(--gold); }
+  .verdict { display: flex; align-items: center; gap: 12px; }
+  .verdict svg { flex: none; }
+  .verdict strong { font-size: clamp(28px, 7vw, 34px); line-height: 1.1; font-weight: 500; color: var(--gold-hi); }
+  .card p { margin: 0; font-size: 15px; font-weight: 300; color: var(--on-dark); }
+  .card .official { font-size: 14px; border-top: 1px dashed rgba(250, 246, 240, 0.25); padding-top: 10px; }
+  .card a { color: var(--gold-hi); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; }
+  .tile .k { font-size: 14px; color: var(--soft); }
+  .tile .v { font-size: 22px; font-weight: 500; line-height: 1.25; margin-top: 4px; }
+  .tile .v small { font-size: 14px; font-weight: 400; }
+  .tile .s { font-size: 12px; color: var(--soft); margin-top: 6px; }
+  .box { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .box-head { display: flex; justify-content: space-between; gap: 8px; }
+  .box-head b { font-size: 15px; font-weight: 500; }
+  .box-head span { font-size: 13px; color: var(--soft); }
+  .box p { margin: 0; font-size: 15px; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .item b { font-weight: 500; font-size: 16px; }
+  .item .meta { font-size: 14px; color: var(--soft); }
+  .item p { margin: 0; font-size: 15px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; margin-right: 4px; background: var(--raised); color: var(--ink); }
+  .pill.red { background: #F4DADF; color: #7A2238; }
+  .pill.amber { background: #F6E8C8; color: #6B4F12; }
+  .pill.green { background: #DCEBDD; color: #2F5A32; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 500; color: var(--paper); background: var(--rose); border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .notes { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--soft); }
+  .notes p { margin: 4px 0 0; }
+  @media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { font: inherit; font-size: 14px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .item .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .item .km { font-family: var(--mono); font-size: 13px; color: var(--gold-ink); white-space: nowrap; }
+  .more { font: inherit; font-size: 15px; color: var(--rose); background: none; border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-height: 44px; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 15px; min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--rose); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../">← hirund·AGE</a>
+    <span class="kicker">// outil · au quotidien</span>
+  </div>
+  <h1>Où acheter bio près de chez moi&nbsp;?</h1>
+  <p class="intro">Les fermes, artisans et magasins certifiés bio autour de chez vous, avec ce qu'ils produisent ou vendent.</p>
+  <div class="row">
+    <div>
+      <label for="search">Mon adresse ou ma commune</label>
+      <input id="search" class="fld" type="text" placeholder="Ex. La Chartre-sur-le-Loir" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <ul id="suggest" class="suggest" role="listbox" aria-label="Lieux proposés" hidden></ul>
+    </div>
+    <div style="flex:0 1 150px">
+      <label for="rayon">Jusqu'à</label>
+      <select id="rayon" class="fld"><option value="5">5 km</option><option value="10">10 km</option><option value="20" selected>20 km</option><option value="30">30 km</option></select>
+    </div>
+  </div>
+  <div>
+    <span class="lbl" id="f-lbl">Je cherche</span>
+    <div class="chips" role="group" aria-labelledby="f-lbl" id="filtres"></div>
+  </div>
+  <label class="check"><input type="checkbox" id="direct"> Seulement ceux qui vendent aux particuliers</label>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="card" id="card" aria-live="polite" hidden>
+    <span class="kicker" id="when"></span>
+    <div class="verdict"><strong id="verdict"></strong></div>
+    <p id="verdict-text"></p>
+  </section>
+
+  <ul class="list" id="liste" hidden></ul>
+  <button type="button" class="more" id="more" hidden>Voir plus</button>
+
+  <footer class="notes">
+    <div>
+      <span class="kicker">// la liste</span>
+      <p>Annuaire officiel des professionnels bio de l'Agence Bio, mis à jour chaque semaine : seuls les opérateurs engagés auprès d'un organisme certificateur sont affichés. La distance est mesurée à vol d'oiseau jusqu'à la commune ou au lieu d'activité, arrondie : téléphonez ou regardez leur site avant de vous déplacer, surtout pour une ferme.</p>
+    </div>
+    <div>
+      <span class="kicker">// « vend aux particuliers »</span>
+      <p>C'est ce que l'entreprise a déclaré à l'Agence Bio. Beaucoup de fermes vendent aussi sur les marchés ou en AMAP sans l'avoir indiqué ; d'autres ne vendent qu'aux coopératives et aux magasins. Une ferme peut n'avoir qu'une partie de sa production en bio.</p>
+    </div>
+    <div>
+      <span class="kicker">// vie privée</span>
+      <p>Rien n'est enregistré. L'adresse tapée part à l'IGN pour la trouver ; la liste est dans un fichier de cette page. Nous n'affichons ni le nom des gérants ni leurs coordonnées personnelles.</p>
+    </div>
+    <p><a href="https://annuaire.agencebio.org/" target="_blank" rel="noopener">Annuaire de l'Agence Bio</a> · <a href="/mentions-legales/">Mentions légales et confidentialité</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function dateLongue(s) { var d = new Date(s); return d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()] + " " + d.getFullYear(); }
+  function dateJour(s) { var d = new Date(s); return JOURS[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function distanceKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Champ de recherche avec suggestions (type : "address" pour une adresse, "municipality" pour une commune).
+  function recherche(input, list, type, onPick) {
+    var found = [], timer = null, q = 0;
+    function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+    function pick(c) { input.value = c.label; close(); onPick(c); }
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var text = input.value.trim();
+      if (text.length < 3) { close(); return; }
+      timer = setTimeout(function () {
+        var n = ++q;
+        var url = "https://data.geopf.fr/geocodage/search?q=" + encodeURIComponent(text) + "&limit=6&lat=47.8&lon=0.45" + (type === "municipality" ? "&type=municipality" : "");
+        fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+          if (n !== q) return;
+          found = (j.features || []).map(function (f) {
+            var p = f.properties;
+            return { label: type === "municipality" ? (p.city || p.label) : p.label, id: p.id, citycode: p.citycode, city: p.city, ctx: p.context || "",
+              lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], kind: p.type };
+          }).filter(function (c) { return c.citycode; });
+          if (!found.length) { close(); return; }
+          list.innerHTML = found.map(function (c, i) { return '<li role="option"><button type="button" data-i="' + i + '">' + esc(c.label) + "<small>" + esc(c.ctx) + "</small></button></li>"; }).join("");
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+        }).catch(close);
+      }, 250);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && !list.hidden) { e.preventDefault(); list.querySelector("button").focus(); }
+      if (e.key === "Enter" && !list.hidden && found.length) { e.preventDefault(); pick(found[0]); }
+      if (e.key === "Escape") close();
+    });
+    list.addEventListener("keydown", function (e) {
+      var btns = Array.prototype.slice.call(list.querySelectorAll("button"));
+      var i = btns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && i < btns.length - 1) { e.preventDefault(); btns[i + 1].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? btns[i - 1] : input).focus(); }
+      if (e.key === "Escape") { close(); input.focus(); }
+    });
+    list.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(found[+b.dataset.i]); });
+    document.addEventListener("click", function (e) { if (e.target !== input && !list.contains(e.target)) close(); });
+  }
+  // Retrouve un lieu à partir des paramètres de l'adresse de la page (?lat=..&lon=..&nom=..&insee=..).
+  function lieuDepuisUrl() {
+    var u = new URLSearchParams(location.search), lat = parseFloat(u.get("lat")), lon = parseFloat(u.get("lon"));
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    return { lat: lat, lon: lon, label: u.get("nom") || "ce lieu", citycode: u.get("insee") || "", id: u.get("ban") || "" };
+  }
+  function lieuVersUrl(c) {
+    var u = new URLSearchParams();
+    u.set("lat", c.lat.toFixed(5)); u.set("lon", c.lon.toFixed(5)); u.set("nom", c.label);
+    if (c.citycode) u.set("insee", c.citycode);
+    if (c.id) u.set("ban", c.id);
+    try { history.replaceState(null, "", "?" + u.toString()); } catch (e) { /* rien */ }
+  }
+
+  var FAMILLES = [
+    { k: "tout", n: "Tout" },
+    { k: "legumes", n: "🥕 Légumes", re: /légume|maraîch|pommes de terre|choux|courge|salade|tomate|carotte|poireau|oignon|asperge|haricot/i },
+    { k: "fruits", n: "🍎 Fruits", re: /fruit|pomme(?!s de terre)|poire|cerise|baie|arboric|fraise|prune|noix|châtaigne|kiwi|raisin de table|cassis|framboise|myrtille/i },
+    { k: "viande", n: "🥩 Viande", re: /viande|bovins viande|volaille|porcin|brebis viande|boucherie|charcuterie|agneau|veau|lapin|abattoir/i },
+    { k: "oeufs", n: "🥚 Œufs", re: /œuf|oeuf|pondeuse/i },
+    { k: "lait", n: "🧀 Lait, fromage", re: /lait|fromage|beurre|crème|yaourt|chèvre/i },
+    { k: "pain", n: "🥖 Pain, farine", re: /pain|boulang|farine|minoterie|pâtisserie/i },
+    { k: "miel", n: "🍯 Miel", re: /miel|apicul|cire|pollen/i },
+    { k: "boissons", n: "🍷 Vin, cidre, bière", re: /vin|viticult|cidre|bière|brasserie|jus|poiré|boisson/i },
+    { k: "magasins", n: "🛒 Magasins", mag: true }
+  ];
+  var TYPES = [
+    [/Grande surface/i, "Grande surface"], [/Magasin spécialisé Bio|Magasin de producteurs|Proxi|Epicerie|Primeur|Caviste|Magasin/i, "Magasin"],
+    [/Artisans-commerçants/i, "Artisan"], [/Vente sur éventaires et marchés/i, "Marchés"], [/^Commerce de gros|Transformation|Conditionnement|Stockage/i, "Grossiste ou transformateur"]
+  ];
+  var data = null, lieu = null, filtre = "tout", montres = 25;
+  function type(o) {
+    for (var i = 0; i < TYPES.length; i++) if (o.a.some(function (a) { return TYPES[i][0].test(a); })) return TYPES[i][1];
+    return o.a.length ? "Ferme" : "Entreprise";
+  }
+  function familles(o) {
+    var t = o.a.join(" · ") + " · " + o.p.join(" · ");
+    return FAMILLES.filter(function (f) { return f.re && f.re.test(t); });
+  }
+  function resume(o) {
+    var f = familles(o).map(function (x) { return x.n.replace(/^\S+\s/, "").toLowerCase(); });
+    if (f.length) return f.join(", ");
+    return (o.a[0] || o.p[0] || "").replace(/^(Commerce de détail|Commerce de gros|Artisans-commerçants|Entreprise de transformation Agro-Alimentaire) - /, "");
+  }
+
+  $("filtres").innerHTML = FAMILLES.map(function (f) { return '<button type="button" data-k="' + f.k + '" aria-pressed="' + (f.k === "tout") + '">' + esc(f.n) + "</button>"; }).join("");
+  $("filtres").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    filtre = b.dataset.k; montres = 25;
+    Array.prototype.forEach.call($("filtres").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    afficher();
+  });
+
+  function afficher() {
+    if (!data || !lieu) return;
+    var r = +$("rayon").value, direct = $("direct").checked, f = FAMILLES.filter(function (x) { return x.k === filtre; })[0];
+    var liste = data.map(function (o) { return { o: o, d: distanceKm([lieu.lon, lieu.lat], [o.x, o.y]) }; }).filter(function (x) {
+      if (x.d > r) return false;
+      if (direct && !x.o.v) return false;
+      if (f.mag) return /Magasin|Grande surface/.test(type(x.o));
+      if (f.re) return familles(x.o).indexOf(f) >= 0;
+      return true;
+    }).sort(function (a, b) { return a.d - b.d; });
+    var fermes = liste.filter(function (x) { return type(x.o) === "Ferme"; }).length;
+    $("when").textContent = "// autour de " + lieu.label + " · " + r + " km";
+    $("verdict").textContent = liste.length ? liste.length + " adresse" + (liste.length > 1 ? "s" : "") + " bio" : "Aucune adresse";
+    $("verdict-text").textContent = liste.length ? (fermes ? fermes + " ferme" + (fermes > 1 ? "s" : "") + ", " : "") + liste.filter(function (x) { return x.o.v; }).length + " qui déclarent vendre aux particuliers. La plus proche est à " + (liste[0].d < 1 ? "moins d'1 km" : Math.round(liste[0].d) + " km") + "." :
+      "Essayez un rayon plus grand ou une autre catégorie.";
+    $("card").hidden = false;
+    $("liste").innerHTML = liste.slice(0, montres).map(function (x) {
+      var o = x.o, t = type(o);
+      return '<li class="item"><div class="top"><b>' + esc(o.n) + '</b><span class="km">' + (x.d < 1 ? "< 1" : Math.round(x.d)) + " km</span></div>" +
+        '<span class="meta">' + esc(o.c) + "</span>" +
+        "<p>" + '<span class="pill">' + esc(t) + "</span>" + (o.v ? '<span class="pill green">Vend aux particuliers</span>' : "") + "</p>" +
+        "<p>" + esc(resume(o)) + "</p>" +
+        (o.w ? '<p><a href="' + esc(/^https?:\/\//.test(o.w) ? o.w : "https://" + o.w) + '" target="_blank" rel="noopener nofollow">Site web</a></p>' : "") + "</li>";
+    }).join("");
+    $("liste").hidden = !liste.length;
+    $("more").hidden = liste.length <= montres;
+  }
+  $("more").addEventListener("click", function () { montres += 25; afficher(); });
+  $("rayon").addEventListener("change", function () { montres = 25; afficher(); });
+  $("direct").addEventListener("change", function () { montres = 25; afficher(); });
+
+  function choisir(c) { lieu = c; lieuVersUrl(c); afficher(); }
+  recherche($("search"), $("suggest"), "address", choisir);
+
+  $("status").textContent = "Chargement de l'annuaire…";
+  fetch("bio.json").then(function (r) { return r.json(); }).then(function (j) {
+    data = j.operateurs;
+    $("status").textContent = "";
+    var l = lieuDepuisUrl() || { lat: 47.6906, lon: 0.4159, label: "Montval-sur-Loir", citycode: "72071" };
+    $("search").value = l.label;
+    choisir(l);
+  }).catch(function () { $("status").textContent = "L'annuaire n'a pas pu être chargé. Réessayez plus tard."; });
+
+})();
+</script>
+</body>
+</html>
