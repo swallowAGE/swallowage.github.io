@@ -1,0 +1,61 @@
+name: Sync budget des communes
+
+# Comptes des communes de la Sarthe (DGFiP, « Comptes individuels des communes », data.economie.gouv.fr),
+# utilisés par hirundage.fr/budget. Vérifiés le 12 de chaque mois (les comptes d'une année sont publiés à la fin de l'année suivante) :
+# une PR est ouverte seulement si les comptes ont changé. Ajouter dans JEUX de build_budget.py le jeu de chaque nouvelle année.
+on:
+  schedule:
+    - cron: '30 6 12 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build budget/budget.json
+        run: python3 budget/build_budget.py
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet -- budget/budget.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create branch, commit and push
+        if: steps.diff.outputs.changed == 'true'
+        id: commit
+        run: |
+          set -euo pipefail
+          BRANCH="sync-budget-$(date +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add budget/budget.json
+          git commit -m "Mise à jour des comptes des communes"
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/pr-body.md <<'EOF'
+          Mise à jour automatique de `budget/budget.json` (comptes des communes de la Sarthe) depuis les Comptes individuels des communes (DGFiP, data.economie.gouv.fr).
+
+          Ce PR a été généré automatiquement par le workflow `sync-budget.yml`.
+          EOF
+          gh pr create \
+            --title "Mise à jour des comptes des communes" \
+            --body-file /tmp/pr-body.md \
+            --base main \
+            --head "${{ steps.commit.outputs.branch }}"

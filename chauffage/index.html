@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quel chauffage coûte le moins cher chez moi ? – Hirund AGE</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Comparez le coût annuel du chauffage au bois, aux granulés, au fioul, au gaz, au propane, à l&#x27;électricité et avec une pompe à chaleur pour votre logement, aux prix de l&#x27;énergie du moment.">
+<link rel="canonical" href="https://hirundage.fr/chauffage/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hirund·AGE">
+<meta property="og:title" content="Quel chauffage coûte le moins cher chez moi ? – Hirund AGE">
+<meta property="og:description" content="Comparez le coût annuel du chauffage au bois, aux granulés, au fioul, au gaz, au propane, à l&#x27;électricité et avec une pompe à chaleur pour votre logement, aux prix de l&#x27;énergie du moment.">
+<meta property="og:url" content="https://hirundage.fr/chauffage/">
+<meta property="og:image" content="https://hirundage.fr/partage.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2B2230; --soft: #6B5F5A; --paper: #FAF6F0; --raised: #F3ECE2; --field: #FFFDF9;
+    --gold: #C9A85C; --gold-ink: #8A6D2B; --gold-hi: #E2C47E; --rose: #8E4458; --green: #5E8C61;
+    --water: #2F6F8F; --on-dark: #E5DCD6; --rule: rgba(43, 34, 48, 0.12); --line: rgba(43, 34, 48, 0.22);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Jost", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--rose); }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .kicker { font-family: var(--mono); font-size: 13px; color: var(--gold-ink); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; }
+  .topbar a { color: var(--ink); text-decoration: none; font-weight: 500; letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+  .topbar a:hover { color: var(--rose); }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+  .intro { margin: 0; color: var(--soft); font-size: 16px; }
+  label, .lbl { display: block; font-size: 13px; font-weight: 500; color: var(--soft); margin: 0 0 6px; }
+  .fld { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; min-width: 0; position: relative; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; list-style: none; margin: 0; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(43, 34, 48, 0.12); }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--raised); }
+  .suggest small { display: block; font-size: 13px; color: var(--soft); }
+  .status { min-height: 1.3em; font-size: 15px; color: var(--soft); margin: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .card { background: var(--ink); color: var(--paper); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card .kicker { color: var(--gold); }
+  .verdict { display: flex; align-items: center; gap: 12px; }
+  .verdict svg { flex: none; }
+  .verdict strong { font-size: clamp(28px, 7vw, 34px); line-height: 1.1; font-weight: 500; color: var(--gold-hi); }
+  .card p { margin: 0; font-size: 15px; font-weight: 300; color: var(--on-dark); }
+  .card .official { font-size: 14px; border-top: 1px dashed rgba(250, 246, 240, 0.25); padding-top: 10px; }
+  .card a { color: var(--gold-hi); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; }
+  .tile .k { font-size: 14px; color: var(--soft); }
+  .tile .v { font-size: 22px; font-weight: 500; line-height: 1.25; margin-top: 4px; }
+  .tile .v small { font-size: 14px; font-weight: 400; }
+  .tile .s { font-size: 12px; color: var(--soft); margin-top: 6px; }
+  .box { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .box-head { display: flex; justify-content: space-between; gap: 8px; }
+  .box-head b { font-size: 15px; font-weight: 500; }
+  .box-head span { font-size: 13px; color: var(--soft); }
+  .box p { margin: 0; font-size: 15px; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .item b { font-weight: 500; font-size: 16px; }
+  .item .meta { font-size: 14px; color: var(--soft); }
+  .item p { margin: 0; font-size: 15px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; margin-right: 4px; background: var(--raised); color: var(--ink); }
+  .pill.red { background: #F4DADF; color: #7A2238; }
+  .pill.amber { background: #F6E8C8; color: #6B4F12; }
+  .pill.green { background: #DCEBDD; color: #2F5A32; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 500; color: var(--paper); background: var(--rose); border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .notes { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--soft); }
+  .notes p { margin: 4px 0 0; }
+  @media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+  .en { display: flex; flex-direction: column; gap: 4px; }
+  .en .h { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .en .h b { font-weight: 500; }
+  .en .h span { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+  .en .t { background: #F0E8DC; border-radius: 999px; height: 10px; overflow: hidden; }
+  .en .t span { display: block; height: 100%; background: var(--gold); }
+  .en .s { font-size: 13px; color: var(--soft); }
+  .en.moi .t span { background: var(--rose); }
+  .en.moi .h b::after { content: " · mon chauffage"; color: var(--rose); font-weight: 400; font-size: 13px; }
+  .en.best .t span { background: var(--green); }
+  details { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 0 14px; }
+  details summary { cursor: pointer; font-weight: 500; font-size: 15px; padding: 14px 0; min-height: 44px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; color: var(--gold-ink); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  .prix { display: grid; grid-template-columns: 1fr 120px; gap: 8px 10px; align-items: center; padding-bottom: 14px; font-size: 14px; }
+  .prix small { display: block; color: var(--soft); font-size: 12px; }
+  .prix .fld { min-height: 40px; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../">← hirund·AGE</a>
+    <span class="kicker">// outil · logement</span>
+  </div>
+  <h1>Quel chauffage coûte le moins cher chez moi&nbsp;?</h1>
+  <p class="intro">Le coût d'une année de chauffage pour votre logement, énergie par énergie, aux prix du moment. Entretien compris, installation non comprise.</p>
+
+  <div class="row">
+    <div style="flex:0 1 160px">
+      <label for="surface">Surface chauffée (m²)</label>
+      <input id="surface" class="fld" type="number" inputmode="numeric" min="10" max="1000" step="1" value="100">
+    </div>
+    <div>
+      <label for="actuel">Mon chauffage actuel</label>
+      <select id="actuel" class="fld"><option value="">Je ne sais pas / aucun</option></select>
+    </div>
+  </div>
+  <div>
+    <span class="lbl" id="iso-lbl">Mon logement</span>
+    <div class="seg" role="group" aria-labelledby="iso-lbl" id="iso">
+      <button type="button" data-v="250" aria-pressed="false">Ancien, pas isolé</button>
+      <button type="button" data-v="180" aria-pressed="false">Ancien, un peu isolé</button>
+      <button type="button" data-v="120" aria-pressed="true">Rénové</button>
+      <button type="button" data-v="80" aria-pressed="false">Construit après 2000</button>
+      <button type="button" data-v="45" aria-pressed="false">Très bien isolé (BBC)</button>
+    </div>
+  </div>
+  <div class="row" id="conso-row" hidden>
+    <div>
+      <label for="conso" id="conso-lbl">Ma consommation par an (facultatif)</label>
+      <input id="conso" class="fld" type="number" inputmode="decimal" min="0" step="any" placeholder="">
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="card" id="card" aria-live="polite">
+    <span class="kicker" id="when"></span>
+    <div class="verdict"><strong id="verdict"></strong></div>
+    <p id="verdict-text"></p>
+    <p class="official" id="official"></p>
+  </section>
+
+  <div class="box">
+    <div class="box-head"><b>Une année de chauffage</b><span>énergie + entretien</span></div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <details>
+    <summary>Les prix utilisés (modifiables)</summary>
+    <div class="prix" id="prix"></div>
+  </details>
+
+  <div class="box">
+    <div class="box-head"><b>Avant de changer de chauffage</b><span>conseil gratuit</span></div>
+    <p>Le prix de l'installation compte autant que la facture : une pompe à chaleur ou une chaudière à granulés coûte souvent plus de 10&nbsp;000 € posée, en partie couverte par MaPrimeRénov' et les primes énergie. Isoler d'abord fait baisser la facture quelle que soit l'énergie.</p>
+    <p>Le conseiller France Rénov' de votre secteur aide gratuitement à choisir et à monter les dossiers d'aide.</p>
+    <p><a class="btn" href="/logement/">Trouver mon conseiller France Rénov'</a></p>
+  </div>
+
+  <footer class="notes">
+    <div>
+      <span class="kicker">// les prix</span>
+      <p id="prix-note"></p>
+    </div>
+    <div>
+      <span class="kicker">// le calcul</span>
+      <p>La chaleur dont le logement a besoin est estimée à partir de la surface et de l'isolation (de 45 kWh par m² et par an pour une maison très bien isolée à 250 pour une maison ancienne sans isolation, sous le climat de la Sarthe). Si vous indiquez votre consommation actuelle, c'est elle qui sert de base. Chaque énergie est ensuite comptée avec le rendement d'un appareil récent : 75 % pour un poêle à bûches, 88 % pour les granulés et le gaz à condensation, 85 % pour le fioul, 92 % pour le propane, 100 % pour des radiateurs électriques, et 3 kWh de chaleur pour 1 kWh d'électricité pour une pompe à chaleur air/eau. L'eau chaude n'est pas comptée.</p>
+    </div>
+    <div>
+      <span class="kicker">// l'entretien</span>
+      <p>Entretien annuel estimé : chaudière gaz ou propane 130 €, fioul 180 € (avec ramonage), granulés 180 €, bois 140 € (deux ramonages), pompe à chaleur 180 €. L'abonnement au gaz (360 € par an au prix repère) n'est compté que pour le gaz. La location de la citerne de propane, souvent comprise dans le contrat, n'est pas comptée.</p>
+    </div>
+    <div>
+      <span class="kicker">// vie privée</span>
+      <p>Rien n'est enregistré ni envoyé : tout est calculé sur votre téléphone.</p>
+    </div>
+    <p><a href="/logement/">Le DPE de mon logement</a> · <a href="/mentions-legales/">Mentions légales et confidentialité</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function dateLongue(s) { var d = new Date(s); return d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()] + " " + d.getFullYear(); }
+  function dateJour(s) { var d = new Date(s); return JOURS[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function distanceKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Champ de recherche avec suggestions (type : "address" pour une adresse, "municipality" pour une commune).
+  function recherche(input, list, type, onPick) {
+    var found = [], timer = null, q = 0;
+    function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+    function pick(c) { input.value = c.label; close(); onPick(c); }
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var text = input.value.trim();
+      if (text.length < 3) { close(); return; }
+      timer = setTimeout(function () {
+        var n = ++q;
+        var url = "https://data.geopf.fr/geocodage/search?q=" + encodeURIComponent(text) + "&limit=6&lat=47.8&lon=0.45" + (type === "municipality" ? "&type=municipality" : "");
+        fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+          if (n !== q) return;
+          found = (j.features || []).map(function (f) {
+            var p = f.properties;
+            return { label: type === "municipality" ? (p.city || p.label) : p.label, id: p.id, citycode: p.citycode, city: p.city, ctx: p.context || "",
+              lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], kind: p.type };
+          }).filter(function (c) { return c.citycode; });
+          if (!found.length) { close(); return; }
+          list.innerHTML = found.map(function (c, i) { return '<li role="option"><button type="button" data-i="' + i + '">' + esc(c.label) + "<small>" + esc(c.ctx) + "</small></button></li>"; }).join("");
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+        }).catch(close);
+      }, 250);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && !list.hidden) { e.preventDefault(); list.querySelector("button").focus(); }
+      if (e.key === "Enter" && !list.hidden && found.length) { e.preventDefault(); pick(found[0]); }
+      if (e.key === "Escape") close();
+    });
+    list.addEventListener("keydown", function (e) {
+      var btns = Array.prototype.slice.call(list.querySelectorAll("button"));
+      var i = btns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && i < btns.length - 1) { e.preventDefault(); btns[i + 1].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? btns[i - 1] : input).focus(); }
+      if (e.key === "Escape") { close(); input.focus(); }
+    });
+    list.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(found[+b.dataset.i]); });
+    document.addEventListener("click", function (e) { if (e.target !== input && !list.contains(e.target)) close(); });
+  }
+  // Retrouve un lieu à partir des paramètres de l'adresse de la page (?lat=..&lon=..&nom=..&insee=..).
+  function lieuDepuisUrl() {
+    var u = new URLSearchParams(location.search), lat = parseFloat(u.get("lat")), lon = parseFloat(u.get("lon"));
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    return { lat: lat, lon: lon, label: u.get("nom") || "ce lieu", citycode: u.get("insee") || "", id: u.get("ban") || "" };
+  }
+  function lieuVersUrl(c) {
+    var u = new URLSearchParams();
+    u.set("lat", c.lat.toFixed(5)); u.set("lon", c.lon.toFixed(5)); u.set("nom", c.label);
+    if (c.citycode) u.set("insee", c.citycode);
+    if (c.id) u.set("ban", c.id);
+    try { history.replaceState(null, "", "?" + u.toString()); } catch (e) { /* rien */ }
+  }
+
+  // Prix du moment, à mettre à jour (date et source dans PRIX_NOTE).
+  var MAJ = "décembre 2026";
+  var ENERGIES = [
+    { k: "bois", n: "Bois bûche", app: "poêle ou insert récent", unite: "stère", u: "stères", prix: 98, kwh: 1700, rend: 0.75, ent: 140, dec: 1 },
+    { k: "granules", n: "Granulés", app: "poêle ou chaudière", unite: "tonne", u: "tonnes", prix: 459, kwh: 4600, rend: 0.88, ent: 180, dec: 1 },
+    { k: "pac", n: "Pompe à chaleur", app: "air/eau, à l'électricité", unite: "kWh", u: "kWh d'électricité", prix: 0.2001, kwh: 1, rend: 3, ent: 180, dec: 0 },
+    { k: "gaz", n: "Gaz naturel", app: "chaudière à condensation", unite: "kWh", u: "kWh de gaz", prix: 0.169, kwh: 1, rend: 0.88, ent: 130, abo: 360.79, dec: 0 },
+    { k: "fioul", n: "Fioul", app: "chaudière récente", unite: "litre", u: "litres", prix: 1.46, kwh: 10, rend: 0.85, ent: 180, dec: 0 },
+    { k: "propane", n: "Propane", app: "citerne, chaudière à condensation", unite: "tonne", u: "tonnes", prix: 2455, kwh: 12800, rend: 0.92, ent: 130, dec: 1 },
+    { k: "elec", n: "Radiateurs électriques", app: "", unite: "kWh", u: "kWh", prix: 0.2001, kwh: 1, rend: 1, ent: 0, dec: 0 }
+  ];
+  var PRIX_NOTE = "Prix de " + MAJ + " : électricité au tarif réglementé option base (0,2001 € le kWh depuis le 1er août 2026), gaz au prix repère de la CRE de décembre (0,169 € le kWh pour un logement chauffé au gaz, abonnement 360,79 € par an), fioul au prix moyen relevé par le ministère de la Transition écologique le 18 décembre (1,46 € le litre pour 2 000 à 5 000 litres), granulés en vrac 459 € la tonne et propane 2 455 € la tonne (moyennes d'offres de novembre), bois bûche sec environ 98 € le stère livré (pas de relevé officiel). Vos prix peuvent être différents : remplacez-les par ceux de vos factures dans « Les prix utilisés ».";
+  var eur = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  var dec1 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+  var prix4 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 4 });
+  var besoinM2 = 120;
+
+  ENERGIES.forEach(function (e) {
+    $("actuel").insertAdjacentHTML("beforeend", '<option value="' + e.k + '">' + esc(e.n) + "</option>");
+    $("prix").insertAdjacentHTML("beforeend", '<label for="p-' + e.k + '" style="margin:0;color:var(--ink);font-size:14px">' + esc(e.n) + "<small>€ par " + esc(e.unite === "kWh" ? "kWh" : e.unite) + "</small></label>" +
+      '<input class="fld" id="p-' + e.k + '" type="number" inputmode="decimal" min="0" step="any" value="' + e.prix + '">');
+  });
+  $("prix-note").textContent = PRIX_NOTE;
+  function energie(k) { return ENERGIES.filter(function (e) { return e.k === k; })[0]; }
+  function prixDe(e) { var v = parseFloat(String($("p-" + e.k).value).replace(",", ".")); return isFinite(v) && v >= 0 ? v : e.prix; }
+
+  function calculer() {
+    var surface = Math.min(1000, Math.max(10, parseFloat($("surface").value) || 100));
+    var act = energie($("actuel").value), conso = parseFloat(String($("conso").value).replace(",", "."));
+    var besoin = surface * besoinM2, base = "estimé pour " + eur.format(surface) + " m²";
+    $("conso-row").hidden = !act;
+    if (act) {
+      $("conso-lbl").textContent = "Ma consommation de " + act.n.toLowerCase() + " par an, en " + act.u + " (facultatif)";
+      if (isFinite(conso) && conso > 0) { besoin = conso * act.kwh * act.rend; base = "d'après votre consommation"; }
+    }
+    var lignes = ENERGIES.map(function (e) {
+      var qte = besoin / (e.kwh * e.rend), p = prixDe(e);
+      return { e: e, qte: qte, cout: qte * p + e.ent + (e.abo || 0) };
+    }).sort(function (a, b) { return a.cout - b.cout; });
+    var max = Math.max.apply(null, lignes.map(function (l) { return l.cout; }));
+    var best = lignes[0];
+    $("bars").innerHTML = lignes.map(function (l) {
+      var q = l.e.dec ? dec1.format(l.qte) : eur.format(Math.round(l.qte / (l.qte > 1000 ? 100 : 1)) * (l.qte > 1000 ? 100 : 1));
+      return '<div class="en' + (act && l.e.k === act.k ? " moi" : "") + (l === best ? " best" : "") + '"><div class="h"><b>' + esc(l.e.n) + "</b><span>" + eur.format(Math.round(l.cout / 10) * 10) + " € / an</span></div>" +
+        '<div class="t"><span style="width:' + (l.cout / max * 100).toFixed(1) + '%"></span></div>' +
+        '<div class="s">' + (l.e.app ? esc(l.e.app) + " · " : "") + "≈ " + q + " " + esc(l.e.u) + " par an</div></div>";
+    }).join("");
+    $("when").textContent = "// " + eur.format(Math.round(besoin / 100) * 100) + " kWh de chaleur par an, " + base;
+    if (act) {
+      var moi = lignes.filter(function (l) { return l.e.k === act.k; })[0];
+      $("verdict").textContent = eur.format(Math.round(moi.cout / 10) * 10) + " € par an";
+      $("verdict-text").textContent = "C'est ce que coûte une année de chauffage au " + act.n.toLowerCase().replace(/^radiateurs/, "radiateurs") + ", entretien compris, aux prix de " + MAJ + ".";
+      $("official").textContent = best.e.k === act.k ? "C'est déjà l'énergie la moins chère pour votre logement." :
+        "Le moins cher ici : " + best.e.n.toLowerCase() + ", environ " + eur.format(Math.round((moi.cout - best.cout) / 10) * 10) + " € de moins par an, sans compter le prix de l'installation.";
+      $("verdict-text").textContent = $("verdict-text").textContent.replace("au radiateurs", "aux radiateurs").replace("au granulés", "aux granulés").replace("au gaz naturel", "au gaz");
+    } else {
+      $("verdict").textContent = best.e.n + " : " + eur.format(Math.round(best.cout / 10) * 10) + " € par an";
+      $("verdict-text").textContent = "C'est l'énergie la moins chère pour ce logement aux prix de " + MAJ + ", entretien compris.";
+      $("official").textContent = "La plus chère, " + lignes[lignes.length - 1].e.n.toLowerCase() + ", coûterait " + eur.format(Math.round(lignes[lignes.length - 1].cout / 10) * 10) + " € par an. Indiquez votre chauffage actuel pour voir ce que vous pourriez gagner.";
+    }
+    var u = new URLSearchParams();
+    u.set("m2", surface); u.set("iso", besoinM2); if (act) u.set("actuel", act.k); if (act && isFinite(conso) && conso > 0) u.set("conso", conso);
+    try { history.replaceState(null, "", "?" + u.toString()); } catch (e) { /* rien */ }
+  }
+
+  $("iso").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    Array.prototype.forEach.call($("iso").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    besoinM2 = +b.dataset.v; calculer();
+  });
+  ["surface", "conso"].forEach(function (id) { $(id).addEventListener("input", calculer); });
+  $("actuel").addEventListener("change", function () { $("conso").value = ""; calculer(); });
+  $("prix").addEventListener("input", calculer);
+
+  var q = new URLSearchParams(location.search);
+  if (+q.get("m2") > 0) $("surface").value = Math.round(+q.get("m2"));
+  if (energie(q.get("actuel") || "")) $("actuel").value = q.get("actuel");
+  if (+q.get("conso") > 0) $("conso").value = +q.get("conso");
+  var iso = q.get("iso");
+  Array.prototype.forEach.call($("iso").querySelectorAll("button"), function (b) { if (b.dataset.v === iso) { besoinM2 = +iso; } });
+  Array.prototype.forEach.call($("iso").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", +b.dataset.v === besoinM2 ? "true" : "false"); });
+  calculer();
+
+})();
+</script>
+</body>
+</html>

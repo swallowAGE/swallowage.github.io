@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment ma commune dépense-t-elle son argent ? – Hirund AGE</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Les dépenses, les investissements et la dette de votre commune en Sarthe, par habitant, comparés aux communes de même taille et aux voisines, d&#x27;après les comptes publiés par la DGFiP.">
+<link rel="canonical" href="https://hirundage.fr/budget/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hirund·AGE">
+<meta property="og:title" content="Comment ma commune dépense-t-elle son argent ? – Hirund AGE">
+<meta property="og:description" content="Les dépenses, les investissements et la dette de votre commune en Sarthe, par habitant, comparés aux communes de même taille et aux voisines, d&#x27;après les comptes publiés par la DGFiP.">
+<meta property="og:url" content="https://hirundage.fr/budget/">
+<meta property="og:image" content="https://hirundage.fr/partage.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2B2230; --soft: #6B5F5A; --paper: #FAF6F0; --raised: #F3ECE2; --field: #FFFDF9;
+    --gold: #C9A85C; --gold-ink: #8A6D2B; --gold-hi: #E2C47E; --rose: #8E4458; --green: #5E8C61;
+    --water: #2F6F8F; --on-dark: #E5DCD6; --rule: rgba(43, 34, 48, 0.12); --line: rgba(43, 34, 48, 0.22);
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Jost", system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--rose); }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .kicker { font-family: var(--mono); font-size: 13px; color: var(--gold-ink); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding-top: 14px; }
+  .topbar a { color: var(--ink); text-decoration: none; font-weight: 500; letter-spacing: 0.02em; min-height: 44px; display: inline-flex; align-items: center; }
+  .topbar a:hover { color: var(--rose); }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+  .intro { margin: 0; color: var(--soft); font-size: 16px; }
+  label, .lbl { display: block; font-size: 13px; font-weight: 500; color: var(--soft); margin: 0 0 6px; }
+  .fld { width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; min-width: 0; position: relative; }
+  .suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; list-style: none; margin: 0; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(43, 34, 48, 0.12); }
+  .suggest button { display: block; width: 100%; text-align: left; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .suggest button:hover, .suggest button:focus-visible { background: var(--raised); }
+  .suggest small { display: block; font-size: 13px; color: var(--soft); }
+  .status { min-height: 1.3em; font-size: 15px; color: var(--soft); margin: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .card { background: var(--ink); color: var(--paper); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card .kicker { color: var(--gold); }
+  .verdict { display: flex; align-items: center; gap: 12px; }
+  .verdict svg { flex: none; }
+  .verdict strong { font-size: clamp(28px, 7vw, 34px); line-height: 1.1; font-weight: 500; color: var(--gold-hi); }
+  .card p { margin: 0; font-size: 15px; font-weight: 300; color: var(--on-dark); }
+  .card .official { font-size: 14px; border-top: 1px dashed rgba(250, 246, 240, 0.25); padding-top: 10px; }
+  .card a { color: var(--gold-hi); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; }
+  .tile .k { font-size: 14px; color: var(--soft); }
+  .tile .v { font-size: 22px; font-weight: 500; line-height: 1.25; margin-top: 4px; }
+  .tile .v small { font-size: 14px; font-weight: 400; }
+  .tile .s { font-size: 12px; color: var(--soft); margin-top: 6px; }
+  .box { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .box-head { display: flex; justify-content: space-between; gap: 8px; }
+  .box-head b { font-size: 15px; font-weight: 500; }
+  .box-head span { font-size: 13px; color: var(--soft); }
+  .box p { margin: 0; font-size: 15px; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--field); border: 1px solid rgba(43, 34, 48, 0.1); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .item b { font-weight: 500; font-size: 16px; }
+  .item .meta { font-size: 14px; color: var(--soft); }
+  .item p { margin: 0; font-size: 15px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 999px; padding: 2px 9px; margin-right: 4px; background: var(--raised); color: var(--ink); }
+  .pill.red { background: #F4DADF; color: #7A2238; }
+  .pill.amber { background: #F6E8C8; color: #6B4F12; }
+  .pill.green { background: #DCEBDD; color: #2F5A32; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: 15px; font-weight: 500; color: var(--paper); background: var(--rose); border: 0; border-radius: 10px; padding: 10px 16px; min-height: 44px; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .notes { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--soft); }
+  .notes p { margin: 4px 0 0; }
+  @media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+  .bar { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .bar .l { flex: 0 0 42%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .t { flex: 1; background: #F0E8DC; border-radius: 999px; height: 10px; overflow: hidden; }
+  .bar .t span { display: block; height: 100%; background: var(--gold); }
+  .bar .v { flex: 0 0 74px; text-align: right; font-variant-numeric: tabular-nums; }
+  .bar.moi { font-weight: 600; }
+  .bar.moi .t span { background: var(--rose); }
+  .stack { display: flex; height: 16px; border-radius: 999px; overflow: hidden; }
+  .stack span { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
+  .years { display: flex; align-items: flex-end; gap: 6px; height: 110px; }
+  .years div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 12px; color: var(--soft); gap: 3px; }
+  .years b { display: block; width: 100%; max-width: 40px; background: var(--gold); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+  .years div:last-child b { background: var(--rose); }
+  .years em { font-style: normal; font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="../">← hirund·AGE</a>
+    <span class="kicker">// outil · ma commune</span>
+  </div>
+  <h1>Comment ma commune dépense-t-elle son argent&nbsp;?</h1>
+  <p class="intro">Ce que coûte le fonctionnement de la commune, ce qu'elle investit et ce qu'elle doit, par habitant, comparé aux communes de même taille.</p>
+  <div class="row">
+    <div>
+      <label for="search">Ma commune</label>
+      <input id="search" class="fld" type="text" placeholder="Ex. Montval-sur-Loir" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <ul id="suggest" class="suggest" role="listbox" aria-label="Communes proposées" hidden></ul>
+    </div>
+    <div style="flex:0 1 150px">
+      <label for="annee">Année</label>
+      <select id="annee" class="fld"></select>
+    </div>
+  </div>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="card" id="card" aria-live="polite" hidden>
+    <span class="kicker" id="when"></span>
+    <div class="verdict"><strong id="verdict"></strong></div>
+    <p id="verdict-text"></p>
+    <p class="official" id="official"></p>
+  </section>
+
+  <div class="tiles" id="tiles" hidden>
+    <div class="tile"><div class="k">Investissements</div><div class="v" id="t-equip"></div><div class="s" id="s-equip"></div></div>
+    <div class="tile"><div class="k">Dette</div><div class="v" id="t-dette"></div><div class="s" id="s-dette"></div></div>
+    <div class="tile"><div class="k">Épargne de l'année</div><div class="v" id="t-caf"></div><div class="s" id="s-caf"></div></div>
+    <div class="tile"><div class="k">Pour rembourser la dette</div><div class="v" id="t-desend"></div><div class="s" id="s-desend"></div></div>
+  </div>
+
+  <div class="box" id="dep-box" hidden>
+    <div class="box-head"><b>Où va l'argent du fonctionnement</b><span id="dep-total"></span></div>
+    <div class="stack" id="dep-stack"></div>
+    <div class="legend" id="dep-legend"></div>
+  </div>
+
+  <div class="box" id="rec-box" hidden>
+    <div class="box-head"><b>D'où vient l'argent</b><span id="rec-total"></span></div>
+    <div class="stack" id="rec-stack"></div>
+    <div class="legend" id="rec-legend"></div>
+  </div>
+
+  <div class="box" id="evol-box" hidden>
+    <div class="box-head"><b id="evol-title">Investissements, année par année</b><span>€ par habitant</span></div>
+    <div class="seg" role="group" aria-label="Montrer" id="evol-seg">
+      <button type="button" data-k="equip" aria-pressed="true">Investissements</button>
+      <button type="button" data-k="dette" aria-pressed="false">Dette</button>
+      <button type="button" data-k="charge" aria-pressed="false">Fonctionnement</button>
+    </div>
+    <div class="years" id="years"></div>
+  </div>
+
+  <div class="box" id="compare-box" hidden>
+    <div class="box-head"><b id="compare-title">Les communes voisines</b><span id="compare-unit">€ par habitant</span></div>
+    <div class="seg" role="group" aria-label="Comparer" id="compare-seg">
+      <button type="button" data-k="charge" aria-pressed="true">Fonctionnement</button>
+      <button type="button" data-k="equip" aria-pressed="false">Investissements</button>
+      <button type="button" data-k="dette" aria-pressed="false">Dette</button>
+      <button type="button" data-k="impo1" aria-pressed="false">Impôts locaux</button>
+    </div>
+    <div class="bars" id="compare"></div>
+  </div>
+
+  <footer class="notes">
+    <div>
+      <span class="kicker">// les comptes</span>
+      <p>Comptes du budget principal de chaque commune, publiés chaque année par la DGFiP (« Comptes individuels des communes »). Les budgets annexes (eau, assainissement, lotissements…) et ce que paie l'intercommunalité (déchets, voirie, petite enfance selon les endroits) n'y sont pas : deux communes voisines n'ont donc pas toujours les mêmes missions.</p>
+    </div>
+    <div>
+      <span class="kicker">// les mots</span>
+      <p>Le fonctionnement, ce sont les dépenses de tous les jours : salaires, énergie, entretien, cantine, subventions aux associations, intérêts de la dette. Les investissements (dépenses d'équipement), ce sont les travaux et les achats durables : école, voirie, salle des fêtes. L'épargne (capacité d'autofinancement), c'est ce qui reste des recettes de l'année une fois le fonctionnement payé : elle sert à rembourser la dette et à investir. La durée pour rembourser la dette, c'est le nombre d'années d'épargne qu'il faudrait pour tout rembourser ; au-delà de 12 ans, l'État considère que c'est préoccupant.</p>
+    </div>
+    <div>
+      <span class="kicker">// les comparaisons</span>
+      <p>« Les communes de même taille », c'est la moyenne nationale de la strate de la DGFiP (même tranche de population, même régime fiscal). Le nombre d'habitants est celui retenu par la DGFiP pour l'année. Un gros chantier fait grimper les investissements une année, puis la dette : mieux vaut regarder plusieurs années.</p>
+    </div>
+    <div>
+      <span class="kicker">// vie privée</span>
+      <p>Rien n'est enregistré. Le nom de commune tapé part à l'IGN pour la trouver ; les comptes sont dans un fichier de cette page.</p>
+    </div>
+    <p><a href="/impots/">Les taux de taxe foncière de ma commune</a> · <a href="/mentions-legales/">Mentions légales et confidentialité</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function dateLongue(s) { var d = new Date(s); return d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()] + " " + d.getFullYear(); }
+  function dateJour(s) { var d = new Date(s); return JOURS[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function distanceKm(a, b) {
+    var R = 6371, rad = Math.PI / 180;
+    var dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Champ de recherche avec suggestions (type : "address" pour une adresse, "municipality" pour une commune).
+  function recherche(input, list, type, onPick) {
+    var found = [], timer = null, q = 0;
+    function close() { list.hidden = true; input.setAttribute("aria-expanded", "false"); }
+    function pick(c) { input.value = c.label; close(); onPick(c); }
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      var text = input.value.trim();
+      if (text.length < 3) { close(); return; }
+      timer = setTimeout(function () {
+        var n = ++q;
+        var url = "https://data.geopf.fr/geocodage/search?q=" + encodeURIComponent(text) + "&limit=6&lat=47.8&lon=0.45" + (type === "municipality" ? "&type=municipality" : "");
+        fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+          if (n !== q) return;
+          found = (j.features || []).map(function (f) {
+            var p = f.properties;
+            return { label: type === "municipality" ? (p.city || p.label) : p.label, id: p.id, citycode: p.citycode, city: p.city, ctx: p.context || "",
+              lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], kind: p.type };
+          }).filter(function (c) { return c.citycode; });
+          if (!found.length) { close(); return; }
+          list.innerHTML = found.map(function (c, i) { return '<li role="option"><button type="button" data-i="' + i + '">' + esc(c.label) + "<small>" + esc(c.ctx) + "</small></button></li>"; }).join("");
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+        }).catch(close);
+      }, 250);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" && !list.hidden) { e.preventDefault(); list.querySelector("button").focus(); }
+      if (e.key === "Enter" && !list.hidden && found.length) { e.preventDefault(); pick(found[0]); }
+      if (e.key === "Escape") close();
+    });
+    list.addEventListener("keydown", function (e) {
+      var btns = Array.prototype.slice.call(list.querySelectorAll("button"));
+      var i = btns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" && i < btns.length - 1) { e.preventDefault(); btns[i + 1].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? btns[i - 1] : input).focus(); }
+      if (e.key === "Escape") { close(); input.focus(); }
+    });
+    list.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(found[+b.dataset.i]); });
+    document.addEventListener("click", function (e) { if (e.target !== input && !list.contains(e.target)) close(); });
+  }
+  // Retrouve un lieu à partir des paramètres de l'adresse de la page (?lat=..&lon=..&nom=..&insee=..).
+  function lieuDepuisUrl() {
+    var u = new URLSearchParams(location.search), lat = parseFloat(u.get("lat")), lon = parseFloat(u.get("lon"));
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    return { lat: lat, lon: lon, label: u.get("nom") || "ce lieu", citycode: u.get("insee") || "", id: u.get("ban") || "" };
+  }
+  function lieuVersUrl(c) {
+    var u = new URLSearchParams();
+    u.set("lat", c.lat.toFixed(5)); u.set("lon", c.lon.toFixed(5)); u.set("nom", c.label);
+    if (c.citycode) u.set("insee", c.citycode);
+    if (c.id) u.set("ban", c.id);
+    try { history.replaceState(null, "", "?" + u.toString()); } catch (e) { /* rien */ }
+  }
+
+  var eur = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  var un = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+  var data = null, postes = null, derniere = null, epci = {}, insee = null, annee = null, evolK = "equip", compK = "charge";
+  function idx(k) { return postes.indexOf(k); }
+  function val(code, an, k) { var c = data[code], a = c && c.a[an]; return a ? a[idx(k)] : null; }
+  function parHab(code, an, k) { var c = data[code], a = c && c.a[an]; if (!a || !a[0]) return null; return a[idx(k)] * 1000 / a[0]; }
+  function strate(code, k) { var s = data[code].s; return s ? s.m[idx(k) - 1] : null; }
+  function euros(v) { return eur.format(Math.round(v)) + " €"; }
+  function montant(kEur) { return kEur >= 1000 ? un.format(kEur / 1000) + " M€" : eur.format(kEur) + " k€"; }
+  function compare(v, m) {
+    if (m == null || !m) return "";
+    var r = v / m;
+    if (r < 0.85) return "moins que les communes de même taille (" + euros(m) + ")";
+    if (r > 1.15) return "plus que les communes de même taille (" + euros(m) + ")";
+    return "comme les communes de même taille (" + euros(m) + ")";
+  }
+  function stack(boxId, parts, total) {
+    $(boxId + "-stack").innerHTML = parts.map(function (p) { return '<span style="width:' + Math.max(0, p.v / total * 100).toFixed(1) + "%;background:" + p.c + '" title="' + esc(p.l) + '"></span>'; }).join("");
+    $(boxId + "-legend").innerHTML = parts.map(function (p) { return "<span><i style=\"background:" + p.c + "\"></i>" + esc(p.l) + " " + Math.round(p.v / total * 100) + " %</span>"; }).join("");
+  }
+
+  function afficher() {
+    if (!data || !insee) return;
+    var c = data[insee];
+    if (!c) { $("status").textContent = "Pas de comptes pour cette commune : l'outil couvre les communes de la Sarthe."; ["card", "tiles", "dep-box", "rec-box", "evol-box", "compare-box"].forEach(function (i) { $(i).hidden = true; }); return; }
+    var annees = Object.keys(c.a).sort();
+    if (!c.a[annee]) annee = annees[annees.length - 1];
+    $("annee").innerHTML = annees.slice().reverse().map(function (a) { return "<option" + (a === annee ? " selected" : "") + ">" + a + "</option>"; }).join("");
+    $("status").textContent = "";
+    var a = c.a[annee], pop = a[0];
+    var fonct = parHab(insee, annee, "charge"), equip = parHab(insee, annee, "equip"), dette = parHab(insee, annee, "dette");
+    var latest = annee === derniere;
+    $("when").textContent = "// " + c.n + " · comptes " + annee + " · " + eur.format(pop) + " habitants";
+    $("verdict").textContent = euros(fonct) + " par habitant";
+    $("verdict-text").textContent = "C'est ce qu'a coûté le fonctionnement de la commune en " + annee + " (" + montant(a[idx("charge")]) + " en tout)" +
+      (latest ? ", " + compare(fonct, strate(insee, "charge")) + "." : ".");
+    $("official").textContent = "Elle a investi " + euros(equip) + " par habitant dans des travaux et des équipements" + (latest ? ", " + compare(equip, strate(insee, "equip")) : "") + ".";
+    $("card").hidden = false;
+
+    $("t-equip").innerHTML = euros(equip) + " <small>/ hab.</small>";
+    $("s-equip").textContent = montant(a[idx("equip")]) + " de travaux et d'achats durables";
+    $("t-dette").innerHTML = euros(dette) + " <small>/ hab.</small>";
+    $("s-dette").textContent = (latest && strate(insee, "dette") != null ? "Communes de même taille : " + euros(strate(insee, "dette")) : montant(a[idx("dette")]) + " restant dû au 31 décembre");
+    var caf = a[idx("caf")];
+    $("t-caf").innerHTML = euros(caf * 1000 / pop) + " <small>/ hab.</small>";
+    $("s-caf").textContent = caf > 0 ? "Ce qui reste une fois le fonctionnement payé, pour rembourser et investir" : "Les recettes n'ont pas couvert le fonctionnement cette année";
+    var d = a[idx("dette")], ans = caf > 0 ? d / caf : null;
+    $("t-desend").textContent = !d ? "Pas de dette" : (ans == null ? "Épargne négative" : un.format(ans) + " an" + (ans >= 2 ? "s" : ""));
+    $("s-desend").textContent = !d ? "Aucun emprunt en cours" : (ans == null ? "Impossible de rembourser avec l'épargne de l'année" : ans > 12 ? "Au-delà de 12 ans : situation à surveiller" : "D'épargne pour tout rembourser (alerte au-delà de 12 ans)");
+    $("tiles").hidden = false;
+
+    var charge = a[idx("charge")], perso = a[idx("perso")], achat = a[idx("achat")], subv = a[idx("subv")], fin = a[idx("fin")];
+    var autres = Math.max(0, charge - perso - achat - subv - fin);
+    $("dep-total").textContent = euros(fonct) + " / hab.";
+    stack("dep", [
+      { l: "Personnel", v: perso, c: "#8E4458" }, { l: "Achats, énergie, entretien", v: achat, c: "#C9A85C" },
+      { l: "Subventions (associations, CCAS…)", v: subv, c: "#5E8C61" }, { l: "Intérêts de la dette", v: fin, c: "#2F6F8F" },
+      { l: "Autres (contingents, participations…)", v: autres, c: "#B9AFA8" }], charge);
+    $("dep-box").hidden = false;
+
+    var prod = a[idx("prod")], impo = a[idx("impo1")], dgf = a[idx("dgf")];
+    $("rec-total").textContent = euros(prod * 1000 / pop) + " / hab.";
+    stack("rec", [
+      { l: "Impôts locaux", v: impo, c: "#8E4458" }, { l: "Dotation de l'État", v: dgf, c: "#2F6F8F" },
+      { l: "Autres (services, loyers, autres taxes…)", v: Math.max(0, prod - impo - dgf), c: "#C9A85C" }], prod);
+    $("rec-box").hidden = false;
+
+    dessinerEvol();
+    dessinerCompare();
+  }
+
+  function dessinerEvol() {
+    var c = data[insee], annees = Object.keys(c.a).sort();
+    var titres = { equip: "Investissements, année par année", dette: "Dette au 31 décembre, année par année", charge: "Fonctionnement, année par année" };
+    $("evol-title").textContent = titres[evolK];
+    var vals = annees.map(function (an) { return parHab(insee, an, evolK) || 0; });
+    var max = Math.max.apply(null, vals.concat([1]));
+    $("years").innerHTML = annees.map(function (an, i) {
+      return "<div><em>" + eur.format(vals[i]) + "</em><b style=\"height:" + Math.max(2, vals[i] / max * 78).toFixed(0) + "px\"></b>" + an + "</div>";
+    }).join("");
+    $("evol-box").hidden = false;
+  }
+
+  function dessinerCompare() {
+    var e = epci[insee];
+    var voisins = Object.keys(data).filter(function (k) { return e && epci[k] === e && data[k].a[annee]; });
+    if (voisins.length < 2) { $("compare-box").hidden = true; return; }
+    var lignes = voisins.map(function (k) { return { k: k, n: data[k].n, v: parHab(k, annee, compK) || 0 }; }).sort(function (x, y) { return x.v - y.v; });
+    var max = Math.max.apply(null, lignes.map(function (l) { return l.v; }).concat([1]));
+    $("compare-title").textContent = "Les communes de " + e + " en " + annee;
+    $("compare").innerHTML = lignes.map(function (l) {
+      return '<div class="bar' + (l.k === insee ? " moi" : "") + '"><span class="l">' + esc(l.n) + '</span><span class="t"><span style="width:' + (l.v / max * 100).toFixed(1) + '%"></span></span><span class="v">' + euros(l.v) + "</span></div>";
+    }).join("");
+    $("compare-box").hidden = false;
+  }
+
+  function segs(id, set) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      Array.prototype.forEach.call($(id).querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      set(b.dataset.k);
+    });
+  }
+  segs("evol-seg", function (k) { evolK = k; dessinerEvol(); });
+  segs("compare-seg", function (k) { compK = k; dessinerCompare(); });
+
+  function choisir(c) {
+    insee = c.citycode;
+    try { history.replaceState(null, "", "?commune=" + insee); } catch (e) { /* rien */ }
+    afficher();
+  }
+  $("annee").addEventListener("change", function () { annee = $("annee").value; afficher(); });
+  recherche($("search"), $("suggest"), "municipality", choisir);
+
+  var u = new URLSearchParams(location.search);
+  $("status").textContent = "Chargement des comptes…";
+  Promise.all([
+    fetch("budget.json").then(function (r) { return r.json(); }),
+    fetch("../impots/impots.json").then(function (r) { return r.json(); }).catch(function () { return { communes: {} }; })
+  ]).then(function (res) {
+    data = res[0].communes; postes = res[0].postes; derniere = annee = res[0].derniere;
+    Object.keys(res[1].communes).forEach(function (k) { epci[k] = res[1].communes[k].epci; });
+    var depart = /^\d[\dAB]\d{3}$/.test(u.get("commune") || "") ? u.get("commune") : "72071";
+    $("search").value = data[depart] ? data[depart].n : "";
+    choisir({ citycode: depart });
+  }).catch(function () { $("status").textContent = "Les comptes n'ont pas pu être chargés. Réessayez plus tard."; });
+
+})();
+</script>
+</body>
+</html>

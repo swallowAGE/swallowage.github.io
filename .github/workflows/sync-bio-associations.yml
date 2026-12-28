@@ -1,0 +1,42 @@
+name: Sync bio et associations
+
+# Données de hirundage.fr/bio et hirundage.fr/associations :
+# - bio/bio.json : producteurs et commerces bio certifiés (annuaire de l'Agence Bio), chaque lundi ;
+# - associations/ : Répertoire national des associations (ministère de l'Intérieur, fichier mensuel),
+#   le 8 de chaque mois.
+# Ces listes changent souvent : les fichiers sont publiés directement sur main, sans PR à fusionner.
+on:
+  schedule:
+    - cron: '40 5 * * 1'
+    - cron: '20 5 8 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build bio/bio.json
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '40 5 * * 1'
+        run: python3 bio/build_bio.py
+
+      - name: Build associations
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '20 5 8 * *'
+        run: python3 associations/build_associations.py
+
+      - name: Commit si les données ont changé
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A bio/bio.json associations/
+          if git diff --cached --quiet; then
+            echo "Pas de changement."
+            exit 0
+          fi
+          git commit -m "Mise à jour des producteurs bio et des associations"
+          git push origin HEAD:main
